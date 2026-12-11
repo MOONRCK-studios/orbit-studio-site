@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — ORBIT Studio</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#080b18;
+  color:#fff;
+}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;
+  padding:25px 18px;
+  background:#101529;
+  border-right:1px solid #252d49;
+}
+.logo{font-size:23px;font-weight:bold;color:#a78bfa;margin-bottom:38px}
+.nav a{
+  display:block;
+  color:#aab1cc;
+  padding:13px;
+  text-decoration:none;
+  border-radius:9px;
+  margin-bottom:7px;
+}
+.nav a:hover,.nav a.active{background:#28234b;color:white}
+main{flex:1;padding:30px;min-width:0}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:35px;
+}
+h1{margin:0;font-size:30px}
+.muted{color:#aab1cc}
+button{
+  background:#8057f5;
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:12px 17px;
+  cursor:pointer;
+}
+button:hover{background:#9878ff}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:18px;
+}
+.card{
+  background:#12182b;
+  border:1px solid #303957;
+  border-radius:14px;
+  padding:22px;
+}
+.stat{font-size:29px;font-weight:bold;margin:12px 0}
+.projects{margin-top:25px}
+.project{
+  background:#202944;
+  padding:15px;
+  border-radius:9px;
+  margin-top:10px;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+}
+.project button{padding:8px 11px;background:#39315f}
+input{
+  width:100%;
+  padding:12px;
+  margin-top:12px;
+  border-radius:8px;
+  border:1px solid #39415e;
+  background:#080b18;
+  color:white;
+}
+#message{color:#a78bfa}
+@media(max-width:650px){
+  .layout{display:block}
+  .sidebar{width:100%;padding:15px}
+  .logo{margin-bottom:12px}
+  .nav{display:flex;flex-wrap:wrap;gap:5px}
+  .nav a{padding:9px}
+  main{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="logo">✦ ORBIT Studio</div>
+
+  <nav class="nav">
+    <a href="#" class="active">⌂ Dashboard</a>
+    <a href="#projects">▣ Mes projets</a>
+    <a href="demo.html">✦ Studio</a>
+    <a href="#profile">⚙ Paramètres</a>
+    <a href="index.html">← Accueil</a>
+  </nav>
+</aside>
+
+<main>
+
+<header>
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted">Bienvenue dans ton univers créatif.</p>
+  </div>
+  <button onclick="createProject()">+ Nouveau projet</button>
+</header>
+
+<div class="grid">
+
+  <section class="card">
+    <div class="muted">Mes projets</div>
+    <div class="stat" id="projectCount">0</div>
+    <div class="muted">Projets créés sur cet appareil</div>
+  </section>
+
+  <section class="card">
+    <div class="muted">Espace Studio</div>
+    <div class="stat">∞</div>
+    <div class="muted">Imagine sans limites</div>
+  </section>
+
+  <section class="card">
+    <div class="muted">Statut</div>
+    <div class="stat">Actif</div>
+    <div class="muted">Mode démonstration</div>
+  </section>
+
+</div>
+
+<section class="card projects" id="projects">
+  <h2>📁 Mes projets</h2>
+  <p class="muted">Crée et organise tes idées.</p>
+
+  <input id="projectName" placeholder="Nom de ton nouveau projet">
+  <button onclick="addProject()">Créer le projet</button>
+
+  <div id="projectList"></div>
+  <p id="message"></p>
+</section>
+
+<section class="card projects" id="profile">
+  <h2>⚙ Mon espace</h2>
+  <p class="muted">ORBIT Studio — Espace de démonstration.</p>
+  <button onclick="logout()">Retour à la connexion</button>
+</section>
+
+</main>
+</div>
+
+<script>
+let projects = JSON.parse(localStorage.getItem("orbitProjects") || "[]");
+
+function renderProjects(){
+  const list = document.getElementById("projectList");
+  list.innerHTML = "";
+
+  projects.forEach((project,index)=>{
+    const item = document.createElement("div");
+    item.className = "project";
+
+    const name = document.createElement("span");
+    name.textContent = "🚀 " + project;
+
+    const remove = document.createElement("button");
+    remove.textContent = "Supprimer";
+    remove.onclick = ()=>deleteProject(index);
+
+    item.appendChild(name);
+    item.appendChild(remove);
+    list.appendChild(item);
+  });
+
+  document.getElementById("projectCount").textContent = projects.length;
+}
+
+function addProject(){
+  const input = document.getElementById("projectName");
+  const name = input.value.trim();
+
+  if(!name){
+    document.getElementById("message").textContent =
+      "Entre un nom de projet.";
+    return;
+  }
+
+  projects.push(name);
+  localStorage.setItem("orbitProjects",JSON.stringify(projects));
+  input.value = "";
+  document.getElementById("message").textContent =
+    "Projet créé avec succès !";
+  renderProjects();
+}
+
+function deleteProject(index){
+  projects.splice(index,1);
+  localStorage.setItem("orbitProjects",JSON.stringify(projects));
+  renderProjects();
+}
+
+function createProject(){
+  document.getElementById("projectName").focus();
+}
+
+function logout(){
+  window.location.href = "login.html";
+}
+
+renderProjects();
+</script>
+
+</body>
+</html>
