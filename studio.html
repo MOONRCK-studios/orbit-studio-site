@@ -390,6 +390,9 @@ const orbitSupabase = window.supabase.createClient(
   ORBIT_SUPABASE_URL,
   ORBIT_SUPABASE_KEY
 );
+let orbitUser = null;
+let orbitCloudReady = false;
+let orbitSaveTimer = null;
 const starterHTML=`<main class="welcome">
   <div class="tag">MON PREMIER PROJET</div>
   <h1>Bienvenue dans <span>mon univers.</span></h1>
