@@ -942,7 +942,7 @@ function renderAll(){
  $("analyticsSummary").textContent=`Vous avez ${state.projects.length} projet(s), ${state.flows.length} workflow(s), ${state.records.length} enregistrement(s) et ${state.revenues.length} transaction(s) dans votre espace local.`;
  $("workspaceName").value=state.workspace||"Mon workspace";
 }
-loadState();renderAll();studioLoad();
+initOrbitAuth();
 </script>
 </body>
 </html>
