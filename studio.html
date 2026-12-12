@@ -377,9 +377,19 @@ textarea{resize:vertical;min-height:90px}
 
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> 
 <script>
 const $=id=>document.getElementById(id);
 const STORE="orbit_studio_workspace_v3";
+const ORBIT_SUPABASE_URL = "https://owipxobkwbplwoowppkf.supabase.co";
+
+// Utilise ici ta clé publishable Supabase déjà configurée.
+const ORBIT_SUPABASE_KEY = "sb_publishable_lwV5ASO34nbYtjY4JSK0IA_G1Iimypl";
+
+const orbitSupabase = window.supabase.createClient(
+  ORBIT_SUPABASE_URL,
+  ORBIT_SUPABASE_KEY
+);
 const starterHTML=`<main class="welcome">
   <div class="tag">MON PREMIER PROJET</div>
   <h1>Bienvenue dans <span>mon univers.</span></h1>
