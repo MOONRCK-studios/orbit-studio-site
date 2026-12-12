@@ -416,7 +416,7 @@ let currentProjectId=null,currentFile="index.html",studioMode="code";
 let toastTimer;
 
 
-function showOrbitAuth(message = "") {
+function showOrbitAuth(messageText = "") {
   let screen = document.getElementById("orbit-auth-screen");
 
   if (!screen) {
@@ -536,12 +536,8 @@ function showOrbitAuth(message = "") {
 
   screen.style.display = "flex";
 
-  const message = document.getElementById("orbit-auth-message");
-  if (message) message.textContent = messageText(message);
-}
-
-function messageText(element) {
-  return element.textContent;
+const feedbackEl = document.getElementById("orbit-auth-message");
+if (feedbackEl) feedbackEl.textContent = messageText;
 }
 
 async function initOrbitAuth() {
