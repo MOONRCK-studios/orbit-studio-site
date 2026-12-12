@@ -415,6 +415,166 @@ let state={projects:[],flows:[],records:[],revenues:[],workspace:"Mon workspace"
 let currentProjectId=null,currentFile="index.html",studioMode="code";
 let toastTimer;
 
+
+function showOrbitAuth(message = "") {
+  let screen = document.getElementById("orbit-auth-screen");
+
+  if (!screen) {
+    screen = document.createElement("div");
+    screen.id = "orbit-auth-screen";
+
+    screen.style.cssText = `
+      position:fixed;inset:0;z-index:99999;
+      display:flex;align-items:center;justify-content:center;
+      background:#080914;color:white;padding:20px;
+      font-family:Arial,sans-serif;
+    `;
+
+    screen.innerHTML = `
+      <div style="width:100%;max-width:400px;background:#141528;
+        border:1px solid #343454;border-radius:18px;padding:28px">
+        <h1 style="margin-top:0">ORBIT Studio</h1>
+        <p style="color:#aaa">Connectez-vous à votre espace.</p>
+
+        <input id="orbit-auth-email" type="email"
+          placeholder="Adresse email"
+          autocomplete="email"
+          style="box-sizing:border-box;width:100%;padding:13px;
+          margin:8px 0;background:#090b18;color:white;
+          border:1px solid #444;border-radius:8px">
+
+        <input id="orbit-auth-password" type="password"
+          placeholder="Mot de passe"
+          autocomplete="current-password"
+          style="box-sizing:border-box;width:100%;padding:13px;
+          margin:8px 0;background:#090b18;color:white;
+          border:1px solid #444;border-radius:8px">
+
+        <button id="orbit-auth-login" style="width:100%;padding:13px;
+          margin-top:12px;background:#7957ff;color:white;
+          border:0;border-radius:8px;cursor:pointer">
+          Se connecter
+        </button>
+
+        <button id="orbit-auth-signup" style="width:100%;padding:13px;
+          margin-top:8px;background:#252640;color:white;
+          border:0;border-radius:8px;cursor:pointer">
+          Créer un compte
+        </button>
+
+        <button id="orbit-auth-google" style="width:100%;padding:13px;
+          margin-top:8px;background:#252640;color:white;
+          border:0;border-radius:8px;cursor:pointer">
+          Continuer avec Google
+        </button>
+
+        <p id="orbit-auth-message" style="color:#c5b8ff;
+          font-size:13px;min-height:20px"></p>
+      </div>
+    `;
+
+    document.body.appendChild(screen);
+
+    const email = () =>
+      document.getElementById("orbit-auth-email").value.trim();
+
+    const password = () =>
+      document.getElementById("orbit-auth-password").value;
+
+    const feedback = (text) => {
+      document.getElementById("orbit-auth-message").textContent = text;
+    };
+
+    document.getElementById("orbit-auth-login").onclick = async () => {
+      if (!email() || !password()) {
+        feedback("Renseignez votre email et votre mot de passe.");
+        return;
+      }
+
+      feedback("Connexion en cours…");
+
+      const { error } = await orbitSupabase.auth.signInWithPassword({
+        email: email(),
+        password: password()
+      });
+
+      feedback(error ? error.message : "Connexion réussie.");
+    };
+
+    document.getElementById("orbit-auth-signup").onclick = async () => {
+      if (!email() || password().length < 8) {
+        feedback("Indiquez un email et un mot de passe d'au moins 8 caractères.");
+        return;
+      }
+
+      feedback("Création du compte…");
+
+      const { data, error } = await orbitSupabase.auth.signUp({
+        email: email(),
+        password: password()
+      });
+
+      if (error) feedback(error.message);
+      else if (!data.session) {
+        feedback("Compte créé. Vérifiez votre email pour confirmer l'inscription.");
+      } else {
+        feedback("Compte créé avec succès.");
+      }
+    };
+
+    document.getElementById("orbit-auth-google").onclick = async () => {
+      const { error } = await orbitSupabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin + window.location.pathname
+        }
+      });
+
+      if (error) feedback(error.message);
+    };
+  }
+
+  screen.style.display = "flex";
+
+  const message = document.getElementById("orbit-auth-message");
+  if (message) message.textContent = messageText(message);
+}
+
+function messageText(element) {
+  return element.textContent;
+}
+
+async function initOrbitAuth() {
+  showOrbitAuth();
+
+  const { data, error } = await orbitSupabase.auth.getSession();
+
+  if (error) {
+    showOrbitAuth(error.message);
+    return;
+  }
+
+  if (data.session) {
+    orbitUser = data.session.user;
+    document.getElementById("orbit-auth-screen").style.display = "none";
+    loadState();
+    renderAll();
+    studioLoad();
+  }
+
+  orbitSupabase.auth.onAuthStateChange((event, session) => {
+    if (session) {
+      orbitUser = session.user;
+      document.getElementById("orbit-auth-screen").style.display = "none";
+      loadState();
+      renderAll();
+      studioLoad();
+    } else {
+      orbitUser = null;
+      document.getElementById("orbit-auth-screen").style.display = "flex";
+    }
+  });
+}
 function loadState(){
  try{
   const saved=localStorage.getItem(STORE);
