@@ -682,6 +682,22 @@ async function initOrbitAuth() {
   });
 }
 
+  orbitSupabase.auth.onAuthStateChange((event, session) => {
+    if (event === "INITIAL_SESSION") return;
+
+    if (session) {
+      activateOrbitUser(session.user);
+    } else {
+      orbitUser = null;
+      orbitActiveUserId = null;
+      orbitCloudReady = false;
+      clearTimeout(orbitSaveTimer);
+
+      document.getElementById("orbit-auth-screen").style.display = "flex";
+    }
+  });
+}
+
 function loadState(){
  try{
   const saved=localStorage.getItem(STORE);
