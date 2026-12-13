@@ -416,6 +416,96 @@ let currentProjectId=null,currentFile="index.html",studioMode="code";
 let toastTimer;
 
 
+let orbitActiveUserId = null;
+
+function normalizeOrbitState(data) {
+  state = { ...state, ...(data || {}) };
+
+  state.projects = Array.isArray(state.projects) ? state.projects : [];
+  state.flows = Array.isArray(state.flows) ? state.flows : [];
+  state.records = Array.isArray(state.records) ? state.records : [];
+  state.revenues = Array.isArray(state.revenues) ? state.revenues : [];
+  state.library = Array.isArray(state.library) ? state.library : [];
+  state.history = Array.isArray(state.history) ? state.history : [];
+  state.plan = state.plan || "Free";
+  state.annual = !!state.annual;
+}
+
+async function loadOrbitCloud(user) {
+  orbitCloudReady = false;
+
+  const userStore = STORE + ":" + user.id;
+  let localData = null;
+
+  // Récupération des données propres à ce compte.
+  const scoped = localStorage.getItem(userStore);
+
+  if (scoped) {
+    localData = JSON.parse(scoped);
+  } else {
+    // Migration de l'ancienne sauvegarde locale une seule fois.
+    const owner = localStorage.getItem(STORE + "_owner");
+
+    if (!owner) {
+      loadState();
+      localData = { ...state };
+    }
+
+    // Si une autre personne possède déjà les données locales,
+    // ne pas les attribuer à ce nouveau compte.
+    localStorage.setItem(STORE + "_owner", user.id);
+  }
+
+  normalizeOrbitState(localData || {});
+
+  const { data, error } = await orbitSupabase
+    .from("workspace_data")
+    .select("data")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (data && data.data) {
+    // Le cloud est prioritaire lorsqu'une sauvegarde existe.
+    normalizeOrbitState(data.data);
+  } else {
+    // Première sauvegarde de ce compte.
+    const { error: saveError } = await orbitSupabase
+      .from("workspace_data")
+      .upsert({
+        user_id: user.id,
+        data: state,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id" });
+
+    if (saveError) throw saveError;
+  }
+
+  localStorage.setItem(userStore, JSON.stringify(state));
+  orbitCloudReady = true;
+}
+
+async function saveOrbitCloud() {
+  if (!orbitUser || !orbitCloudReady) return;
+
+  const userId = orbitUser.id;
+  const snapshot = JSON.parse(JSON.stringify(state));
+
+  const { error } = await orbitSupabase
+    .from("workspace_data")
+    .upsert({
+      user_id: userId,
+      data: snapshot,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+
+  if (error) {
+    console.error("Erreur de synchronisation ORBIT :", error);
+    toast("Sauvegarde locale effectuée, synchronisation cloud impossible.");
+  }
+}
+
 function showOrbitAuth(messageText = "") {
   let screen = document.getElementById("orbit-auth-screen");
 
@@ -540,6 +630,28 @@ const feedbackEl = document.getElementById("orbit-auth-message");
 if (feedbackEl) feedbackEl.textContent = messageText;
 }
 
+
+async function activateOrbitUser(user) {
+  if (orbitActiveUserId === user.id && orbitCloudReady) return;
+
+  orbitActiveUserId = user.id;
+  orbitUser = user;
+
+  document.getElementById("orbit-auth-screen").style.display = "none";
+
+  try {
+    await loadOrbitCloud(user);
+    toast("Espace ORBIT synchronisé avec le cloud.");
+  } catch (error) {
+    orbitCloudReady = false;
+    console.error("Erreur Supabase :", error);
+    toast("Cloud indisponible : vos données locales sont conservées.");
+  }
+
+  renderAll();
+  studioLoad();
+}
+
 async function initOrbitAuth() {
   showOrbitAuth();
 
@@ -551,26 +663,25 @@ async function initOrbitAuth() {
   }
 
   if (data.session) {
-    orbitUser = data.session.user;
-    document.getElementById("orbit-auth-screen").style.display = "none";
-    loadState();
-    renderAll();
-    studioLoad();
+    await activateOrbitUser(data.session.user);
   }
 
   orbitSupabase.auth.onAuthStateChange((event, session) => {
+    if (event === "INITIAL_SESSION") return;
+
     if (session) {
-      orbitUser = session.user;
-      document.getElementById("orbit-auth-screen").style.display = "none";
-      loadState();
-      renderAll();
-      studioLoad();
+      activateOrbitUser(session.user);
     } else {
       orbitUser = null;
+      orbitActiveUserId = null;
+      orbitCloudReady = false;
+      clearTimeout(orbitSaveTimer);
+
       document.getElementById("orbit-auth-screen").style.display = "flex";
     }
   });
 }
+
 function loadState(){
  try{
   const saved=localStorage.getItem(STORE);
@@ -593,123 +704,26 @@ function loadState(){
  state.library=Array.isArray(state.library)?state.library:[];
  state.history=Array.isArray(state.history)?state.history:[];
  state.plan=state.plan||"Free";state.annual=!!state.annual;
-}
-function saveState(){
- try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){toast("Impossible de sauvegarder dans ce navigateur.")}
-}
-function toast(message){
- const el=$("toast");el.textContent=message;el.style.display="block";
- clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display="none",2600);
-}
-function closeModal(id){$(id).classList.remove("show")}
-function openCreate(){
- $("newProjectName").value="";$("newProjectDesc").value="";
- $("createModal").classList.add("show");$("newProjectName").focus();
-}
-function makeFiles(){
- return {"index.html":starterHTML,"style.css":starterCSS,"script.js":starterJS};
-}
-function createProject(){
- const name=$("newProjectName").value.trim();
- if(!name){toast("Ajoutez un nom de projet.");return}
- const project={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,type:$("newProjectType").value,description:$("newProjectDesc").value,files:makeFiles(),created:new Date().toLocaleDateString("fr-FR"),updated:Date.now()};
- state.projects.unshift(project);saveState();closeModal("createModal");renderAll();openProject(project.id);toast("Projet créé avec succès.");
-}
-function ensureFiles(project){
- if(!project.files)project.files=makeFiles();
- if(!project.files["index.html"])project.files["index.html"]=starterHTML;
- if(!project.files["style.css"])project.files["style.css"]=starterCSS;
- if(!project.files["script.js"])project.files["script.js"]=starterJS;
-}
-function deleteProject(id){
- if(!confirm("Supprimer définitivement ce projet ?"))return;
- state.projects=state.projects.filter(p=>p.id!==id);
- if(currentProjectId===id)currentProjectId=null;
- saveState();renderAll();toast("Projet supprimé.");
-}
-function projectCard(p){
- return `<article class="project-card"><div class="project-cover">✳</div><div class="project-info"><div class="row"><strong>${escapeHTML(p.name)}</strong><span class="pill">${escapeHTML(p.type)}</span></div><p>${escapeHTML(p.description||"Aucune description.")}</p><div class="project-meta"><span>Modifié récemment</span><span>${p.created||""}</span></div><div class="row" style="margin-top:14px"><button class="btn primary" onclick="openProject('${p.id}')">Ouvrir le Studio →</button><button class="btn danger" onclick="deleteProject('${p.id}')">Supprimer</button></div></div></article>`;
-}
-function escapeHTML(s){
- return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function renderProjects(){
- $("allProjects").innerHTML=state.projects.length?state.projects.map(projectCard).join(""):'<div class="empty">Aucun projet pour le moment.<br><br><button class="btn primary" onclick="openCreate()">Créer mon premier projet</button></div>';
- $("recentProjects").innerHTML=state.projects.length?state.projects.slice(0,3).map(projectCard).join(""):'<div class="empty">Votre premier projet vous attend.<br><br><button class="btn primary" onclick="openCreate()">＋ Créer un projet</button></div>';
- $("projectCount").textContent=state.projects.length+" projet(s)";
-}
-function openProject(id){
- const p=state.projects.find(x=>x.id===id);if(!p)return;
- ensureFiles(p);currentProjectId=id;currentFile="index.html";go("studio");studioLoad();runPreview();
-}
-function currentProject(){return state.projects.find(p=>p.id===currentProjectId)}
-function studioLoad(){
- const p=currentProject();
- if(!p){
-  $("studioProjectLabel").textContent="Sélectionnez un projet pour commencer.";
-  $("fileList").innerHTML='<div class="small">Aucun projet ouvert.</div>';
-  $("codeEditor").value="";$("activeFileLabel").textContent="Aucun fichier";
-  $("previewFrame").srcdoc="<p style='font-family:Arial;padding:30px'>Ouvrez un projet pour afficher son aperçu.</p>";
-  return;
- }
- ensureFiles(p);
- if(!(currentFile in p.files))currentFile=Object.keys(p.files)[0]||"index.html";
- $("studioProjectLabel").textContent=p.name+" · "+p.type;
- renderFileList();
- loadEditorFile();
-}
-function renderFileList(){
- const p=currentProject();if(!p)return;
- $("fileList").innerHTML=Object.keys(p.files).map(file=>`<div class="file-row ${file===currentFile?'active':''}" onclick="selectFile('${escapeHTML(file)}')"><span>▤ ${escapeHTML(file)}</span><span>·</span></div>`).join("");
-}
-function saveStudio(){
- const p=currentProject();if(!p){toast("Ouvrez d'abord un projet.");return}
- p.files[currentFile]=$("codeEditor").value;p.updated=Date.now();saveState();toast("Fichier enregistré.");
-}
-function loadEditorFile(){
- const p=currentProject();if(!p)return;
- $("codeEditor").value=p.files[currentFile]??"";
- $("activeFileLabel").textContent=currentFile;
- $("editorLanguage").textContent=currentFile.endsWith(".css")?"CSS":currentFile.endsWith(".js")?"JAVASCRIPT":"HTML";
- renderFileList();
-}
-function selectFile(file){
- saveEditorSilently();currentFile=file;loadEditorFile();runPreview();
-}
-function saveEditorSilently(){
- const p=currentProject();if(p&&currentFile)p.files[currentFile]=$("codeEditor").value;
-}
-function newFile(){$("newFileName").value="";$("fileModal").classList.add("show")}
-function createFile(){
- const p=currentProject();if(!p){toast("Ouvrez un projet avant de créer un fichier.");return}
- const name=$("newFileName").value.trim();
- if(!name||!/\.(html|css|js)$/.test(name)){toast("Utilisez une extension .html, .css ou .js.");return}
- if(p.files[name]){toast("Ce fichier existe déjà.");return}
- p.files[name]="";saveState();closeModal("fileModal");currentFile=name;loadEditorFile();toast("Fichier créé.");
-}
-function setStudioMode(mode){
- studioMode=mode;
- const studio=$("studio");studio.classList.toggle("studio-mode-visual",mode==="visual");studio.classList.toggle("studio-mode-code",mode==="code");
- $("visualTools").style.display="none";
- if(mode==="visual")builderRefresh();
- else {saveEditorSilently();runPreview();}
-}
-function addVisual(type){
- const p=currentProject();if(!p){toast("Ouvrez un projet.");return}
- if(!currentFile.endsWith(".html")){toast("Sélectionnez un fichier HTML.");return}
- const pieces={
-  hero:`<section class="orbit-hero"><span>VOTRE UNIVERS</span><h1>Votre prochain grand projet.</h1><p>Présentez votre idée au monde.</p><a href="#" class="orbit-button">Découvrir</a></section>`,
-  card:`<article class="orbit-card"><h2>Nouvelle carte</h2><p>Ajoutez ici une description de votre contenu.</p></article>`,
-  button:`<a class="orbit-button" href="#">Mon bouton</a>`,
-  title:`<h2>Nouveau titre</h2>`
- };
- const styles=`<style>.orbit-hero{padding:55px 25px;text-align:center;background:linear-gradient(130deg,#17152b,#182544);color:white;font-family:Arial}.orbit-hero h1{font-size:40px}.orbit-hero p{color:#b9bdd1}.orbit-button{display:inline-block;padding:12px 18px;background:#835cff;color:white;text-decoration:none;border-radius:9px}.orbit-card{padding:22px;margin:15px;background:#181b2b;color:white;border:1px solid #34364d;border-radius:13px;font-family:Arial}</style>`;
- let code=p.files[currentFile];
- if(type==="hero"&&!code.includes(".orbit-hero"))code+=styles;
- if(type==="card"&&!code.includes(".orbit-card"))code+=styles;
- if(/<\/body>/i.test(code))code=code.replace(/<\/body>/i,pieces[type]+"</body>");
- else code+="\n"+pieces[type];
- p.files[currentFile]=code;$("codeEditor").value=code;saveState();runPreview();
+
+function saveState() {
+  try {
+    const storageKey = orbitUser
+      ? STORE + ":" + orbitUser.id
+      : STORE;
+
+    localStorage.setItem(storageKey, JSON.stringify(state));
+  } catch (e) {
+    toast("Impossible de sauvegarder dans ce navigateur.");
+    return;
+  }
+
+  if (!orbitUser || !orbitCloudReady) return;
+
+  clearTimeout(orbitSaveTimer);
+
+  orbitSaveTimer = setTimeout(() => {
+    saveOrbitCloud();
+  }, 800);
 }
 
 // Visual Builder ORBIT — works with the existing project files and local save system.
