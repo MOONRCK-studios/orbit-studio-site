@@ -382,18 +382,54 @@ textarea{resize:vertical;min-height:90px}
 </section>
 
 <section class="page" id="revenues">
- <div class="row"><div><h1>Revenus</h1><p>Suivez les montants que vous saisissez dans votre espace.</p></div><button class="btn primary" onclick="addRevenue()">＋ Ajouter une transaction</button></div>
- <div class="grid stats" style="margin-top:23px">
-  <div class="card"><div class="stat-top">Total enregistré</div><div class="stat-value" id="revenueTotal">0 €</div><span class="small">Transactions saisies</span></div>
-  <div class="card"><div class="stat-top">Transactions</div><div class="stat-value" id="revenueCount">0</div><span class="small">Nombre d'entrées</span></div>
-  <div class="card"><div class="stat-top">Panier moyen</div><div class="stat-value" id="revenueAverage">0 €</div><span class="small">Moyenne des entrées</span></div>
-  <div class="card"><div class="stat-top">Abonnements</div><div class="stat-value">—</div><span class="small">Paiements récurrents non connectés</span></div>
- </div>
- <div class="grid two-col">
-  <div class="card"><h3>Transactions récentes</h3><div class="table-wrap"><table><thead><tr><th>Description</th><th>Montant</th><th>Date</th><th></th></tr></thead><tbody id="revenueRows"></tbody></table></div></div>
-  <div class="card"><h3>Activité mensuelle</h3><p>Graphique illustratif, non calculé à partir de paiements réels.</p><div class="chart"><div class="bar" style="height:35%"><span>Jan</span></div><div class="bar" style="height:55%"><span>Fév</span></div><div class="bar" style="height:42%"><span>Mar</span></div><div class="bar" style="height:75%"><span>Avr</span></div><div class="bar" style="height:60%"><span>Mai</span></div><div class="bar" style="height:88%"><span>Juin</span></div></div></div>
- </div>
- <p class="small">ORBIT ne traite aucun paiement dans cette version. Les montants sont des données de démonstration saisies manuellement.</p>
+  <div class="row">
+    <div>
+      <h1>Transactions</h1>
+      <p>Suivez vos gains et vos dépenses.</p>
+    </div>
+    <button class="btn primary" onclick="addRevenue()">＋ Ajouter une transaction</button>
+  </div>
+
+  <div class="grid stats" style="margin-top:23px">
+    <div class="card">
+      <div class="stat-top">Total des gains</div>
+      <div class="stat-value" id="revenueTotal">0 €</div>
+    </div>
+    <div class="card">
+      <div class="stat-top">Total des dépenses</div>
+      <div class="stat-value" id="expenseTotal">0 €</div>
+    </div>
+    <div class="card">
+      <div class="stat-top">Solde net</div>
+      <div class="stat-value" id="revenueBalance">0 €</div>
+    </div>
+    <div class="card">
+      <div class="stat-top">Transactions</div>
+      <div class="stat-value" id="revenueCount">0</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>Transactions récentes</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Type</th>
+            <th>Montant</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="revenueRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="small">
+    Les montants sont saisis manuellement. Aucun paiement réel n'est traité par ORBIT.
+  </p>
 </section>
 
 <section class="page" id="analytics">
@@ -1127,10 +1163,39 @@ function renderData(){
 }
 function removeData(i){state.records.splice(i,1);saveState();renderAll()}
 function addRevenue(){
- const label=prompt("Description de la transaction :");if(!label)return;
- const amount=Number(prompt("Montant en euros :","25"));
- if(!Number.isFinite(amount)||amount<0){toast("Montant invalide.");return}
- state.revenues.unshift({label,amount,date:new Date().toLocaleDateString("fr-FR")});saveState();renderAll();
+  const label = prompt("Description de la transaction :");
+  if (!label || !label.trim()) return;
+
+  const type = prompt(
+    "Type de transaction :\n1 = Gain\n2 = Dépense",
+    "1"
+  );
+
+  if (type !== "1" && type !== "2") {
+    toast("Type de transaction invalide.");
+    return;
+  }
+
+  const amountText = prompt("Montant en euros :");
+  if (amountText === null) return;
+
+  const amount = Number(amountText.replace(",", "."));
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    toast("Montant invalide.");
+    return;
+  }
+
+  state.revenues.push({
+    label: label.trim(),
+    amount: amount,
+    type: type === "1" ? "gain" : "depense",
+    date: new Date().toLocaleDateString("fr-FR")
+  });
+
+  saveState();
+  renderAll();
+  toast("Transaction ajoutée !");
 }
 function removeRevenue(i){state.revenues.splice(i,1);saveState();renderAll()}
 function euro(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}
