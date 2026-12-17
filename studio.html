@@ -387,6 +387,40 @@ textarea{resize:vertical;min-height:90px}
 .notice{border:1px solid #5542a0;background:#211b3c;color:#cfc4ff;padding:12px 14px;border-radius:12px;margin:15px 0;font-size:12px}
 @media(max-width:900px){.plans,.products{grid-template-columns:1fr}}
 
+
+/* ORBIT Invoicing module */
+.invoice-page-head{align-items:flex-start;margin-bottom:18px}
+.invoice-stats{margin:18px 0 22px}
+.invoice-list-card{margin-top:8px}
+.invoice-list-head{align-items:center;margin-bottom:12px}
+.invoice-list-head h2{margin:0 0 5px}
+.invoice-filter{width:auto;min-width:175px}
+.invoice-table td{vertical-align:middle}
+.invoice-status{display:inline-flex;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:700;border:1px solid #444}
+.invoice-status[data-status="Brouillon"]{color:#c4b5fd;background:#8b5cf622;border-color:#604a9a}
+.invoice-status[data-status="Envoyée"]{color:#93c5fd;background:#3b82f622;border-color:#365c91}
+.invoice-status[data-status="Payée"]{color:#6ee7b7;background:#10b98122;border-color:#28785f}
+.invoice-actions{display:flex;gap:6px;flex-wrap:wrap}
+.invoice-actions .btn{padding:7px 9px;font-size:10px}
+.invoice-filter{max-width:220px}
+.invoice-notice{margin-top:16px;line-height:1.55}
+.orbit-invoice-modal{width:min(100%,760px);max-height:92vh;overflow:auto;padding:26px;border:1px solid rgba(139,92,246,.3);border-radius:20px;background:linear-gradient(145deg,#17172c,#0d0d1b);color:white;box-shadow:0 25px 100px #0009}
+.invoice-form-section{margin:22px 0 10px;padding-bottom:9px;border-bottom:1px solid var(--line);color:#c7b5ff}
+.invoice-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.invoice-full{grid-column:1/-1}
+.invoice-form-grid .orbit-field textarea{width:100%;background:#111124;border:1px solid #343450;color:white;border-radius:10px;padding:12px;font:inherit;resize:vertical}
+.invoice-items-editor{display:grid;gap:9px}
+.invoice-line-editor{display:grid;grid-template-columns:minmax(0,1fr) 80px 120px 38px;gap:8px;align-items:end;padding:10px;border:1px solid #343450;border-radius:12px;background:#111124}
+.invoice-line-editor .orbit-field{margin:0}
+.invoice-line-editor input{min-width:0}
+.invoice-line-editor .invoice-remove-line{height:39px;border:1px solid #60404b;background:#321c2a;color:#ff9baa;border-radius:9px;font-size:18px}
+.invoice-add-line{margin-top:10px}
+.invoice-tax-row{align-items:end;margin-top:12px}
+.invoice-live-total{display:flex;flex-direction:column;gap:6px;align-self:center;padding:12px 15px;border:1px solid #4a3a72;background:#211b3c;border-radius:12px}
+.invoice-live-total span{font-size:11px;color:#b9b3d2}
+.invoice-live-total strong{font-size:21px}
+@media(max-width:700px){.invoice-page-head{display:block}.invoice-page-head>.btn{margin-top:10px}.invoice-list-head{align-items:flex-start;flex-direction:column}.invoice-filter{max-width:none;width:100%}.invoice-form-grid{grid-template-columns:1fr}.invoice-full{grid-column:auto}.invoice-line-editor{grid-template-columns:minmax(0,1fr) 1fr 1fr 34px}.invoice-line-editor .line-description{grid-column:1/-1}.orbit-invoice-modal{padding:18px}}
+
 </style>
 </head>
 <body>
@@ -459,7 +493,7 @@ textarea{resize:vertical;min-height:90px}
   <button class="orbit-module-card" onclick="go('settings')"><span class="orbit-module-icon">⚙</span><span class="orbit-module-copy"><b>Paramètres</b><small>Personnaliser votre espace</small></span><span class="orbit-module-arrow">↗</span></button>
    <button class="orbit-module-card" onclick="go('pricing')"><span class="orbit-module-icon">◇</span><span class="orbit-module-copy"><b>Tarifs</b><small>Comparer les formules</small></span><span class="orbit-module-arrow">↗</span></button>
    <button class="orbit-module-card" onclick="go('store')"><span class="orbit-module-icon">⌑</span><span class="orbit-module-copy"><b>Boutique</b><small>Retrouver les ressources</small></span><span class="orbit-module-arrow">↗</span></button>
-   <button class="orbit-module-card" onclick="go('billing')"><span class="orbit-module-icon">▤</span><span class="orbit-module-copy"><b>Facturation</b><small>Voir votre formule</small></span><span class="orbit-module-arrow">↗</span></button>
+   <button class="orbit-module-card" onclick="go('billing')"><span class="orbit-module-icon">▤</span><span class="orbit-module-copy"><b>Facturation</b><small>Créer et suivre vos factures</small></span><span class="orbit-module-arrow">↗</span></button>
  </div>
  <div class="grid two-col orbit-dash-bottom">
   <div class="card"><div class="row"><div><span class="orbit-eyebrow">ESPACE DE TRAVAIL</span><h2>Projets récents</h2></div><button class="btn ghost" onclick="go('projects')">Voir tout ↗</button></div><div id="recentProjects" class="orbit-recent-projects"></div></div>
@@ -626,7 +660,28 @@ textarea{resize:vertical;min-height:90px}
   <div class="card"><div class="product-icon">✦</div><h3>Kit UI Premium</h3><p class="muted">Composants et styles pour vos interfaces.</p><div class="product-price">9 €</div><button class="btn primary" onclick="getItem('Kit UI Premium')">Essayer en démo</button></div>
   <div class="card"><div class="product-icon">◈</div><h3>Pack Icônes</h3><p class="muted">Une collection d'icônes pour vos projets.</p><div class="product-price">4 €</div><button class="btn" onclick="getItem('Pack Icônes')">Essayer en démo</button></div>
  </div><div class="notice">Les ajouts et achats sont enregistrés localement à titre de démonstration. Aucun paiement réel n'est effectué.</div></section>
-<section class="page" id="billing"><h1>Facturation</h1><p class="sub">Votre plan et votre historique de démonstration.</p><div class="grid two"><div class="card"><h2>Abonnement actuel</h2><div class="plan-price" id="billing-plan">Free</div><p class="muted">Aucun prélèvement actif.</p><button class="btn primary" onclick="go('pricing')">Voir les offres</button></div><div class="card"><h2>Bibliothèque</h2><div id="library" class="muted">Aucun élément ajouté.</div></div></div><div class="card" style="margin-top:15px"><h2>Historique de démonstration</h2><div id="billing-history" class="muted">Aucune opération.</div></div><div class="notice">ORBIT Studio n'est pas connecté à Stripe ou à un autre prestataire. Pour encaisser de vrais paiements, il faudra ensuite un compte de paiement et un backend sécurisé.</div></section>
+<section class="page" id="billing">
+  <div class="row invoice-page-head">
+    <div><span class="orbit-eyebrow">ORBIT BUSINESS</span><h1>Facturation</h1><p>Créez, organisez et suivez vos factures.</p></div>
+    <button class="btn primary" onclick="openInvoiceModal()">＋ Nouvelle facture</button>
+  </div>
+  <div class="grid stats invoice-stats">
+    <div class="card"><div class="stat-top">Factures créées</div><div class="stat-value" id="invoiceCount">0</div></div>
+    <div class="card"><div class="stat-top">En attente</div><div class="stat-value" id="invoicePending">0 €</div></div>
+    <div class="card"><div class="stat-top">Payées</div><div class="stat-value" id="invoicePaid">0 €</div></div>
+    <div class="card"><div class="stat-top">Total facturé</div><div class="stat-value" id="invoiceTotal">0 €</div></div>
+  </div>
+  <div class="card invoice-list-card">
+    <div class="row invoice-list-head"><div><h2>Mes factures</h2><p class="small">Les factures sont enregistrées dans votre espace ORBIT.</p></div>
+      <select id="invoiceFilter" class="invoice-filter" onchange="renderBilling()" aria-label="Filtrer les factures">
+        <option value="all">Toutes les factures</option><option value="Brouillon">Brouillons</option><option value="Envoyée">Envoyées</option><option value="Payée">Payées</option>
+      </select>
+    </div>
+    <div class="table-wrap"><table class="invoice-table"><thead><tr><th>Numéro</th><th>Client</th><th>Date</th><th>Échéance</th><th>Statut</th><th>Total TTC</th><th>Actions</th></tr></thead><tbody id="invoiceRows"></tbody></table></div>
+    <div id="invoiceEmpty" class="empty" hidden>Aucune facture pour le moment. Créez votre première facture avec le bouton « Nouvelle facture ».</div>
+  </div>
+  <div class="notice invoice-notice">ORBIT prépare et conserve vos documents. Avant toute utilisation professionnelle, vérifiez les mentions obligatoires applicables à votre pays et à votre situation. L'export PDF passe par la fenêtre d'impression du navigateur.</div>
+</section>
 
 <section class="page" id="settings">
  <h1>𝗣𝗮𝗿𝗮𝗺è𝘁𝗿𝗲𝘀</h1><p>𝗣𝗲𝗿𝘀𝗼𝗻𝗻𝗮𝗹𝗶𝘀𝗲𝘇 𝘃𝗼𝘁𝗿𝗲 𝗲𝗻𝘃𝗶𝗿𝗼𝗻𝗻𝗲𝗺𝗲𝗻𝘁 𝗢𝗥𝗕𝗜𝗧.</p>
@@ -690,7 +745,7 @@ const starterJS=`document.querySelector('.cta')?.addEventListener('click',()=>{
  alert('Ton projet fonctionne !');
 });`;
 
-let state={projects:[],flows:[],records:[],revenues:[],workspace:"Mon workspace",plan:"Free",library:[],history:[],annual:false};
+let state={projects:[],flows:[],records:[],revenues:[],invoices:[],invoiceCounter:0,invoiceProfile:{},workspace:"Mon workspace",plan:"Free",library:[],history:[],annual:false};
 let currentProjectId=null,currentFile="index.html",studioMode="code";
 let toastTimer;
 
@@ -704,6 +759,9 @@ function normalizeOrbitState(data) {
   state.flows = Array.isArray(state.flows) ? state.flows : [];
   state.records = Array.isArray(state.records) ? state.records : [];
   state.revenues = Array.isArray(state.revenues) ? state.revenues : [];
+  state.invoices = Array.isArray(state.invoices) ? state.invoices : [];
+  state.invoiceCounter = Number(state.invoiceCounter) || state.invoices.length;
+  state.invoiceProfile = state.invoiceProfile && typeof state.invoiceProfile === "object" ? state.invoiceProfile : {};
   state.library = Array.isArray(state.library) ? state.library : [];
   state.history = Array.isArray(state.history) ? state.history : [];
   state.plan = state.plan || "Free";
@@ -999,6 +1057,9 @@ function loadState(){
  state.flows=Array.isArray(state.flows)?state.flows:[];
  state.records=Array.isArray(state.records)?state.records:[];
  state.revenues=Array.isArray(state.revenues)?state.revenues:[];
+ state.invoices=Array.isArray(state.invoices)?state.invoices:[];
+ state.invoiceCounter=Number(state.invoiceCounter)||state.invoices.length;
+ state.invoiceProfile=state.invoiceProfile&&typeof state.invoiceProfile==="object"?state.invoiceProfile:{};
  state.library=Array.isArray(state.library)?state.library:[];
  state.history=Array.isArray(state.history)?state.history:[];
  state.plan=state.plan||"Free";state.annual=!!state.annual;
@@ -1143,7 +1204,39 @@ function buildDocument(p){
   let doc=html;
   if(/<\/head>/i.test(doc))doc=doc.replace(/<\/head>/i,`<style>${css}</style></head>`);
   else doc=doc.replace(/<html[^>]*>/i,m=>m+"<head><style>"+css+"</style></head>");
-  if(/<\/body>/i.test(doc))doc=doc.replace(/<\/body>/i,`<script>${js.replace(/<\/script/gi,"<\\/script")}<\/script></body>`);
+  if(/<\/body>/i.test(doc))doc=doc.replace(/<\/body>/i,`<script>${js.replace(/<\/script/gi,"<\\/script")}<\/script>
+<div class="orbit-modal-backdrop" id="invoiceModal" hidden onclick="if(event.target===this)closeInvoiceModal()">
+ <div class="orbit-invoice-modal" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle">
+  <div class="orbit-modal-header"><div><span class="orbit-modal-tag">ORBIT BUSINESS</span><h2 id="invoiceModalTitle">Créer une facture</h2><p>Renseignez l'émetteur, le client et les prestations.</p></div><button class="orbit-close" type="button" onclick="closeInvoiceModal()">×</button></div>
+  <form id="invoiceForm" onsubmit="saveInvoice(event)">
+   <h3 class="invoice-form-section">Votre entreprise / émetteur</h3>
+   <div class="invoice-form-grid">
+    <label class="orbit-field">Nom ou raison sociale<input id="invoiceSellerName" required maxlength="120" placeholder="Nom de l'entreprise"></label>
+    <label class="orbit-field">Identifiant d'entreprise (facultatif)<input id="invoiceSellerId" maxlength="80" placeholder="SIREN / SIRET / autre"></label>
+    <label class="orbit-field invoice-full">Adresse de l'émetteur<textarea id="invoiceSellerAddress" rows="2" required placeholder="Adresse complète"></textarea></label>
+   </div>
+   <h3 class="invoice-form-section">Client</h3>
+   <div class="invoice-form-grid">
+    <label class="orbit-field">Nom du client<input id="invoiceClientName" required maxlength="120" placeholder="Nom ou entreprise"></label>
+    <label class="orbit-field">Email (facultatif)<input id="invoiceClientEmail" type="email" maxlength="160" placeholder="client@exemple.fr"></label>
+    <label class="orbit-field invoice-full">Adresse du client<textarea id="invoiceClientAddress" rows="2" required placeholder="Adresse complète"></textarea></label>
+    <label class="orbit-field">Date de facture<input id="invoiceIssueDate" type="date" required></label>
+    <label class="orbit-field">Date d'échéance<input id="invoiceDueDate" type="date" required></label>
+   </div>
+   <h3 class="invoice-form-section">Prestations / produits</h3>
+   <div id="invoiceItemsEditor" class="invoice-items-editor"></div>
+   <button class="btn invoice-add-line" type="button" onclick="addInvoiceLine()">＋ Ajouter une ligne</button>
+   <div class="invoice-form-grid invoice-tax-row">
+    <label class="orbit-field">TVA<select id="invoiceVat" onchange="updateInvoiceLiveTotal()"><option value="0">0 %</option><option value="5.5">5,5 %</option><option value="10">10 %</option><option value="20" selected>20 %</option></select></label>
+    <div class="invoice-live-total"><span>Total estimé TTC</span><strong id="invoiceLiveTotal">0,00 €</strong></div>
+   </div>
+   <p class="small">Le taux de TVA proposé est modifiable. Choisissez celui qui correspond réellement à votre situation.</p>
+   <div class="orbit-modal-actions"><button class="orbit-cancel" type="button" onclick="closeInvoiceModal()">Annuler</button><button class="orbit-submit" type="submit">Enregistrer la facture</button></div>
+  </form>
+ </div>
+</div>
+
+</body>`);
   return doc;
  }
  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body>${html}<script>${js.replace(/<\/script/gi,"<\\/script")}<\/script></body></html>`;
@@ -1465,14 +1558,151 @@ function getItem(item){
  state.library.push(item);state.history.unshift({label:item+" — simulation",date:new Date().toLocaleDateString("fr-FR"),type:"Démo"});
  saveState();renderAll();toast("Ajouté à votre bibliothèque de démonstration.");
 }
+
+function invoiceMoney(value){
+ return (Number(value)||0).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+}
+function invoiceDate(value){
+ if(!value)return "—";
+ const date=new Date(value+"T00:00:00");
+ return Number.isNaN(date.getTime())?value:date.toLocaleDateString("fr-FR");
+}
+function invoiceTotals(items,vatRate){
+ const subtotal=(items||[]).reduce((sum,item)=>sum+(Number(item.quantity)||0)*(Number(item.unitPrice)||0),0);
+ const tax=subtotal*(Number(vatRate)||0)/100;
+ return {subtotal,tax,total:subtotal+tax};
+}
+function openInvoiceModal(){
+ const modal=$("invoiceModal");
+ $("invoiceForm").reset();
+ $("invoiceItemsEditor").innerHTML="";
+ const profile=state.invoiceProfile||{};
+ $("invoiceSellerName").value=profile.name||"";
+ $("invoiceSellerId").value=profile.id||"";
+ $("invoiceSellerAddress").value=profile.address||"";
+ const today=new Date().toISOString().slice(0,10);
+ const due=new Date();due.setDate(due.getDate()+30);
+ $("invoiceIssueDate").value=today;
+ $("invoiceDueDate").value=due.toISOString().slice(0,10);
+ addInvoiceLine();
+ updateInvoiceLiveTotal();
+ modal.hidden=false;
+ document.body.style.overflow="hidden";
+ $("invoiceClientName").focus();
+}
+function closeInvoiceModal(){
+ $("invoiceModal").hidden=true;
+ document.body.style.overflow="";
+}
+function addInvoiceLine(description="",quantity=1,unitPrice=""){
+ const row=document.createElement("div");
+ row.className="invoice-line-editor";
+ row.innerHTML=`<label class="orbit-field line-description">Description<input class="invoice-line-description" required maxlength="180" placeholder="Ex. Création d'un site web" value="${escapeHTML(description)}"></label>
+ <label class="orbit-field">Quantité<input class="invoice-line-quantity" type="number" min="0.01" step="0.01" required value="${quantity}"></label>
+ <label class="orbit-field">Prix unitaire (€)<input class="invoice-line-price" type="number" min="0" step="0.01" required placeholder="0,00" value="${unitPrice}"></label>
+ <button type="button" class="invoice-remove-line" title="Supprimer la ligne" aria-label="Supprimer la ligne" onclick="this.parentElement.remove();updateInvoiceLiveTotal()">×</button>`;
+ $("invoiceItemsEditor").appendChild(row);
+ row.querySelectorAll("input").forEach(input=>input.addEventListener("input",updateInvoiceLiveTotal));
+}
+function readInvoiceLines(){
+ return Array.from(document.querySelectorAll(".invoice-line-editor")).map(row=>({
+  description:row.querySelector(".invoice-line-description").value.trim(),
+  quantity:Number(row.querySelector(".invoice-line-quantity").value),
+  unitPrice:Number(row.querySelector(".invoice-line-price").value)
+ }));
+}
+function updateInvoiceLiveTotal(){
+ const items=readInvoiceLines();
+ const totals=invoiceTotals(items,$("invoiceVat").value);
+ $("invoiceLiveTotal").textContent=invoiceMoney(totals.total);
+}
+function saveInvoice(event){
+ event.preventDefault();
+ const items=readInvoiceLines();
+ if(!items.length||items.some(item=>!item.description||!Number.isFinite(item.quantity)||item.quantity<=0||!Number.isFinite(item.unitPrice)||item.unitPrice<0)){
+  toast("Vérifiez les lignes de la facture.");return;
+ }
+ const seller={name:$("invoiceSellerName").value.trim(),id:$("invoiceSellerId").value.trim(),address:$("invoiceSellerAddress").value.trim()};
+ const client={name:$("invoiceClientName").value.trim(),email:$("invoiceClientEmail").value.trim(),address:$("invoiceClientAddress").value.trim()};
+ if(!seller.name||!seller.address||!client.name||!client.address){toast("Complétez les informations obligatoires.");return;}
+ const issueDate=$("invoiceIssueDate").value,dueDate=$("invoiceDueDate").value;
+ if(!issueDate||!dueDate||dueDate<issueDate){toast("Vérifiez les dates de facture et d'échéance.");return;}
+ const vatRate=Number($("invoiceVat").value)||0;
+ const totals=invoiceTotals(items,vatRate);
+ state.invoiceProfile=seller;
+ state.invoiceCounter=(Number(state.invoiceCounter)||0)+1;
+ const year=issueDate.slice(0,4);
+ const number="FAC-"+year+"-"+String(state.invoiceCounter).padStart(4,"0");
+ state.invoices.unshift({
+  id:"inv-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),
+  number,seller,client,items,vatRate,subtotal:totals.subtotal,tax:totals.tax,total:totals.total,
+  issueDate,dueDate,status:"Brouillon",createdAt:new Date().toISOString()
+ });
+ saveState();
+ closeInvoiceModal();
+ renderAll();
+ toast("Facture "+number+" enregistrée.");
+}
+function setInvoiceStatus(id,status){
+ const invoice=state.invoices.find(item=>item.id===id);
+ if(!invoice)return;
+ invoice.status=status;
+ saveState();renderBilling();
+ toast("Statut de la facture mis à jour.");
+}
+function deleteInvoice(id){
+ const invoice=state.invoices.find(item=>item.id===id);
+ if(!invoice||!confirm("Supprimer la facture "+invoice.number+" ?"))return;
+ state.invoices=state.invoices.filter(item=>item.id!==id);
+ saveState();renderAll();toast("Facture supprimée.");
+}
+function printInvoice(id){
+ const inv=state.invoices.find(item=>item.id===id);
+ if(!inv)return;
+ const popup=window.open("","_blank");
+ if(!popup){toast("Autorisez les fenêtres pop-up pour exporter le PDF.");return;}
+ const lines=inv.items.map(item=>`<tr><td>${escapeHTML(item.description)}</td><td>${item.quantity}</td><td>${invoiceMoney(item.unitPrice)}</td><td>${invoiceMoney(item.quantity*item.unitPrice)}</td></tr>`).join("");
+ popup.document.open();
+ popup.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${escapeHTML(inv.number)}</title><style>
+ body{font:14px Arial,sans-serif;color:#202236;margin:42px}h1{font-size:28px;margin:0 0 8px}.muted{color:#62677a}.top{display:flex;justify-content:space-between;gap:30px;margin-bottom:45px}.block{margin:12px 0 30px;line-height:1.6}.number{font-size:17px;font-weight:bold}.status{display:inline-block;padding:6px 10px;background:#eee;border-radius:20px;font-size:12px}table{width:100%;border-collapse:collapse;margin-top:25px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #ddd}th{background:#f4f4f8}.totals{width:300px;margin:20px 0 0 auto}.totals div{display:flex;justify-content:space-between;padding:7px 0}.grand{font-size:19px;font-weight:bold;border-top:2px solid #222;margin-top:8px;padding-top:12px!important}.foot{margin-top:60px;color:#666;font-size:11px}@media print{body{margin:20mm}}
+ </style></head><body>
+ <div class="top"><div><h1>FACTURE</h1><div class="number">${escapeHTML(inv.number)}</div><p class="muted">Date : ${escapeHTML(invoiceDate(inv.issueDate))}<br>Échéance : ${escapeHTML(invoiceDate(inv.dueDate))}</p><span class="status">${escapeHTML(inv.status)}</span></div>
+ <div class="block"><strong>${escapeHTML(inv.seller.name)}</strong><br>${escapeHTML(inv.seller.address).replace(/\n/g,"<br>")}<br>${inv.seller.id?"Identifiant : "+escapeHTML(inv.seller.id):""}</div></div>
+ <div class="block"><span class="muted">FACTURÉ À</span><br><strong>${escapeHTML(inv.client.name)}</strong><br>${escapeHTML(inv.client.address).replace(/\n/g,"<br>")}<br>${escapeHTML(inv.client.email||"")}</div>
+ <table><thead><tr><th>Description</th><th>Quantité</th><th>Prix unitaire</th><th>Total HT</th></tr></thead><tbody>${lines}</tbody></table>
+ <div class="totals"><div><span>Total HT</span><strong>${invoiceMoney(inv.subtotal)}</strong></div><div><span>TVA (${inv.vatRate} %)</span><strong>${invoiceMoney(inv.tax)}</strong></div><div class="grand"><span>Total TTC</span><strong>${invoiceMoney(inv.total)}</strong></div></div>
+ <p class="foot">Document généré avec ORBIT Studio. Vérifiez les mentions légales et fiscales requises avant émission officielle.</p>
+ <script>window.onload=()=>window.print();<\/script></body></html>`);
+ popup.document.close();
+}
 function renderBilling(){
- const plan=$("billing-plan");if(plan)plan.textContent=state.plan||"Free";
- const library=$("library");if(library)library.innerHTML=state.library.length?state.library.map(x=>"• "+escapeHTML(x)).join("<br>"):"Aucun élément ajouté.";
- const history=$("billing-history");if(history)history.innerHTML=state.history.length?state.history.map(x=>'<div class="project"><div class="project-info"><strong>'+escapeHTML(x.label)+'</strong><small>'+escapeHTML(x.date)+'</small></div><span class="pill">'+escapeHTML(x.type)+'</span></div>').join(""):"Aucune opération.";
+ const invoices=Array.isArray(state.invoices)?state.invoices:[];
+ const total=invoices.reduce((sum,inv)=>sum+(Number(inv.total)||0),0);
+ const paid=invoices.filter(inv=>inv.status==="Payée").reduce((sum,inv)=>sum+(Number(inv.total)||0),0);
+ const pending=invoices.filter(inv=>inv.status!=="Payée").reduce((sum,inv)=>sum+(Number(inv.total)||0),0);
+ if($("invoiceCount"))$("invoiceCount").textContent=invoices.length;
+ if($("invoicePending"))$("invoicePending").textContent=invoiceMoney(pending);
+ if($("invoicePaid"))$("invoicePaid").textContent=invoiceMoney(paid);
+ if($("invoiceTotal"))$("invoiceTotal").textContent=invoiceMoney(total);
+ const filter=$("invoiceFilter")?.value||"all";
+ const visible=invoices.filter(inv=>filter==="all"||inv.status===filter);
+ const rows=$("invoiceRows");
+ if(rows)rows.innerHTML=visible.map(inv=>`<tr>
+  <td><strong>${escapeHTML(inv.number||"—")}</strong></td><td>${escapeHTML(inv.client?.name||"—")}</td>
+  <td>${escapeHTML(invoiceDate(inv.issueDate))}</td><td>${escapeHTML(invoiceDate(inv.dueDate))}</td>
+  <td><span class="invoice-status" data-status="${escapeHTML(inv.status||"Brouillon")}">${escapeHTML(inv.status||"Brouillon")}</span></td>
+  <td><strong>${invoiceMoney(inv.total)}</strong></td>
+  <td><div class="invoice-actions"><button class="btn" onclick="printInvoice('${escapeHTML(inv.id)}')">PDF</button>
+  ${inv.status!=="Payée"?`<button class="btn" onclick="setInvoiceStatus('${escapeHTML(inv.id)}','Payée')">Payée</button>`:""}
+  ${inv.status==="Brouillon"?`<button class="btn" onclick="setInvoiceStatus('${escapeHTML(inv.id)}','Envoyée')">Envoyée</button>`:""}
+  <button class="btn danger" onclick="deleteInvoice('${escapeHTML(inv.id)}')">×</button></div></td></tr>`).join("");
+ const empty=$("invoiceEmpty");
+ if(empty)empty.hidden=visible.length!==0;
 }
 
+
 function renderAll(){
- renderProjects();renderFlows();renderData();renderRevenue();
+ renderProjects();renderFlows();renderData();renderRevenue();renderBilling();
  $("statProjects").textContent=state.projects.length;
  $("statFlows").textContent=state.flows.length;
  $("statRows").textContent=state.records.length;
