@@ -198,6 +198,8 @@ textarea{resize:vertical;min-height:90px}
 }
 
 .orbit-type-option input {
+  width: auto;
+  margin: 0 0 2px;
   accent-color: #8b5cf6;
 }
 
@@ -1325,36 +1327,53 @@ function renderData(){
 }
 function removeData(i){state.records.splice(i,1);saveState();renderAll()}
 function addRevenue() {
-  const modal = document.getElementById("transactionModal");
-  document.getElementById("transactionDate").value =
-    new Date().toISOString().slice(0, 10);
+  const modal = $("transactionModal");
+  const form = modal?.querySelector("form");
+  if (!modal || !form) {
+    toast("Le formulaire de transaction est introuvable.");
+    return;
+  }
+
+  form.reset();
+  $("transactionDate").value = new Date().toISOString().slice(0, 10);
+  const gainRadio = document.querySelector('input[name="transactionType"][value="gain"]');
+  if (gainRadio) gainRadio.checked = true;
   modal.hidden = false;
+  document.body.style.overflow = "hidden";
+  setTimeout(() => $("transactionLabel")?.focus(), 30);
 }
 
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && $("transactionModal") && !$("transactionModal").hidden) {
+    closeTransactionModal();
+  }
+});
+
 function closeTransactionModal() {
-  document.getElementById("transactionModal").hidden = true;
+  const modal = $("transactionModal");
+  if (modal) modal.hidden = true;
+  document.body.style.overflow = "";
 }
 
 function saveOrbitTransaction(event) {
   event.preventDefault();
 
-  const label = document.getElementById("transactionLabel").value.trim();
-  const amount = Number(document.getElementById("transactionAmount").value);
-  const type = document.querySelector(
-    'input[name="transactionType"]:checked'
-  ).value;
-  const date = document.getElementById("transactionDate").value;
+  const label = $("transactionLabel")?.value.trim() || "";
+  const amount = Number($("transactionAmount")?.value);
+  const selectedType = document.querySelector('input[name="transactionType"]:checked');
+  const type = selectedType?.value;
+  const date = $("transactionDate")?.value;
 
-  if (!label || !Number.isFinite(amount) || amount <= 0 || !date) {
-    toast("Vérifie les informations de la transaction.");
+  if (!label || !Number.isFinite(amount) || amount <= 0 || !date || !["gain", "depense"].includes(type)) {
+    toast("Vérifie la description, le type, le montant et la date.");
     return;
   }
 
   state.revenues = Array.isArray(state.revenues) ? state.revenues : [];
-
   state.revenues.push({
+    id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2),
     label,
-    amount,
+    amount: Math.round(amount * 100) / 100,
     type,
     date: new Date(date + "T12:00:00").toLocaleDateString("fr-FR")
   });
@@ -1362,17 +1381,59 @@ function saveOrbitTransaction(event) {
   saveState();
   closeTransactionModal();
   renderAll();
-  toast("Transaction enregistrée !");
+  toast(type === "gain" ? "Gain enregistré !" : "Dépense enregistrée !");
 }
-function removeRevenue(i){state.revenues.splice(i,1);saveState();renderAll()}
-function euro(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}
-function renderRevenue(){
- const total=state.revenues.reduce((s,r)=>s+r.amount,0);
- $("revenueTotal").textContent=euro(total);$("revenueCount").textContent=state.revenues.length;
- $("revenueAverage").textContent=euro(state.revenues.length?total/state.revenues.length:0);
- $("statRevenue").textContent=euro(total);
- $("revenueRows").innerHTML=state.revenues.length?state.revenues.map((r,i)=>`<tr><td>${escapeHTML(r.label)}</td><td>${euro(r.amount)}</td><td>${r.date}</td><td><button class="btn danger" onclick="removeRevenue(${i})">×</button></td></tr>`).join(""):'<tr><td colspan="4" class="muted">Aucune transaction.</td></tr>';
+
+function removeRevenue(i) {
+  if (!Number.isInteger(i) || i < 0 || i >= state.revenues.length) return;
+  state.revenues.splice(i, 1);
+  saveState();
+  renderAll();
 }
+
+function euro(n) {
+  return (Number(n) || 0).toLocaleString("fr-FR", {
+    style: "currency",
+    currency: "EUR"
+  });
+}
+
+function renderRevenue() {
+  const rows = Array.isArray(state.revenues) ? state.revenues : [];
+
+  // Les anciennes transactions sans type sont conservées et considérées comme des gains.
+  const gains = rows.reduce((sum, r) =>
+    sum + ((r.type || "gain") === "gain" ? (Number(r.amount) || 0) : 0), 0);
+  const expenses = rows.reduce((sum, r) =>
+    sum + (r.type === "depense" ? (Number(r.amount) || 0) : 0), 0);
+  const balance = gains - expenses;
+
+  if ($("revenueTotal")) $("revenueTotal").textContent = euro(gains);
+  if ($("expenseTotal")) $("expenseTotal").textContent = euro(expenses);
+  if ($("revenueBalance")) $("revenueBalance").textContent = euro(balance);
+  if ($("revenueCount")) $("revenueCount").textContent = rows.length;
+  if ($("revenueAverage")) $("revenueAverage").textContent = euro(rows.length ? gains / rows.filter(r => (r.type || "gain") === "gain").length || 0 : 0);
+  if ($("statRevenue")) $("statRevenue").textContent = euro(balance);
+
+  const tbody = $("revenueRows");
+  if (!tbody) return;
+
+  tbody.innerHTML = rows.length ? rows.map((r, i) => {
+    const isExpense = r.type === "depense";
+    const amount = Number(r.amount) || 0;
+    const typeLabel = isExpense ? "Dépense" : "Gain";
+    const sign = isExpense ? "−" : "+";
+    const color = isExpense ? "#ff8293" : "#42d6a0";
+    return `<tr>
+      <td>${escapeHTML(r.label || "Transaction")}</td>
+      <td><span class="pill">${typeLabel}</span></td>
+      <td style="color:${color};font-weight:700">${sign}${euro(amount)}</td>
+      <td>${escapeHTML(r.date || "—")}</td>
+      <td><button class="btn danger" onclick="removeRevenue(${i})" aria-label="Supprimer la transaction">×</button></td>
+    </tr>`;
+  }).join("") : '<tr><td colspan="5" class="muted">Aucune transaction pour le moment.</td></tr>';
+}
+
 function sendChat(){
  const input=$("chatInput"),text=input.value.trim();if(!text)return;
  const box=$("chatMessages");box.innerHTML+=`<div class="message user">${escapeHTML(text)}</div>`;
@@ -1443,7 +1504,7 @@ function updateOrbitProfile() {
   }
 }
 </script>
-<div class="orbit-modal-backdrop" id="transactionModal" hidden>
+<div class="orbit-modal-backdrop" id="transactionModal" hidden onclick="if(event.target === this) closeTransactionModal()">
   <div class="orbit-transaction-modal">
     <div class="orbit-modal-header">
       <div>
