@@ -112,7 +112,71 @@ textarea{resize:vertical;min-height:90px}
 .toggle{accent-color:var(--purple);width:auto}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.project-grid{grid-template-columns:repeat(2,1fr)}.studio-body{grid-template-columns:1fr}.editor-side{border-right:0;border-bottom:1px solid var(--line)}}
 @media(max-width:720px){.sidebar{width:65px;padding:15px 7px}.brand{padding:4px 5px 25px}.brand div:last-child,.nav-label,.nav button span:last-child,.sidebar-bottom{display:none}.nav button{justify-content:center;padding:13px 5px}.main{margin-left:65px;width:calc(100% - 65px)}.content{padding:17px}.topbar{padding:0 16px}.stats,.project-grid,.two-col{grid-template-columns:1fr}.studio-layout{grid-template-columns:1fr}.studio-files{display:flex;gap:5px;flex-wrap:wrap}.studio-files h3{width:100%}.hero h1{font-size:25px}}
+.orbit-profile {
+  position: relative;
+  margin: 15px;
+}
 
+.orbit-profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid rgba(139,92,246,.3);
+  border-radius: 12px;
+  background: #17172a;
+  color: white;
+  cursor: pointer;
+  text-align: left;
+}
+
+.orbit-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg,#7c3aed,#2563eb);
+  font-weight: bold;
+}
+
+.orbit-profile-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.orbit-profile-info small {
+  color: #a5a5c5;
+  overflow-wrap: anywhere;
+}
+
+.orbit-profile-menu {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #343454;
+  border-radius: 12px;
+  background: #17172a;
+  color: white;
+}
+
+.orbit-profile-menu p {
+  color: #a5a5c5;
+  font-size: 12px;
+}
+
+.orbit-profile-menu button {
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #352044;
+  color: white;
+  cursor: pointer;
+}
+ 
 /* ORBIT Studio Advanced Builder */
 .studio-advanced{margin:14px 0 16px;border:1px solid #2b2e43;border-radius:16px;overflow:hidden;background:#0d101b}
 .studio-advanced-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);background:linear-gradient(100deg,#17152a,#111827)}
@@ -185,9 +249,21 @@ textarea{resize:vertical;min-height:90px}
   <button data-page="billing"><span class="nav-icon">▤</span><span>Facturation</span></button>
   <div class="nav-label">PREFERENCES</div>
   <button data-page="settings"><span class="nav-icon">⚙</span><span>Paramètres</span></button>
-  <button class="nav-btn" onclick="logoutOrbit()">
-  <span>↪</span> Déconnexion
+<div class="orbit-profile" id="orbit-profile">
+  <button class="orbit-profile-btn" onclick="toggleOrbitProfile()">
+    <span class="orbit-avatar">O</span>
+    <span class="orbit-profile-info">
+      <strong>Mon compte</strong>
+      <small id="orbit-profile-email">Chargement...</small>
+    </span>
+    <span>⌄</span>
   </button>
+
+  <div class="orbit-profile-menu" id="orbit-profile-menu" hidden>
+    <p id="orbit-cloud-status">☁ Vérification du cloud...</p>
+    <button onclick="logoutOrbit()">↪ Déconnexion</button>
+  </div>
+</div>
  </div>
  <div class="sidebar-bottom"><small>𝗘𝗦𝗣𝗔𝗖𝗘 𝗣𝗘𝗥𝗦𝗢𝗡𝗡𝗘𝗟</small><strong>𝗠𝗼𝗻 𝘄𝗼𝗿𝗸𝘀𝗽𝗮𝗰𝗲</strong><span class="pill">𝗣𝗹𝗮𝗻 𝗦𝘁𝗮𝗿𝘁𝗲𝗿</span></div>
 </aside>
@@ -644,6 +720,7 @@ async function activateOrbitUser(user) {
 
   try {
     await loadOrbitCloud(user);
+    updateOrbitProfile();
     toast("Espace ORBIT synchronisé avec le cloud.");
   } catch (error) {
     orbitCloudReady = false;
@@ -695,6 +772,7 @@ async function logoutOrbit() {
   }
 
   orbitUser = null;
+  updateOrbitProfile();
   orbitActiveUserId = null;
   orbitCloudReady = false;
   clearTimeout(orbitSaveTimer);
@@ -1113,6 +1191,25 @@ function renderAll(){
  $("workspaceName").value=state.workspace||"Mon workspace";
 }
 initOrbitAuth();
+function toggleOrbitProfile() {
+  const menu = document.getElementById("orbit-profile-menu");
+  if (menu) menu.hidden = !menu.hidden;
+}
+
+function updateOrbitProfile() {
+  const email = document.getElementById("orbit-profile-email");
+  const status = document.getElementById("orbit-cloud-status");
+
+  if (email) {
+    email.textContent = orbitUser?.email || "Non connecté";
+  }
+
+  if (status) {
+    status.textContent = orbitCloudReady
+      ? "☁ Cloud synchronisé"
+      : "⚠ Cloud non synchronisé";
+  }
+}
 </script>
 </body>
 </html>
