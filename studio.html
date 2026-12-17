@@ -112,7 +112,169 @@ textarea{resize:vertical;min-height:90px}
 .toggle{accent-color:var(--purple);width:auto}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.project-grid{grid-template-columns:repeat(2,1fr)}.studio-body{grid-template-columns:1fr}.editor-side{border-right:0;border-bottom:1px solid var(--line)}}
 @media(max-width:720px){.sidebar{width:65px;padding:15px 7px}.brand{padding:4px 5px 25px}.brand div:last-child,.nav-label,.nav button span:last-child,.sidebar-bottom{display:none}.nav button{justify-content:center;padding:13px 5px}.main{margin-left:65px;width:calc(100% - 65px)}.content{padding:17px}.topbar{padding:0 16px}.stats,.project-grid,.two-col{grid-template-columns:1fr}.studio-layout{grid-template-columns:1fr}.studio-files{display:flex;gap:5px;flex-wrap:wrap}.studio-files h3{width:100%}.hero h1{font-size:25px}}
-.orbit-profile {
+.orbit-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 5, 15, .78);
+  backdrop-filter: blur(12px);
+}
+
+.orbit-modal-backdrop[hidden] {
+  display: none;
+}
+
+.orbit-transaction-modal {
+  width: min(100%, 480px);
+  padding: 28px;
+  border: 1px solid rgba(139,92,246,.3);
+  border-radius: 22px;
+  background: linear-gradient(145deg,#17172c,#0d0d1b);
+  color: #fff;
+  box-shadow: 0 25px 100px rgba(0,0,0,.55);
+  animation: orbitModalIn .22s ease-out;
+}
+
+@keyframes orbitModalIn {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.orbit-modal-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.orbit-modal-tag {
+  color: #a78bfa;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+
+.orbit-modal-header h2 {
+  margin: 8px 0;
+  font-size: 23px;
+}
+
+.orbit-modal-header p {
+  color: #9999b5;
+  font-size: 13px;
+  margin: 0;
+}
+
+.orbit-close {
+  width: 35px;
+  height: 35px;
+  border: 1px solid #343450;
+  border-radius: 10px;
+  background: #22223a;
+  color: white;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.orbit-type-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.orbit-type-option {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 16px;
+  border: 1px solid #343450;
+  border-radius: 14px;
+  background: #1b1b30;
+  cursor: pointer;
+}
+
+.orbit-type-option input {
+  accent-color: #8b5cf6;
+}
+
+.orbit-type-option span {
+  font-size: 22px;
+}
+
+.orbit-type-option small {
+  color: #9999b5;
+}
+
+.gain-option:has(input:checked) {
+  border-color: #22c55e;
+  background: rgba(34,197,94,.10);
+}
+
+.expense-option:has(input:checked) {
+  border-color: #f87171;
+  background: rgba(248,113,113,.10);
+}
+
+.orbit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 17px;
+  color: #d7d7e8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.orbit-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #343450;
+  border-radius: 10px;
+  outline: none;
+  background: #111124;
+  color: white;
+  font: inherit;
+}
+
+.orbit-field input:focus {
+  border-color: #8b5cf6;
+}
+
+.orbit-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.orbit-modal-actions button {
+  flex: 1;
+  padding: 13px 10px;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.orbit-cancel {
+  background: #292940;
+  color: white;
+}
+
+.orbit-submit {
+  background: linear-gradient(100deg,#7c3aed,#4f46e5);
+  color: white;
+}
+
+@media(max-width:480px) {
+  .orbit-transaction-modal { padding: 20px; }
+  .orbit-modal-actions { flex-direction: column; }
+}
+ .orbit-profile {
   position: relative;
   margin: 15px;
 }
@@ -1162,40 +1324,45 @@ function renderData(){
  $("dataRows").innerHTML=state.records.length?state.records.map((r,i)=>`<tr><td>${r.id}</td><td>${escapeHTML(r.name)}</td><td>${escapeHTML(r.value)}</td><td><button class="btn danger" onclick="removeData(${i})">Supprimer</button></td></tr>`).join(""):'<tr><td colspan="4" class="muted">Aucune donnée.</td></tr>';
 }
 function removeData(i){state.records.splice(i,1);saveState();renderAll()}
-function addRevenue(){
-  const label = prompt("Description de la transaction :");
-  if (!label || !label.trim()) return;
+function addRevenue() {
+  const modal = document.getElementById("transactionModal");
+  document.getElementById("transactionDate").value =
+    new Date().toISOString().slice(0, 10);
+  modal.hidden = false;
+}
 
-  const type = prompt(
-    "Type de transaction :\n1 = Gain\n2 = Dépense",
-    "1"
-  );
+function closeTransactionModal() {
+  document.getElementById("transactionModal").hidden = true;
+}
 
-  if (type !== "1" && type !== "2") {
-    toast("Type de transaction invalide.");
+function saveOrbitTransaction(event) {
+  event.preventDefault();
+
+  const label = document.getElementById("transactionLabel").value.trim();
+  const amount = Number(document.getElementById("transactionAmount").value);
+  const type = document.querySelector(
+    'input[name="transactionType"]:checked'
+  ).value;
+  const date = document.getElementById("transactionDate").value;
+
+  if (!label || !Number.isFinite(amount) || amount <= 0 || !date) {
+    toast("Vérifie les informations de la transaction.");
     return;
   }
 
-  const amountText = prompt("Montant en euros :");
-  if (amountText === null) return;
-
-  const amount = Number(amountText.replace(",", "."));
-
-  if (!Number.isFinite(amount) || amount <= 0) {
-    toast("Montant invalide.");
-    return;
-  }
+  state.revenues = Array.isArray(state.revenues) ? state.revenues : [];
 
   state.revenues.push({
-    label: label.trim(),
-    amount: amount,
-    type: type === "1" ? "gain" : "depense",
-    date: new Date().toLocaleDateString("fr-FR")
+    label,
+    amount,
+    type,
+    date: new Date(date + "T12:00:00").toLocaleDateString("fr-FR")
   });
 
   saveState();
+  closeTransactionModal();
   renderAll();
-  toast("Transaction ajoutée !");
+  toast("Transaction enregistrée !");
 }
 function removeRevenue(i){state.revenues.splice(i,1);saveState();renderAll()}
 function euro(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}
@@ -1276,5 +1443,60 @@ function updateOrbitProfile() {
   }
 }
 </script>
+<div class="orbit-modal-backdrop" id="transactionModal" hidden>
+  <div class="orbit-transaction-modal">
+    <div class="orbit-modal-header">
+      <div>
+        <span class="orbit-modal-tag">ORBIT FINANCE</span>
+        <h2>Nouvelle transaction</h2>
+        <p>Enregistre un mouvement financier.</p>
+      </div>
+      <button class="orbit-close" onclick="closeTransactionModal()">×</button>
+    </div>
+
+    <form onsubmit="saveOrbitTransaction(event)">
+      <div class="orbit-type-selector">
+        <label class="orbit-type-option gain-option">
+          <input type="radio" name="transactionType" value="gain" checked>
+          <span>↗</span>
+          <strong>Gain</strong>
+          <small>Entrée d'argent</small>
+        </label>
+
+        <label class="orbit-type-option expense-option">
+          <input type="radio" name="transactionType" value="depense">
+          <span>↘</span>
+          <strong>Dépense</strong>
+          <small>Sortie d'argent</small>
+        </label>
+      </div>
+
+      <label class="orbit-field">
+        Description
+        <input id="transactionLabel" required
+          placeholder="Ex. Création d'un site web">
+      </label>
+
+      <label class="orbit-field">
+        Montant (€)
+        <input id="transactionAmount" type="number"
+          min="0.01" step="0.01" required placeholder="0,00">
+      </label>
+
+      <label class="orbit-field">
+        Date
+        <input id="transactionDate" type="date" required>
+      </label>
+
+      <div class="orbit-modal-actions">
+        <button type="button" class="orbit-cancel"
+          onclick="closeTransactionModal()">Annuler</button>
+        <button type="submit" class="orbit-submit">
+          Enregistrer la transaction
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
 </body>
 </html>
