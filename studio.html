@@ -1205,36 +1205,6 @@ function buildDocument(p){
   if(/<\/head>/i.test(doc))doc=doc.replace(/<\/head>/i,`<style>${css}</style></head>`);
   else doc=doc.replace(/<html[^>]*>/i,m=>m+"<head><style>"+css+"</style></head>");
   if(/<\/body>/i.test(doc))doc=doc.replace(/<\/body>/i,`<script>${js.replace(/<\/script/gi,"<\\/script")}<\/script>
-<div class="orbit-modal-backdrop" id="invoiceModal" hidden onclick="if(event.target===this)closeInvoiceModal()">
- <div class="orbit-invoice-modal" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle">
-  <div class="orbit-modal-header"><div><span class="orbit-modal-tag">ORBIT BUSINESS</span><h2 id="invoiceModalTitle">Créer une facture</h2><p>Renseignez l'émetteur, le client et les prestations.</p></div><button class="orbit-close" type="button" onclick="closeInvoiceModal()">×</button></div>
-  <form id="invoiceForm" onsubmit="saveInvoice(event)">
-   <h3 class="invoice-form-section">Votre entreprise / émetteur</h3>
-   <div class="invoice-form-grid">
-    <label class="orbit-field">Nom ou raison sociale<input id="invoiceSellerName" required maxlength="120" placeholder="Nom de l'entreprise"></label>
-    <label class="orbit-field">Identifiant d'entreprise (facultatif)<input id="invoiceSellerId" maxlength="80" placeholder="SIREN / SIRET / autre"></label>
-    <label class="orbit-field invoice-full">Adresse de l'émetteur<textarea id="invoiceSellerAddress" rows="2" required placeholder="Adresse complète"></textarea></label>
-   </div>
-   <h3 class="invoice-form-section">Client</h3>
-   <div class="invoice-form-grid">
-    <label class="orbit-field">Nom du client<input id="invoiceClientName" required maxlength="120" placeholder="Nom ou entreprise"></label>
-    <label class="orbit-field">Email (facultatif)<input id="invoiceClientEmail" type="email" maxlength="160" placeholder="client@exemple.fr"></label>
-    <label class="orbit-field invoice-full">Adresse du client<textarea id="invoiceClientAddress" rows="2" required placeholder="Adresse complète"></textarea></label>
-    <label class="orbit-field">Date de facture<input id="invoiceIssueDate" type="date" required></label>
-    <label class="orbit-field">Date d'échéance<input id="invoiceDueDate" type="date" required></label>
-   </div>
-   <h3 class="invoice-form-section">Prestations / produits</h3>
-   <div id="invoiceItemsEditor" class="invoice-items-editor"></div>
-   <button class="btn invoice-add-line" type="button" onclick="addInvoiceLine()">＋ Ajouter une ligne</button>
-   <div class="invoice-form-grid invoice-tax-row">
-    <label class="orbit-field">TVA<select id="invoiceVat" onchange="updateInvoiceLiveTotal()"><option value="0">0 %</option><option value="5.5">5,5 %</option><option value="10">10 %</option><option value="20" selected>20 %</option></select></label>
-    <div class="invoice-live-total"><span>Total estimé TTC</span><strong id="invoiceLiveTotal">0,00 €</strong></div>
-   </div>
-   <p class="small">Le taux de TVA proposé est modifiable. Choisissez celui qui correspond réellement à votre situation.</p>
-   <div class="orbit-modal-actions"><button class="orbit-cancel" type="button" onclick="closeInvoiceModal()">Annuler</button><button class="orbit-submit" type="submit">Enregistrer la facture</button></div>
-  </form>
- </div>
-</div>
 
 </body>`);
   return doc;
@@ -1734,6 +1704,36 @@ function updateOrbitProfile() {
   }
 }
 </script>
+<div class="orbit-modal-backdrop" id="invoiceModal" hidden onclick="if(event.target===this)closeInvoiceModal()">
+ <div class="orbit-invoice-modal" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle">
+  <div class="orbit-modal-header"><div><span class="orbit-modal-tag">ORBIT BUSINESS</span><h2 id="invoiceModalTitle">Créer une facture</h2><p>Renseignez l'émetteur, le client et les prestations.</p></div><button class="orbit-close" type="button" onclick="closeInvoiceModal()">×</button></div>
+  <form id="invoiceForm" onsubmit="saveInvoice(event)">
+   <h3 class="invoice-form-section">Votre entreprise / émetteur</h3>
+   <div class="invoice-form-grid">
+    <label class="orbit-field">Nom ou raison sociale<input id="invoiceSellerName" required maxlength="120" placeholder="Nom de l'entreprise"></label>
+    <label class="orbit-field">Identifiant d'entreprise (facultatif)<input id="invoiceSellerId" maxlength="80" placeholder="SIREN / SIRET / autre"></label>
+    <label class="orbit-field invoice-full">Adresse de l'émetteur<textarea id="invoiceSellerAddress" rows="2" required placeholder="Adresse complète"></textarea></label>
+   </div>
+   <h3 class="invoice-form-section">Client</h3>
+   <div class="invoice-form-grid">
+    <label class="orbit-field">Nom du client<input id="invoiceClientName" required maxlength="120" placeholder="Nom ou entreprise"></label>
+    <label class="orbit-field">Email (facultatif)<input id="invoiceClientEmail" type="email" maxlength="160" placeholder="client@exemple.fr"></label>
+    <label class="orbit-field invoice-full">Adresse du client<textarea id="invoiceClientAddress" rows="2" required placeholder="Adresse complète"></textarea></label>
+    <label class="orbit-field">Date de facture<input id="invoiceIssueDate" type="date" required></label>
+    <label class="orbit-field">Date d'échéance<input id="invoiceDueDate" type="date" required></label>
+   </div>
+   <h3 class="invoice-form-section">Prestations / produits</h3>
+   <div id="invoiceItemsEditor" class="invoice-items-editor"></div>
+   <button class="btn invoice-add-line" type="button" onclick="addInvoiceLine()">＋ Ajouter une ligne</button>
+   <div class="invoice-form-grid invoice-tax-row">
+    <label class="orbit-field">TVA<select id="invoiceVat" onchange="updateInvoiceLiveTotal()"><option value="0">0 %</option><option value="5.5">5,5 %</option><option value="10">10 %</option><option value="20" selected>20 %</option></select></label>
+    <div class="invoice-live-total"><span>Total estimé TTC</span><strong id="invoiceLiveTotal">0,00 €</strong></div>
+   </div>
+   <p class="small">Le taux de TVA proposé est modifiable. Choisissez celui qui correspond réellement à votre situation.</p>
+   <div class="orbit-modal-actions"><button class="orbit-cancel" type="button" onclick="closeInvoiceModal()">Annuler</button><button class="orbit-submit" type="submit">Enregistrer la facture</button></div>
+  </form>
+ </div>
+</div>
 <div class="orbit-modal-backdrop" id="transactionModal" hidden onclick="if(event.target === this) closeTransactionModal()">
   <div class="orbit-transaction-modal">
     <div class="orbit-modal-header">
