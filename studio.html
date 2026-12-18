@@ -779,11 +779,14 @@ textarea{resize:vertical;min-height:90px}
 </section>
 
 <section class="page" id="deployments">
- <h1>Déploiements</h1><p>Préparez vos projets pour leur mise en ligne.</p>
- <div class="grid two-col">
-  <div class="card"><span class="pill">ENVIRONNEMENT DE TEST</span><h2 style="margin-top:17px">Preview local</h2><p>Votre aperçu Studio vous permet de tester vos pages dans votre navigateur.</p><button class="btn primary" onclick="go('studio')">Ouvrir l'aperçu</button></div>
-  <div class="card"><span class="pill">À CONFIGURER</span><h2 style="margin-top:17px">Publication cloud</h2><p>La publication réelle nécessitera un hébergement, un serveur et une configuration de déploiement.</p><button class="btn" onclick="toast('La publication cloud sera ajoutée dans une prochaine version.')">Configurer plus tard</button></div>
+ <div class="row"><div><h1>Déploiements</h1><p>Préparez et suivez les configurations de mise en ligne de vos projets.</p></div><button class="btn primary" onclick="openDeployModal()">＋ Créer un déploiement</button></div>
+ <div class="grid two-col" style="margin-top:20px">
+  <div class="card"><span class="pill">ENVIRONNEMENT DE TEST</span><h2 style="margin-top:17px">Preview local</h2><p>Ouvrez l'aperçu du projet actuellement sélectionné dans ORBIT Studio.</p><button class="btn" onclick="go('studio')">Ouvrir le Studio</button></div>
+  <div class="card"><span class="pill">PUBLICATION CLOUD</span><h2 style="margin-top:17px">Préparer une publication</h2><p>Enregistrez ici les paramètres d'un futur déploiement. Cette action ne publie pas réellement le site.</p><button class="btn primary" onclick="openDeployModal()">Configurer un déploiement</button></div>
  </div>
+ <div class="section-head"><h2>Mes déploiements</h2><span class="pill">CONFIGURATIONS ENREGISTRÉES</span></div>
+ <div class="card table-wrap"><table><thead><tr><th>Nom</th><th>Projet</th><th>Environnement</th><th>URL</th><th>Statut</th><th>Action</th></tr></thead><tbody id="deploymentRows"></tbody></table></div>
+ <p class="small">Les éléments enregistrés sont des configurations locales. Aucun déploiement réel n'est lancé vers Vercel ou un autre hébergeur.</p>
 </section>
 
 <section class="page" id="revenues">
@@ -967,6 +970,7 @@ function normalizeOrbitState(data) {
   state.records = Array.isArray(state.records) ? state.records : [];
   state.revenues = Array.isArray(state.revenues) ? state.revenues : [];
   state.invoices = Array.isArray(state.invoices) ? state.invoices : [];
+  state.deployments = Array.isArray(state.deployments) ? state.deployments : [];
   state.invoiceCounter = Number(state.invoiceCounter) || state.invoices.length;
   state.invoiceProfile = state.invoiceProfile && typeof state.invoiceProfile === "object" ? state.invoiceProfile : {};
   state.library = Array.isArray(state.library) ? state.library : [];
@@ -1265,6 +1269,7 @@ function loadState(){
  state.records=Array.isArray(state.records)?state.records:[];
  state.revenues=Array.isArray(state.revenues)?state.revenues:[];
  state.invoices=Array.isArray(state.invoices)?state.invoices:[];
+ state.deployments=Array.isArray(state.deployments)?state.deployments:[];
  state.invoiceCounter=Number(state.invoiceCounter)||state.invoices.length;
  state.invoiceProfile=state.invoiceProfile&&typeof state.invoiceProfile==="object"?state.invoiceProfile:{};
  state.library=Array.isArray(state.library)?state.library:[];
@@ -1692,9 +1697,23 @@ function addVisual(type){
 }
 
 function addData(){
- const name=prompt("Nom de l'enregistrement :");if(!name)return;
- const value=prompt("Valeur :")||"";
- state.records.push({id:Date.now(),name,value});saveState();renderAll();
+ const form=$("recordForm");
+ if(form)form.reset();
+ const projectSelect=$("recordProject");
+ if(projectSelect)projectSelect.innerHTML='<option value="">Aucun projet</option>'+state.projects.map(p=>`<option value="${escapeHTML(p.name)}">${escapeHTML(p.name)}</option>`).join("");
+ $("recordModal")?.classList.add("show");
+ setTimeout(()=>$("recordName")?.focus(),30);
+}
+function closeRecordModal(){ $("recordModal")?.classList.remove("show"); }
+function saveRecord(event){
+ if(event)event.preventDefault();
+ const name=$("recordName").value.trim();
+ const value=$("recordValue").value.trim();
+ const project=$("recordProject").value.trim();
+ if(!name||!value){toast("Renseignez le nom et la valeur.");return;}
+ state.records=Array.isArray(state.records)?state.records:[];
+ state.records.push({id:Date.now(),name,value,project,createdAt:new Date().toISOString()});
+ saveState();closeRecordModal();renderAll();toast("Ligne ajoutée à la base de données.");
 }
 function renderData(){
  $("dataRows").innerHTML=state.records.length?state.records.map((r,i)=>`<tr><td>${r.id}</td><td>${escapeHTML(r.name)}</td><td>${escapeHTML(r.value)}</td><td><button class="btn danger" onclick="removeData(${i})">Supprimer</button></td></tr>`).join(""):'<tr><td colspan="4" class="muted">Aucune donnée.</td></tr>';
@@ -2001,7 +2020,7 @@ function renderDashboard(){
 }
 
 function renderAll(){
- renderProjects();renderFlows();renderData();renderRevenue();renderBilling();renderDashboard();
+ renderProjects();renderFlows();renderData();renderRevenue();renderBilling();renderDeployments();renderDashboard();
  $("statProjects").textContent=state.projects.length;
  $("statFlows").textContent=state.flows.length;
  $("statRows").textContent=state.records.length;
@@ -2032,86 +2051,37 @@ function updateOrbitProfile() {
       : "⚠ Cloud non synchronisé";
   }
 }
-function openDeployModal() {
-  document.getElementById("deployModal").style.display = "flex";
+function openDeployModal(){
+ const form=$("deployForm");
+ if(form)form.reset();
+ const projectSelect=$("deployProject");
+ if(projectSelect){
+  projectSelect.innerHTML='<option value="">Sélectionner un projet</option>'+state.projects.map(p=>`<option value="${escapeHTML(p.name)}">${escapeHTML(p.name)}</option>`).join("");
+ }
+ $("deployModal")?.classList.add("show");
+ setTimeout(()=>$("deployName")?.focus(),30);
 }
-
-function closeDeployModal() {
-  document.getElementById("deployModal").style.display = "none";
+function closeDeployModal(){ $("deployModal")?.classList.remove("show"); }
+function saveDeployment(event){
+ if(event)event.preventDefault();
+ const name=$("deployName").value.trim();
+ const project=$("deployProject").value.trim();
+ const environment=$("deployEnvironment").value;
+ const url=$("deployUrl").value.trim();
+ if(!name||!project){toast("Renseignez le nom et le projet.");return;}
+ if(url){try{new URL(url);}catch(_){toast("L'URL saisie n'est pas valide.");return;}}
+ state.deployments=Array.isArray(state.deployments)?state.deployments:[];
+ state.deployments.unshift({id:Date.now(),name,project,environment,url,status:"Configuration enregistrée",createdAt:new Date().toISOString()});
+ saveState();closeDeployModal();renderAll();toast("Configuration de déploiement enregistrée.");
 }
-
-function saveDeployment() {
-  const name = document.getElementById("deployName").value.trim();
-  const project = document.getElementById("deployProject").value.trim();
-  const environment = document.getElementById("deployEnvironment").value;
-  const url = document.getElementById("deployUrl").value.trim();
-
-  if (!name || !project) {
-    alert("Renseigne le nom et le projet.");
-    return;
-  }
-
-  state.deployments = Array.isArray(state.deployments)
-    ? state.deployments : [];
-
-  state.deployments.push({
-    id: Date.now(),
-    name,
-    project,
-    environment,
-    url,
-    status: "En attente",
-    createdAt: new Date().toISOString()
-  });
-
-  saveState();
-  renderAll();
-  closeDeployModal();
-
-  document.getElementById("deployName").value = "";
-  document.getElementById("deployProject").value = "";
-  document.getElementById("deployUrl").value = "";
-
-  toast("Déploiement enregistré.");
+function renderDeployments(){
+ const body=$("deploymentRows");if(!body)return;
+ const items=Array.isArray(state.deployments)?state.deployments:[];
+ body.innerHTML=items.length?items.map((d,i)=>`<tr><td>${escapeHTML(d.name||"Déploiement")}</td><td>${escapeHTML(d.project||"—")}</td><td>${escapeHTML(d.environment||"Preview")}</td><td>${d.url?`<a href="${escapeHTML(d.url)}" target="_blank" rel="noopener">${escapeHTML(d.url)}</a>`:"—"}</td><td><span class="pill">${escapeHTML(d.status||"Configuration enregistrée")}</span></td><td><button class="btn danger" onclick="removeDeployment(${i})">Supprimer</button></td></tr>`).join(""):'<tr><td colspan="6" class="muted">Aucune configuration de déploiement. Cliquez sur « Créer un déploiement » pour commencer.</td></tr>';
 }
-
-function openRecordModal() {
-  document.getElementById("recordModal").style.display = "flex";
-}
-
-function closeRecordModal() {
-  document.getElementById("recordModal").style.display = "none";
-}
-
-function saveRecord() {
-  const name = document.getElementById("recordName").value.trim();
-  const value = document.getElementById("recordValue").value.trim();
-  const project = document.getElementById("recordProject").value.trim();
-
-  if (!name || !value) {
-    alert("Renseigne le nom et la valeur.");
-    return;
-  }
-
-  state.records = Array.isArray(state.records) ? state.records : [];
-
-  state.records.push({
-    id: Date.now(),
-    name,
-    value,
-    project,
-    createdAt: new Date().toISOString()
-  });
-
-  saveState();
-  renderAll();
-  closeRecordModal();
-
-  document.getElementById("recordName").value = "";
-  document.getElementById("recordValue").value = "";
-  document.getElementById("recordProject").value = "";
-
-  toast("Ligne ajoutée à la base de données.");
+function removeDeployment(i){
+ if(!confirm("Supprimer cette configuration de déploiement ?"))return;
+ state.deployments.splice(i,1);saveState();renderAll();toast("Configuration supprimée.");
 }
 </script>
 <div class="orbit-modal-backdrop" id="invoiceModal" hidden onclick="if(event.target===this)closeInvoiceModal()">
@@ -2210,53 +2180,29 @@ function saveRecord() {
   </form>
  </div>
 </div>
-<div id="deployModal" class="orbit-modal">
-  <div class="orbit-modal-content">
-  <button class="btn primary" onclick="openDeployModal()">
-  + Créer un déploiement
-     </button>
-    <p>Configure ton nouveau déploiement.</p>
-
-    <label>Nom du déploiement</label>
-    <input id="deployName" placeholder="Mon premier déploiement">
-
-    <label>Projet</label>
-    <input id="deployProject" placeholder="Nom du projet">
-
-    <label>Environnement</label>
-    <select id="deployEnvironment">
-      <option value="Preview">Preview</option>
-      <option value="Production">Production</option>
-      <option value="Development">Development</option>
-    </select>
-
-    <label>URL du projet</label>
-    <input id="deployUrl" type="url" placeholder="https://mon-site.com">
-
-    <button class="btn primary" onclick="saveDeployment()">
-      Créer le déploiement
-    </button>
-  </div>
+<div class="modal-backdrop" id="deployModal" onclick="if(event.target===this)closeDeployModal()">
+ <div class="modal">
+  <div class="row"><div><span class="orbit-eyebrow">ORBIT DEPLOY</span><h2>Créer un déploiement</h2></div><button class="btn ghost" type="button" onclick="closeDeployModal()">✕</button></div>
+  <form id="deployForm" onsubmit="saveDeployment(event)">
+   <div class="field"><label for="deployName">Nom du déploiement</label><input id="deployName" required maxlength="100" placeholder="Ex. Site vitrine — production"></div>
+   <div class="field"><label for="deployProject">Projet associé</label><select id="deployProject" required><option value="">Sélectionner un projet</option></select></div>
+   <div class="field"><label for="deployEnvironment">Environnement</label><select id="deployEnvironment"><option value="Preview">Preview</option><option value="Production">Production</option><option value="Development">Development</option></select></div>
+   <div class="field"><label for="deployUrl">URL du projet (facultatif)</label><input id="deployUrl" type="url" placeholder="https://mon-site.com"></div>
+   <p class="small">Cette fiche enregistre une configuration. Elle ne déclenche pas encore de publication réelle.</p>
+   <div class="modal-actions"><button class="btn" type="button" onclick="closeDeployModal()">Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div>
+  </form>
+ </div>
 </div>
-<div id="recordModal" class="orbit-modal">
-  <div class="orbit-modal-content">
-   <button class="btn primary" onclick="openRecordModal()">
-  + Ajouter une ligne
-    </button>
-
-    <label>Nom de la ligne</label>
-    <input id="recordName" placeholder="Nom">
-
-    <label>Valeur</label>
-    <textarea id="recordValue" placeholder="Saisir une valeur"></textarea>
-
-    <label>Projet associé</label>
-    <input id="recordProject" placeholder="Projet (facultatif)">
-
-    <button class="btn primary" onclick="saveRecord()">
-      Ajouter la ligne
-    </button>
-  </div>
+<div class="modal-backdrop" id="recordModal" onclick="if(event.target===this)closeRecordModal()">
+ <div class="modal">
+  <div class="row"><div><span class="orbit-eyebrow">ORBIT DATABASE</span><h2>Ajouter une ligne</h2></div><button class="btn ghost" type="button" onclick="closeRecordModal()">✕</button></div>
+  <form id="recordForm" onsubmit="saveRecord(event)">
+   <div class="field"><label for="recordName">Nom de la ligne</label><input id="recordName" required maxlength="120" placeholder="Ex. Utilisateur"></div>
+   <div class="field"><label for="recordValue">Valeur</label><textarea id="recordValue" required placeholder="Saisir une valeur"></textarea></div>
+   <div class="field"><label for="recordProject">Projet associé (facultatif)</label><select id="recordProject"><option value="">Aucun projet</option></select></div>
+   <div class="modal-actions"><button class="btn" type="button" onclick="closeRecordModal()">Annuler</button><button class="btn primary" type="submit">Ajouter la ligne</button></div>
+  </form>
+ </div>
 </div>
 </body>
 </html>
