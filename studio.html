@@ -100,7 +100,22 @@ table{width:100%;border-collapse:collapse;font-size:12px}
 th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{color:var(--muted);font-weight:600}
 input,textarea,select{width:100%;background:#0b0d17;border:1px solid var(--line);color:white;border-radius:9px;padding:11px;font-size:12px;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--purple)}
+input:focus,textarea:focus{border-color:var(--purple)}
+/* Menus déroulants ORBIT : style cohérent sur toutes les pages */
+select{
+ appearance:none;-webkit-appearance:none;
+ color:#f4f4fb;background-color:#111322;
+ border:1px solid #34304f;border-radius:11px;
+ padding:11px 38px 11px 13px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b69aff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right 13px center;
+ transition:border-color .18s,box-shadow .18s,background-color .18s;
+}
+select:hover{border-color:#7656d8;background-color:#15172a}
+select:focus{border-color:#9564ff;box-shadow:0 0 0 3px #9564ff22;outline:none}
+select option{background:#151827;color:#f4f4fb;padding:9px}
+select option:checked{background:#493477;color:#fff}
+
 textarea{resize:vertical;min-height:90px}
 .field{margin:12px 0}
 .field label{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
@@ -1333,18 +1348,6 @@ function buildDocument(p){
   if(/<\/body>/i.test(doc))doc=doc.replace(/<\/body>/i,`<script>${js.replace(/<\/script/gi,"<\\/script")}<\/script>
 
 
-<div class="modal-backdrop" id="flowModal" onclick="if(event.target===this)closeFlowModal()">
- <div class="modal">
-  <div class="row"><div><span class="orbit-eyebrow">NOUVEAU WORKFLOW</span><h2>Créer une automatisation</h2></div><button class="orbit-close" type="button" onclick="closeFlowModal()">×</button></div>
-  <form id="flowForm" onsubmit="saveFlow(event)">
-   <div class="field"><label for="flowName">Nom du workflow</label><input id="flowName" required maxlength="90" placeholder="Ex. Suivi des nouveaux projets"></div>
-   <div class="field"><label for="flowTrigger">Déclencheur</label><select id="flowTrigger"><option>Déclenchement manuel</option><option>À la création d'un projet</option><option>À la création d'une facture</option><option>À l'ajout d'une transaction</option><option>À une date planifiée</option></select></div>
-   <p class="small">Le workflow sera créé en pause. Les déclencheurs sont des paramètres enregistrés ; ils ne lancent pas encore d'actions externes.</p>
-   <div class="modal-actions"><button class="btn" type="button" onclick="closeFlowModal()">Annuler</button><button class="btn primary" type="submit">Créer le workflow</button></div>
-  </form>
- </div>
-</div>
-
 </body>`);
   return doc;
  }
@@ -1622,9 +1625,6 @@ function addVisual(type){
  p.files[currentFile]=code;$("codeEditor").value=code;saveState();runPreview();
 }
 
-function renderFlows(){
- $("flowRows").innerHTML=state.flows.length?state.flows.map((f,i)=>`<tr><td>${escapeHTML(f.name)}</td><td>${escapeHTML(f.trigger)}</td><td><span class="pill">${f.active?"Activé":"En pause"}</span></td><td><button class="btn" onclick="toggleFlow(${i})">${f.active?"Désactiver":"Activer"}</button> <button class="btn danger" onclick="removeFlow(${i})">Supprimer</button></td></tr>`).join(""):'<tr><td colspan="4" class="muted">Aucun workflow enregistré.</td></tr>';
-}
 function addData(){
  const name=prompt("Nom de l'enregistrement :");if(!name)return;
  const value=prompt("Valeur :")||"";
@@ -2051,6 +2051,17 @@ function updateOrbitProfile() {
       </div>
     </form>
   </div>
+</div>
+<div class="modal-backdrop" id="flowModal" onclick="if(event.target===this)closeFlowModal()">
+ <div class="modal">
+  <div class="row"><div><span class="orbit-eyebrow">NOUVEAU WORKFLOW</span><h2>Créer une automatisation</h2></div><button class="orbit-close" type="button" onclick="closeFlowModal()">×</button></div>
+  <form id="flowForm" onsubmit="saveFlow(event)">
+   <div class="field"><label for="flowName">Nom du workflow</label><input id="flowName" required maxlength="90" placeholder="Ex. Suivi des nouveaux projets"></div>
+   <div class="field"><label for="flowTrigger">Déclencheur</label><select id="flowTrigger"><option>Déclenchement manuel</option><option>À la création d'un projet</option><option>À la création d'une facture</option><option>À l'ajout d'une transaction</option><option>À une date planifiée</option></select></div>
+   <p class="small">Le workflow sera créé en pause. Les déclencheurs sont des paramètres enregistrés ; ils ne lancent pas encore d'actions externes.</p>
+   <div class="modal-actions"><button class="btn" type="button" onclick="closeFlowModal()">Annuler</button><button class="btn primary" type="submit">Créer le workflow</button></div>
+  </form>
+ </div>
 </div>
 </body>
 </html>
