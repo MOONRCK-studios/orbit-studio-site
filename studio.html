@@ -65,6 +65,11 @@ p{color:var(--muted);line-height:1.6;font-size:13px}
 .project-card:hover{border-color:#7254b4;transform:translateY(-2px)}
 .project-cover{height:112px;background:radial-gradient(circle at 75% 30%,#8d5bff55,transparent 35%),linear-gradient(135deg,#20213a,#111b31);display:grid;place-items:center;font-size:34px}
 .project-info{padding:15px}
+.project-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.project-tools .btn{padding:7px 9px;font-size:11px}
+.project-controls{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(150px,1fr) minmax(150px,1fr);gap:10px;margin:18px 0 8px}
+.project-controls input,.project-controls select{width:100%;min-width:0;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+@media(max-width:720px){.project-controls{grid-template-columns:1fr}}
 .project-info strong{font-size:13px}
 .project-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:12px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -533,7 +538,12 @@ textarea{resize:vertical;min-height:90px}
 </section>
 
 <section class="page" id="projects">
- <div class="row"><div><h1>Mes projets</h1><p>Organisez et développez vos créations.</p></div><button class="btn primary" onclick="openCreate()">＋ Nouveau projet</button></div>
+ <div class="row"><div><h1>Mes projets</h1><p>Organisez, retrouvez et développez toutes vos créations.</p></div><button class="btn primary" onclick="openCreate()">＋ Nouveau projet</button></div>
+ <div class="project-controls">
+  <input id="projectSearch" type="search" placeholder="⌕ Rechercher un projet…" oninput="renderProjects()" aria-label="Rechercher un projet">
+  <select id="projectTypeFilter" onchange="renderProjects()" aria-label="Filtrer par type"><option value="all">Tous les types</option></select>
+  <select id="projectSort" onchange="renderProjects()" aria-label="Trier les projets"><option value="recent">Plus récents</option><option value="oldest">Plus anciens</option><option value="name">Nom A à Z</option></select>
+ </div>
  <div class="section-head"><h2>Tous les projets</h2><span class="small" id="projectCount">0 projet</span></div>
  <div class="grid project-grid" id="allProjects"></div>
 </section>
@@ -1310,7 +1320,24 @@ function deleteProject(id){
 }
 
 function projectCard(p){
- return `<article class="project-card"><div class="project-cover">✳</div><div class="project-info"><div class="row"><strong>${escapeHTML(p.name)}</strong><span class="pill">${escapeHTML(p.type)}</span></div><p>${escapeHTML(p.description||"Aucune description.")}</p><div class="project-meta"><span>Modifié récemment</span><span>${p.created||""}</span></div><div class="row" style="margin-top:14px"><button class="btn primary" onclick="openProject('${p.id}')">Ouvrir le Studio →</button><button class="btn danger" onclick="deleteProject('${p.id}')">Supprimer</button></div></div></article>`;
+ const updated=typeof p.updated==="number"?new Date(p.updated).toLocaleDateString("fr-FR"):(p.updated||p.created||"—");
+ return `<article class="project-card"><div class="project-cover">✳</div><div class="project-info"><div class="row"><strong>${escapeHTML(p.name)}</strong><span class="pill">${escapeHTML(p.type||"Projet")}</span></div><p>${escapeHTML(p.description||"Aucune description.")}</p><div class="project-meta"><span>Dernière modification</span><span>${escapeHTML(updated)}</span></div><div class="project-tools"><button class="btn primary" onclick="openProject('${p.id}')">Ouvrir le Studio →</button><button class="btn" onclick="renameProject('${p.id}')">Renommer</button><button class="btn" onclick="duplicateProject('${p.id}')">Dupliquer</button><button class="btn danger" onclick="deleteProject('${p.id}')">Supprimer</button></div></div></article>`;
+}
+
+function renameProject(id){
+ const project=state.projects.find(p=>p.id===id);if(!project)return;
+ const name=prompt("Nouveau nom du projet :",project.name||"");
+ if(name===null)return;
+ const clean=name.trim();if(!clean){toast("Le nom du projet ne peut pas être vide.");return;}
+ project.name=clean;project.updated=Date.now();saveState();renderAll();toast("Projet renommé.");
+}
+
+function duplicateProject(id){
+ const source=state.projects.find(p=>p.id===id);if(!source)return;
+ const copy=JSON.parse(JSON.stringify(source));
+ copy.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ copy.name=(source.name||"Projet")+" (copie)";copy.created=new Date().toLocaleDateString("fr-FR");copy.updated=Date.now();
+ state.projects.unshift(copy);saveState();renderAll();toast("Projet dupliqué.");
 }
 
 function escapeHTML(s){
@@ -1318,9 +1345,24 @@ function escapeHTML(s){
 }
 
 function renderProjects(){
- $("allProjects").innerHTML=state.projects.length?state.projects.map(projectCard).join(""):'<div class="empty">Aucun projet pour le moment.<br><br><button class="btn primary" onclick="openCreate()">Créer mon premier projet</button></div>';
+ const search=($("projectSearch")?.value||"").trim().toLocaleLowerCase("fr");
+ const typeFilter=$("projectTypeFilter")?.value||"all";
+ const sort=$("projectSort")?.value||"recent";
+ const typeSelect=$("projectTypeFilter");
+ if(typeSelect){
+  const current=typeSelect.value;
+  const types=[...new Set(state.projects.map(p=>p.type).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
+  typeSelect.innerHTML='<option value="all">Tous les types</option>'+types.map(t=>`<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join("");
+  typeSelect.value=types.includes(current)?current:"all";
+ }
+ let visible=state.projects.filter(p=>{
+  const text=[p.name,p.type,p.description].join(" ").toLocaleLowerCase("fr");
+  return (!search||text.includes(search))&&(typeFilter==="all"||p.type===typeFilter);
+ });
+ visible.sort((a,b)=>sort==="name"?(a.name||"").localeCompare(b.name||"","fr"):sort==="oldest"?(Number(a.updated)||0)-(Number(b.updated)||0):(Number(b.updated)||0)-(Number(a.updated)||0));
+ $("allProjects").innerHTML=visible.length?visible.map(projectCard).join(""):(state.projects.length?'<div class="empty">Aucun projet ne correspond à votre recherche.</div>':'<div class="empty">Aucun projet pour le moment.<br><br><button class="btn primary" onclick="openCreate()">Créer mon premier projet</button></div>');
  $("recentProjects").innerHTML=state.projects.length?state.projects.slice(0,3).map(projectCard).join(""):'<div class="empty">Votre premier projet vous attend.<br><br><button class="btn primary" onclick="openCreate()">＋ Créer un projet</button></div>';
- $("projectCount").textContent=state.projects.length+" projet(s)";
+ $("projectCount").textContent=visible.length+" / "+state.projects.length+" projet(s)";
 }
 
 function openProject(id){
