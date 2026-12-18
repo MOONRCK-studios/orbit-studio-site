@@ -153,7 +153,73 @@ textarea{resize:vertical;min-height:90px}
 .toggle{accent-color:var(--purple);width:auto}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.project-grid{grid-template-columns:repeat(2,1fr)}.studio-body{grid-template-columns:1fr}.editor-side{border-right:0;border-bottom:1px solid var(--line)}}
 @media(max-width:720px){.sidebar{width:65px;padding:15px 7px}.brand{padding:4px 5px 25px}.brand div:last-child,.nav-label,.nav button span:last-child,.sidebar-bottom{display:none}.nav button{justify-content:center;padding:13px 5px}.main{margin-left:65px;width:calc(100% - 65px)}.content{padding:17px}.topbar{padding:0 16px}.stats,.project-grid,.two-col{grid-template-columns:1fr}.studio-layout{grid-template-columns:1fr}.studio-files{display:flex;gap:5px;flex-wrap:wrap}.studio-files h3{width:100%}.hero h1{font-size:25px}}
-.orbit-modal-backdrop {
+.orbit-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(8px);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.orbit-modal-content {
+  width: min(480px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #121522;
+  border: 1px solid #34304f;
+  border-radius: 18px;
+  padding: 25px;
+  box-shadow: 0 20px 70px #0008;
+}
+
+.orbit-modal-content h2 {
+  margin-top: 0;
+  color: #fff;
+}
+
+.orbit-modal-content label {
+  display: block;
+  margin: 15px 0 7px;
+  color: #aaaec5;
+  font-size: 13px;
+}
+
+.orbit-modal-content input,
+.orbit-modal-content select,
+.orbit-modal-content textarea {
+  width: 100%;
+  padding: 12px;
+  color: #fff;
+  background: #1b1e2d;
+  border: 1px solid #34384e;
+  border-radius: 9px;
+  outline: none;
+}
+
+.orbit-modal-content input:focus,
+.orbit-modal-content select:focus,
+.orbit-modal-content textarea:focus {
+  border-color: #9564ff;
+}
+
+.orbit-modal-content .btn {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.orbit-close {
+  float: right;
+  border: 0;
+  background: transparent;
+  color: #aaa;
+  font-size: 25px;
+  cursor: pointer;
+}
+ .orbit-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 99999;
@@ -1966,6 +2032,87 @@ function updateOrbitProfile() {
       : "⚠ Cloud non synchronisé";
   }
 }
+function openDeployModal() {
+  document.getElementById("deployModal").style.display = "flex";
+}
+
+function closeDeployModal() {
+  document.getElementById("deployModal").style.display = "none";
+}
+
+function saveDeployment() {
+  const name = document.getElementById("deployName").value.trim();
+  const project = document.getElementById("deployProject").value.trim();
+  const environment = document.getElementById("deployEnvironment").value;
+  const url = document.getElementById("deployUrl").value.trim();
+
+  if (!name || !project) {
+    alert("Renseigne le nom et le projet.");
+    return;
+  }
+
+  state.deployments = Array.isArray(state.deployments)
+    ? state.deployments : [];
+
+  state.deployments.push({
+    id: Date.now(),
+    name,
+    project,
+    environment,
+    url,
+    status: "En attente",
+    createdAt: new Date().toISOString()
+  });
+
+  saveState();
+  renderAll();
+  closeDeployModal();
+
+  document.getElementById("deployName").value = "";
+  document.getElementById("deployProject").value = "";
+  document.getElementById("deployUrl").value = "";
+
+  toast("Déploiement enregistré.");
+}
+
+function openRecordModal() {
+  document.getElementById("recordModal").style.display = "flex";
+}
+
+function closeRecordModal() {
+  document.getElementById("recordModal").style.display = "none";
+}
+
+function saveRecord() {
+  const name = document.getElementById("recordName").value.trim();
+  const value = document.getElementById("recordValue").value.trim();
+  const project = document.getElementById("recordProject").value.trim();
+
+  if (!name || !value) {
+    alert("Renseigne le nom et la valeur.");
+    return;
+  }
+
+  state.records = Array.isArray(state.records) ? state.records : [];
+
+  state.records.push({
+    id: Date.now(),
+    name,
+    value,
+    project,
+    createdAt: new Date().toISOString()
+  });
+
+  saveState();
+  renderAll();
+  closeRecordModal();
+
+  document.getElementById("recordName").value = "";
+  document.getElementById("recordValue").value = "";
+  document.getElementById("recordProject").value = "";
+
+  toast("Ligne ajoutée à la base de données.");
+}
 </script>
 <div class="orbit-modal-backdrop" id="invoiceModal" hidden onclick="if(event.target===this)closeInvoiceModal()">
  <div class="orbit-invoice-modal" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle">
@@ -2062,6 +2209,54 @@ function updateOrbitProfile() {
    <div class="modal-actions"><button class="btn" type="button" onclick="closeFlowModal()">Annuler</button><button class="btn primary" type="submit">Créer le workflow</button></div>
   </form>
  </div>
+</div>
+<div id="deployModal" class="orbit-modal">
+  <div class="orbit-modal-content">
+  <button class="btn primary" onclick="openDeployModal()">
+  + Créer un déploiement
+     </button>
+    <p>Configure ton nouveau déploiement.</p>
+
+    <label>Nom du déploiement</label>
+    <input id="deployName" placeholder="Mon premier déploiement">
+
+    <label>Projet</label>
+    <input id="deployProject" placeholder="Nom du projet">
+
+    <label>Environnement</label>
+    <select id="deployEnvironment">
+      <option value="Preview">Preview</option>
+      <option value="Production">Production</option>
+      <option value="Development">Development</option>
+    </select>
+
+    <label>URL du projet</label>
+    <input id="deployUrl" type="url" placeholder="https://mon-site.com">
+
+    <button class="btn primary" onclick="saveDeployment()">
+      Créer le déploiement
+    </button>
+  </div>
+</div>
+<div id="recordModal" class="orbit-modal">
+  <div class="orbit-modal-content">
+   <button class="btn primary" onclick="openRecordModal()">
+  + Ajouter une ligne
+    </button>
+
+    <label>Nom de la ligne</label>
+    <input id="recordName" placeholder="Nom">
+
+    <label>Valeur</label>
+    <textarea id="recordValue" placeholder="Saisir une valeur"></textarea>
+
+    <label>Projet associé</label>
+    <input id="recordProject" placeholder="Projet (facultatif)">
+
+    <button class="btn primary" onclick="saveRecord()">
+      Ajouter la ligne
+    </button>
+  </div>
 </div>
 </body>
 </html>
