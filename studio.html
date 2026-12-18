@@ -372,6 +372,21 @@ textarea{resize:vertical;min-height:90px}
 @media(max-width:600px){.orbit-dash-heading{display:block}.orbit-dash-date{display:inline-block;margin-bottom:12px}.orbit-dash-hero{padding:21px;min-height:0}.orbit-dash-symbol{width:90px;flex-basis:90px;transform:scale(.7);margin-right:-15px}.orbit-dash-copy h2{font-size:21px}.orbit-module-grid{grid-template-columns:1fr 1fr}.orbit-module-card{padding:11px 8px;gap:7px}.orbit-module-icon{width:31px;height:31px;flex-basis:31px}.orbit-module-copy small{font-size:9px}.orbit-module-arrow{display:none}.orbit-dash-section-head{align-items:flex-start;flex-direction:column}}
 
 
+
+/* Dashboard live widgets */
+.dashboard-activity{display:grid;gap:0}
+.dashboard-activity-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dashboard-activity-row:last-child{border-bottom:0}
+.dashboard-activity-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;background:#292044;color:#c5aaff}
+.dashboard-activity-copy{min-width:0;flex:1}
+.dashboard-activity-copy strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dashboard-activity-copy small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.dashboard-invoice-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:17px 0}
+.dashboard-invoice-summary>div{padding:13px 10px;border:1px solid var(--line);border-radius:11px;background:#0d1020;min-width:0}
+.dashboard-invoice-summary span{display:block;font-size:10px}
+.dashboard-invoice-summary strong{display:block;font-size:17px;margin-top:8px;overflow-wrap:anywhere}
+@media(max-width:600px){.dashboard-invoice-summary{grid-template-columns:1fr}.dashboard-invoice-summary>div{display:flex;justify-content:space-between;align-items:center}.dashboard-invoice-summary strong{margin:0}}
+
 /* Pages Tarif, Boutique et Facturation reprises du workspace central */
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
 .plans{grid-template-columns:repeat(3,minmax(0,1fr));margin:22px 0}
@@ -498,6 +513,22 @@ textarea{resize:vertical;min-height:90px}
  <div class="grid two-col orbit-dash-bottom">
   <div class="card"><div class="row"><div><span class="orbit-eyebrow">ESPACE DE TRAVAIL</span><h2>Projets récents</h2></div><button class="btn ghost" onclick="go('projects')">Voir tout ↗</button></div><div id="recentProjects" class="orbit-recent-projects"></div></div>
   <div class="card"><span class="orbit-eyebrow">ORBIT INSIGHT</span><h2>Votre espace, centralisé.</h2><p>Accédez directement à vos outils depuis cette page. Vos projets et données restent gérés par les fonctionnalités existantes de votre application.</p><button class="btn primary" onclick="go('studio')">Continuer dans le Studio →</button></div>
+ </div>
+ <div class="grid two-col orbit-dash-bottom orbit-dash-live">
+  <div class="card">
+   <div class="orbit-dash-section-head"><div><span class="orbit-eyebrow">ACTIVITÉ</span><h2>Activité récente</h2></div><span class="small">Données de votre espace</span></div>
+   <div id="dashboardActivity" class="dashboard-activity"><div class="empty">Votre activité apparaîtra ici.</div></div>
+  </div>
+  <div class="card">
+   <div class="orbit-dash-section-head"><div><span class="orbit-eyebrow">ORBIT BUSINESS</span><h2>Facturation</h2></div><button class="btn ghost" onclick="go('billing')">Ouvrir ↗</button></div>
+   <div class="dashboard-invoice-summary">
+    <div><span class="small">Factures créées</span><strong id="dashInvoiceCount">0</strong></div>
+    <div><span class="small">En attente</span><strong id="dashInvoicePending">0 €</strong></div>
+    <div><span class="small">Déjà payées</span><strong id="dashInvoicePaid">0 €</strong></div>
+   </div>
+   <p class="small" id="dashInvoiceHint">Vos indicateurs de facturation se mettront à jour avec vos factures.</p>
+   <button class="btn primary" onclick="go('billing')">＋ Gérer les factures</button>
+  </div>
  </div>
 </section>
 
@@ -1671,8 +1702,26 @@ function renderBilling(){
 }
 
 
+function renderDashboard(){
+ const activity=[];
+ (state.projects||[]).slice(0,5).forEach(p=>activity.push({icon:"▦",title:"Projet : "+(p.name||"Sans nom"),detail:"Projet · "+(p.type||"Création"),stamp:Number(p.updated)||0}));
+ (state.invoices||[]).slice(0,5).forEach(inv=>activity.push({icon:"▤",title:"Facture "+(inv.number||""),detail:(inv.client?.name||"Client")+" · "+(inv.status||"Brouillon"),stamp:Date.parse(inv.issueDate||"")||0}));
+ (state.revenues||[]).slice(0,5).forEach(r=>activity.push({icon:r.type==="depense"?"−":"€",title:r.label||"Transaction",detail:(r.type==="depense"?"Dépense":"Gain")+" · "+(r.date||"Date non précisée"),stamp:0}));
+ (state.flows||[]).slice(0,4).forEach(f=>activity.push({icon:"⟳",title:f.name||"Workflow",detail:"Workflow · "+(f.active?"Actif":"En pause"),stamp:0}));
+ activity.sort((a,b)=>b.stamp-a.stamp);
+ const target=$("dashboardActivity");
+ if(target)target.innerHTML=activity.length?activity.slice(0,7).map(item=>`<div class="dashboard-activity-row"><span class="dashboard-activity-icon">${item.icon}</span><span class="dashboard-activity-copy"><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.detail)}</small></span></div>`).join(""):'<div class="empty">Aucune activité pour le moment. Créez un projet ou ajoutez une facture pour commencer.</div>';
+ const invoices=Array.isArray(state.invoices)?state.invoices:[];
+ const pending=invoices.filter(inv=>inv.status!=="Payée").reduce((sum,inv)=>sum+(Number(inv.total)||0),0);
+ const paid=invoices.filter(inv=>inv.status==="Payée").reduce((sum,inv)=>sum+(Number(inv.total)||0),0);
+ if($("dashInvoiceCount"))$("dashInvoiceCount").textContent=invoices.length;
+ if($("dashInvoicePending"))$("dashInvoicePending").textContent=invoiceMoney(pending);
+ if($("dashInvoicePaid"))$("dashInvoicePaid").textContent=invoiceMoney(paid);
+ if($("dashInvoiceHint"))$("dashInvoiceHint").textContent=invoices.length?`${invoices.filter(inv=>inv.status!=="Payée").length} facture(s) restent à régler ou à envoyer.`:"Aucune facture pour le moment. Vous pouvez en créer depuis le module Facturation.";
+}
+
 function renderAll(){
- renderProjects();renderFlows();renderData();renderRevenue();renderBilling();
+ renderProjects();renderFlows();renderData();renderRevenue();renderBilling();renderDashboard();
  $("statProjects").textContent=state.projects.length;
  $("statFlows").textContent=state.flows.length;
  $("statRows").textContent=state.records.length;
