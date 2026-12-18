@@ -17,6 +17,27 @@ button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .app{display:flex;min-height:100vh}
 .sidebar{width:245px;background:#0b0c14;border-right:1px solid var(--line);padding:24px 15px;position:fixed;inset:0 auto 0 0;overflow:auto;z-index:5}
+/* Barre de défilement ORBIT : discrète et assortie au thème */
+.sidebar{
+  scrollbar-width:thin;
+  scrollbar-color:#7656d8 #0b0c14;
+  scrollbar-gutter:stable;
+}
+.sidebar::-webkit-scrollbar{width:7px}
+.sidebar::-webkit-scrollbar-track{
+  background:#0b0c14;
+  border-left:1px solid #171827;
+}
+.sidebar::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#9b6cff,#4d70e8);
+  border-radius:999px;
+  border:2px solid #0b0c14;
+}
+.sidebar::-webkit-scrollbar-thumb:hover{
+  background:linear-gradient(180deg,#b18aff,#7190ff);
+}
+.sidebar::-webkit-scrollbar-button{display:none}
+
 .brand{display:flex;align-items:center;gap:12px;padding:4px 9px 28px}
 .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#a16aff,#427bff);display:grid;place-items:center;font-size:21px;font-weight:900;box-shadow:0 0 28px #8655ff55}
 .brand strong{font-size:17px;letter-spacing:1px}
