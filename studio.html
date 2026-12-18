@@ -462,6 +462,50 @@ textarea{resize:vertical;min-height:90px}
 .invoice-live-total strong{font-size:21px}
 @media(max-width:700px){.invoice-page-head{display:block}.invoice-page-head>.btn{margin-top:10px}.invoice-list-head{align-items:flex-start;flex-direction:column}.invoice-filter{max-width:none;width:100%}.invoice-form-grid{grid-template-columns:1fr}.invoice-full{grid-column:auto}.invoice-line-editor{grid-template-columns:minmax(0,1fr) 1fr 1fr 34px}.invoice-line-editor .line-description{grid-column:1/-1}.orbit-invoice-modal{padding:18px}}
 
+
+/* ORBIT Automations — interface de gestion des workflows */
+.automation-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:20px}
+.automation-heading h1{margin-bottom:6px}
+.automation-heading p{margin-top:0}
+.automation-stats{margin:18px 0 25px}
+.automation-stats .stat-value{margin-top:12px}
+.automation-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:26px 0 14px}
+.automation-toolbar h2{margin:0 0 5px}
+.automation-toolbar p{margin:0}
+.automation-filters{display:flex;gap:9px;width:min(470px,55%)}
+.automation-filters input{flex:1;min-width:120px}
+.automation-filters select{width:160px}
+.automation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.flow-card{padding:18px;background:linear-gradient(145deg,#14182a,#10121e);border:1px solid var(--line);border-radius:16px;min-width:0;transition:.18s}
+.flow-card:hover{border-color:#6753a8;transform:translateY(-1px)}
+.flow-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.flow-card-title{display:flex;align-items:center;gap:11px;min-width:0}
+.flow-card-icon{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#33265b,#1d3153);color:#c8b5ff;font-size:19px}
+.flow-card-title h3{margin:0 0 4px;font-size:14px;overflow-wrap:anywhere}
+.flow-card-title small{color:var(--muted);font-size:10px}
+.flow-status{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
+.flow-status.active{color:#70e4b7;background:#1a493b66;border:1px solid #2b755c}
+.flow-status.paused{color:#b6bbce;background:#292d3e;border:1px solid #41465d}
+.flow-card-trigger{margin:17px 0 13px;padding:11px 12px;border:1px solid #282d43;border-radius:10px;background:#0d1020}
+.flow-card-trigger span{display:block;color:var(--muted);font-size:9px;letter-spacing:1px;margin-bottom:5px}
+.flow-card-trigger strong{font-size:11px;font-weight:600}
+.flow-card-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px;margin-bottom:15px}
+.flow-card-actions{display:flex;gap:7px;flex-wrap:wrap}
+.flow-card-actions .btn{padding:8px 10px;font-size:10px}
+.flow-card-actions .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.automation-history-card{margin-top:18px}
+.automation-history{margin-top:8px}
+.flow-history-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.flow-history-row:last-child{border-bottom:0}
+.flow-history-mark{width:30px;height:30px;flex:0 0 30px;border-radius:9px;display:grid;place-items:center;background:#1b3d34;color:#6ee7b7}
+.flow-history-copy{min-width:0;flex:1}
+.flow-history-copy strong{display:block;font-size:11px;overflow-wrap:anywhere}
+.flow-history-copy small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.flow-history-time{color:var(--muted);font-size:10px;white-space:nowrap}
+.automation-disclaimer{margin-top:14px;line-height:1.55}
+@media(max-width:850px){.automation-grid{grid-template-columns:1fr}.automation-toolbar{align-items:stretch;flex-direction:column}.automation-filters{width:100%}}
+@media(max-width:600px){.automation-heading{display:block}.automation-heading>.btn{margin-top:8px}.automation-filters{flex-direction:column}.automation-filters select{width:100%}.automation-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.flow-card-meta{flex-direction:column}}
+
 </style>
 </head>
 <body>
@@ -622,9 +666,29 @@ textarea{resize:vertical;min-height:90px}
 </section>
 
 <section class="page" id="automations">
- <div class="row"><div><h1>Automatisations</h1><p>Centralisez vos workflows et vos processus.</p></div><button class="btn primary" onclick="addFlow()">＋ Créer un workflow</button></div>
- <div class="section-head"><h2>Mes workflows</h2></div><div class="card table-wrap"><table><thead><tr><th>Nom</th><th>Déclencheur</th><th>Statut</th><th>Action</th></tr></thead><tbody id="flowRows"></tbody></table></div>
- <p class="small">Les workflows sont des exemples enregistrés localement. Ils ne déclenchent pas de tâches externes.</p>
+ <div class="automation-heading">
+  <div><span class="orbit-eyebrow">ORBIT WORKFLOWS</span><h1>Automatisations</h1><p>Organisez vos processus et suivez leur activité depuis un seul espace.</p></div>
+  <button class="btn primary" onclick="addFlow()">＋ Créer un workflow</button>
+ </div>
+ <div class="grid stats automation-stats">
+  <div class="card"><div class="stat-top"><span>Workflows au total</span><span>⟳</span></div><div class="stat-value" id="flowTotal">0</div><div class="stat-note">Tous vos workflows</div></div>
+  <div class="card"><div class="stat-top"><span>Actifs</span><span>●</span></div><div class="stat-value" id="flowActive">0</div><div class="stat-note">Activés dans votre espace</div></div>
+  <div class="card"><div class="stat-top"><span>En pause</span><span>Ⅱ</span></div><div class="stat-value" id="flowPaused">0</div><div class="stat-note">En attente d'activation</div></div>
+  <div class="card"><div class="stat-top"><span>Tests enregistrés</span><span>↗</span></div><div class="stat-value" id="flowRuns">0</div><div class="stat-note">Historique local des tests</div></div>
+ </div>
+ <div class="automation-toolbar">
+  <div><h2>Mes workflows</h2><p class="small">Gérez l'état et consultez les derniers tests enregistrés.</p></div>
+  <div class="automation-filters">
+   <input id="flowSearch" type="search" placeholder="⌕ Rechercher un workflow…" oninput="renderFlows()" aria-label="Rechercher un workflow">
+   <select id="flowFilter" onchange="renderFlows()" aria-label="Filtrer les workflows"><option value="all">Tous les statuts</option><option value="active">Actifs</option><option value="paused">En pause</option></select>
+  </div>
+ </div>
+ <div id="flowCards" class="automation-grid"></div>
+ <div class="card automation-history-card">
+  <div class="row"><div><span class="orbit-eyebrow">JOURNAL</span><h2>Historique des tests</h2></div><span class="pill">LOCAL</span></div>
+  <div id="flowHistory" class="automation-history"><div class="empty">Aucun test enregistré pour le moment.</div></div>
+ </div>
+ <p class="small automation-disclaimer">ℹ️ Les actions « Tester » enregistrent une simulation locale. Les workflows ne déclenchent pas encore de tâches externes ou de services connectés.</p>
 </section>
 
 <section class="page" id="database">
@@ -1268,6 +1332,19 @@ function buildDocument(p){
   else doc=doc.replace(/<html[^>]*>/i,m=>m+"<head><style>"+css+"</style></head>");
   if(/<\/body>/i.test(doc))doc=doc.replace(/<\/body>/i,`<script>${js.replace(/<\/script/gi,"<\\/script")}<\/script>
 
+
+<div class="modal-backdrop" id="flowModal" onclick="if(event.target===this)closeFlowModal()">
+ <div class="modal">
+  <div class="row"><div><span class="orbit-eyebrow">NOUVEAU WORKFLOW</span><h2>Créer une automatisation</h2></div><button class="orbit-close" type="button" onclick="closeFlowModal()">×</button></div>
+  <form id="flowForm" onsubmit="saveFlow(event)">
+   <div class="field"><label for="flowName">Nom du workflow</label><input id="flowName" required maxlength="90" placeholder="Ex. Suivi des nouveaux projets"></div>
+   <div class="field"><label for="flowTrigger">Déclencheur</label><select id="flowTrigger"><option>Déclenchement manuel</option><option>À la création d'un projet</option><option>À la création d'une facture</option><option>À l'ajout d'une transaction</option><option>À une date planifiée</option></select></div>
+   <p class="small">Le workflow sera créé en pause. Les déclencheurs sont des paramètres enregistrés ; ils ne lancent pas encore d'actions externes.</p>
+   <div class="modal-actions"><button class="btn" type="button" onclick="closeFlowModal()">Annuler</button><button class="btn primary" type="submit">Créer le workflow</button></div>
+  </form>
+ </div>
+</div>
+
 </body>`);
   return doc;
  }
@@ -1295,11 +1372,85 @@ function go(page){
 }
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 function addFlow(){
- const name=prompt("Nom du workflow :");if(!name)return;
- state.flows.push({name,trigger:"Déclenchement manuel",active:false});saveState();renderAll();toast("Workflow ajouté.");
+ const form=$("flowForm");
+ if(form)form.reset();
+ $("flowName").value="";
+ $("flowTrigger").value="Déclenchement manuel";
+ $("flowModal").classList.add("show");
+ setTimeout(()=>$("flowName")?.focus(),30);
 }
-function toggleFlow(i){state.flows[i].active=!state.flows[i].active;saveState();renderAll()}
-function removeFlow(i){state.flows.splice(i,1);saveState();renderAll()}
+function closeFlowModal(){$("flowModal")?.classList.remove("show")}
+function saveFlow(event){
+ event.preventDefault();
+ const name=$("flowName").value.trim();
+ const trigger=$("flowTrigger").value;
+ if(!name){toast("Donnez un nom à votre workflow.");return}
+ state.flows=Array.isArray(state.flows)?state.flows:[];
+ state.flows.push({
+  id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2),
+  name,trigger,active:false,executions:0,lastRun:null,history:[]
+ });
+ saveState();closeFlowModal();renderAll();toast("Workflow créé.");
+}
+function toggleFlow(i){
+ const flow=state.flows[i];if(!flow)return;
+ flow.active=!flow.active;saveState();renderAll();
+ toast(flow.active?"Workflow activé.":"Workflow mis en pause.");
+}
+function removeFlow(i){
+ const flow=state.flows[i];if(!flow)return;
+ if(!confirm("Supprimer le workflow « "+flow.name+" » ?"))return;
+ state.flows.splice(i,1);saveState();renderAll();toast("Workflow supprimé.");
+}
+function runFlow(i){
+ const flow=state.flows[i];if(!flow)return;
+ if(!flow.active){toast("Activez le workflow avant de lancer un test.");return}
+ const now=new Date();
+ flow.executions=Number(flow.executions)||0;
+ flow.executions++;
+ flow.lastRun=now.toISOString();
+ flow.history=Array.isArray(flow.history)?flow.history:[];
+ flow.history.unshift({at:flow.lastRun,label:"Test manuel enregistré",status:"Simulation locale"});
+ flow.history=flow.history.slice(0,12);
+ saveState();renderAll();toast("Test local enregistré. Aucune action externe exécutée.");
+}
+function renderFlows(){
+ const flows=Array.isArray(state.flows)?state.flows:[];
+ const total=flows.length;
+ const active=flows.filter(f=>!!f.active).length;
+ const runs=flows.reduce((sum,f)=>sum+(Number(f.executions)||0),0);
+ if($("flowTotal"))$("flowTotal").textContent=total;
+ if($("flowActive"))$("flowActive").textContent=active;
+ if($("flowPaused"))$("flowPaused").textContent=total-active;
+ if($("flowRuns"))$("flowRuns").textContent=runs;
+ const query=($("flowSearch")?.value||"").trim().toLowerCase();
+ const filter=$("flowFilter")?.value||"all";
+ const visible=flows.map((f,i)=>({f,i})).filter(({f})=>
+  (!query||[f.name,f.trigger].some(v=>String(v||"").toLowerCase().includes(query))) &&
+  (filter==="all"||(filter==="active"&&f.active)||(filter==="paused"&&!f.active))
+ );
+ const cards=$("flowCards");
+ if(cards)cards.innerHTML=visible.length?visible.map(({f,i})=>{
+  const count=Number(f.executions)||0;
+  const last=f.lastRun?new Date(f.lastRun).toLocaleString("fr-FR"):"Jamais testé";
+  return `<article class="flow-card">
+   <div class="flow-card-top">
+    <div class="flow-card-title"><div class="flow-card-icon">⟳</div><div><h3>${escapeHTML(f.name||"Workflow sans nom")}</h3><small>${count} test(s) enregistré(s)</small></div></div>
+    <span class="flow-status ${f.active?"active":"paused"}">${f.active?"● Actif":"Ⅱ En pause"}</span>
+   </div>
+   <div class="flow-card-trigger"><span>DÉCLENCHEUR</span><strong>${escapeHTML(f.trigger||"Déclenchement manuel")}</strong></div>
+   <div class="flow-card-meta"><span>Dernier test</span><span>${escapeHTML(last)}</span></div>
+   <div class="flow-card-actions">
+    <button class="btn primary" onclick="runFlow(${i})" ${f.active?"":"disabled"}>▷ Tester</button>
+    <button class="btn" onclick="toggleFlow(${i})">${f.active?"Mettre en pause":"Activer"}</button>
+    <button class="btn danger" onclick="removeFlow(${i})">Supprimer</button>
+   </div>
+  </article>`;
+ }).join(""):'<div class="empty" style="grid-column:1/-1">'+(flows.length?"Aucun workflow ne correspond à votre recherche.":"Aucun workflow pour le moment. Créez votre premier workflow pour commencer.")+'</div>';
+ const historyRows=flows.flatMap(f=>(Array.isArray(f.history)?f.history:[]).map(h=>({flow:f.name,...h}))).sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,8);
+ const history=$("flowHistory");
+ if(history)history.innerHTML=historyRows.length?historyRows.map(h=>`<div class="flow-history-row"><div class="flow-history-mark">✓</div><div class="flow-history-copy"><strong>${escapeHTML(h.flow||"Workflow")}</strong><small>${escapeHTML(h.label||"Test enregistré")} · ${escapeHTML(h.status||"Simulation locale")}</small></div><span class="flow-history-time">${new Date(h.at).toLocaleString("fr-FR")}</span></div>`).join(""):'<div class="empty">Aucun test enregistré pour le moment.</div>';
+}
 
 
 // Fonctions ORBIT restaurées depuis la version précédente.
