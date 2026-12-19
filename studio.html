@@ -798,6 +798,194 @@ tbody tr:hover{background:rgba(132,103,218,.07)}
 .orbit-command-foot kbd{padding:2px 5px;border:1px solid #45415f;border-radius:5px;color:#c6c8d8}
 @media(max-width:720px){.orbit-command-trigger{width:37px;height:37px;justify-content:center;padding:0}.orbit-command-trigger>span:nth-child(2),.orbit-command-trigger kbd,.orbit-top-workspace{display:none}.orbit-command-backdrop{padding-top:8vh}}
 
+/* =========================================
+   ORBIT STUDIO — NOUVEL ESPACE DE CRÉATION
+   À ajouter avant </style>
+========================================= */
+
+#studio .studio-layout{
+  display:grid;
+  grid-template-columns:210px minmax(0,1fr);
+  gap:16px;
+  margin-top:24px;
+  align-items:start;
+}
+
+#studio .studio-files{
+  position:sticky;
+  top:86px;
+  max-height:calc(100vh - 110px);
+  overflow:auto;
+  padding:17px;
+  border-radius:16px;
+  background:linear-gradient(160deg,#171a2d,#0e1120);
+  border:1px solid rgba(161,120,255,.22);
+}
+
+#studio .studio-work{
+  min-width:0;
+  border-radius:17px;
+  overflow:hidden;
+  background:#0d1020;
+  border:1px solid rgba(161,120,255,.25);
+  box-shadow:0 18px 55px #0005;
+}
+
+#studio .studio-toolbar{
+  min-height:62px;
+  padding:13px 17px;
+  background:linear-gradient(110deg,#1b1933,#121b30);
+  border-bottom:1px solid #34304f;
+}
+
+#studio .studio-toolbar .pill{
+  padding:8px 13px;
+  font-size:11px;
+}
+
+#studio .studio-body{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  min-height:650px;
+}
+
+#studio .editor-side,
+#studio .preview-side{
+  min-width:0;
+  min-height:650px;
+}
+
+#studio .editor-head,
+#studio .preview-head{
+  min-height:43px;
+  display:flex;
+  align-items:center;
+  padding:12px 16px;
+  background:#121629;
+  color:#b9b2d8;
+  letter-spacing:1px;
+  font-weight:700;
+}
+
+#studio #codeEditor{
+  min-height:600px;
+  padding:22px;
+  background:#090c17;
+  color:#d9d9f7;
+  font:13px/1.75 "JetBrains Mono",Consolas,monospace;
+  tab-size:2;
+}
+
+#studio #previewFrame{
+  min-height:600px;
+  background:white;
+}
+
+#studio .studio-advanced{
+  margin:16px;
+  border-radius:17px;
+  border:1px solid rgba(161,120,255,.25);
+  background:#0d1020;
+}
+
+#studio .studio-advanced-head{
+  padding:17px 20px;
+  min-height:65px;
+}
+
+#studio .studio-advanced-grid{
+  grid-template-columns:190px minmax(0,1fr) 245px;
+  min-height:600px;
+}
+
+#studio .builder-side{
+  padding:17px;
+  background:#111525;
+}
+
+#studio .builder-stage{
+  padding:24px;
+  min-width:0;
+}
+
+#studio .builder-canvas{
+  min-height:500px;
+  padding:30px;
+  border-radius:13px;
+  background:#fff;
+  color:#202236;
+  box-shadow:0 15px 45px #0004;
+}
+
+#studio .builder-tool{
+  padding:12px;
+  margin:8px 0;
+  border-radius:11px;
+  font-size:12px;
+}
+
+#studio .builder-inspector .field{
+  margin:15px 0;
+}
+
+#studio .builder-inspector input,
+#studio .builder-inspector select{
+  min-height:38px;
+}
+
+#studio .file-row{
+  padding:11px;
+  margin:3px 0;
+  border-radius:9px;
+}
+
+#studio .file-row.active{
+  background:linear-gradient(100deg,#7548d933,#477cff22);
+  color:white;
+  border:1px solid #9564ff55;
+}
+
+@media(max-width:1050px){
+  #studio .studio-advanced-grid{
+    grid-template-columns:155px minmax(0,1fr);
+  }
+
+  #studio .builder-side.right{
+    grid-column:1/-1;
+  }
+}
+
+@media(max-width:720px){
+  #studio .studio-layout{
+    grid-template-columns:1fr;
+  }
+
+  #studio .studio-files{
+    position:static;
+    max-height:none;
+  }
+
+  #studio .studio-body{
+    grid-template-columns:1fr;
+  }
+
+  #studio .editor-side{
+    border-right:0;
+    border-bottom:1px solid #34304f;
+  }
+
+  #studio .studio-advanced-grid{
+    grid-template-columns:1fr;
+  }
+
+  #studio .builder-side.right{
+    grid-column:auto;
+  }
+
+  #studio .builder-canvas{
+    padding:13px;
+  }
+}
+ 
 </style>
 </head>
 <body>
