@@ -768,6 +768,36 @@ tbody tr:hover{background:rgba(132,103,218,.07)}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
 
+
+/* ORBIT command center — global navigation and creation layer */
+.orbit-command-trigger{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border:1px solid rgba(151,128,220,.22);border-radius:11px;background:linear-gradient(120deg,rgba(30,29,53,.92),rgba(15,21,38,.92));color:#aeb3cc;font-size:11px;cursor:pointer;transition:.2s}
+.orbit-command-trigger:hover{border-color:#9b7aff;box-shadow:0 0 0 3px rgba(151,122,255,.09),0 8px 25px #0003;color:#fff}
+.orbit-command-trigger>span:first-child{font-size:19px;color:#c5aaff;line-height:12px}
+.orbit-command-trigger kbd{padding:3px 6px;border:1px solid #45415f;border-radius:6px;background:#0b0e1a;color:#c5c7d9;font:10px Inter,Arial,sans-serif}
+.orbit-command-backdrop{display:none;position:fixed;inset:0;z-index:100000;background:rgba(3,5,13,.72);backdrop-filter:blur(13px);padding:min(14vh,110px) 18px 24px;align-items:flex-start;justify-content:center}
+.orbit-command-backdrop.open{display:flex;animation:orbitCommandFade .16s ease}
+@keyframes orbitCommandFade{from{opacity:0}to{opacity:1}}
+.orbit-command-panel{width:min(650px,100%);overflow:hidden;border:1px solid rgba(164,139,255,.36);border-radius:20px;background:linear-gradient(145deg,#171a2c,#0d1120 75%);box-shadow:0 35px 120px #000b,0 0 65px rgba(117,83,222,.14)}
+.orbit-command-head{padding:17px 18px;border-bottom:1px solid rgba(150,145,190,.16)}
+.orbit-command-input-wrap{display:flex;align-items:center;gap:12px}
+.orbit-command-input-wrap span{font-size:20px;color:#bda4ff}
+.orbit-command-input{border:0!important;background:transparent!important;box-shadow:none!important;font-size:15px!important;padding:8px 0!important}
+.orbit-command-hint{margin:8px 0 0 32px;color:#858ba7;font-size:10px}
+.orbit-command-list{padding:9px;max-height:min(55vh,470px);overflow:auto}
+.orbit-command-group{padding:9px 10px 5px;color:#858ba7;font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.orbit-command-item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:1px solid transparent;border-radius:11px;background:transparent;color:#edf0ff;text-align:left;cursor:pointer;transition:.15s}
+.orbit-command-item:hover,.orbit-command-item:focus{outline:none;border-color:#554486;background:linear-gradient(100deg,#292044,#17243b)}
+.orbit-command-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#2a2344;color:#c7b2ff;font-size:16px}
+.orbit-command-copy{display:grid;gap:3px;flex:1;min-width:0}
+.orbit-command-copy strong{font-size:11px}
+.orbit-command-copy small{color:#9298b2;font-size:10px}
+.orbit-command-item kbd{font-size:9px;color:#8f95ad}
+.orbit-command-empty{padding:28px 15px;text-align:center;color:#9da2bb;font-size:12px}
+.orbit-command-foot{display:flex;justify-content:space-between;gap:10px;padding:11px 17px;border-top:1px solid rgba(150,145,190,.14);color:#858ba7;font-size:9px}
+.orbit-command-foot span{display:flex;gap:5px;align-items:center}
+.orbit-command-foot kbd{padding:2px 5px;border:1px solid #45415f;border-radius:5px;color:#c6c8d8}
+@media(max-width:720px){.orbit-command-trigger{width:37px;height:37px;justify-content:center;padding:0}.orbit-command-trigger>span:nth-child(2),.orbit-command-trigger kbd,.orbit-top-workspace{display:none}.orbit-command-backdrop{padding-top:8vh}}
+
 </style>
 </head>
 <body>
@@ -813,7 +843,7 @@ tbody tr:hover{background:rgba(132,103,218,.07)}
  <div class="sidebar-bottom"><small>𝗘𝗦𝗣𝗔𝗖𝗘 𝗣𝗘𝗥𝗦𝗢𝗡𝗡𝗘𝗟</small><strong>𝗠𝗼𝗻 𝘄𝗼𝗿𝗸𝘀𝗽𝗮𝗰𝗲</strong><span class="pill">𝗣𝗹𝗮𝗻 𝗦𝘁𝗮𝗿𝘁𝗲𝗿</span></div>
 </aside>
 <main class="main">
- <header class="topbar"><div class="breadcrumb">ORBIT Studio / <span id="crumb">Dashboard</span></div><div class="top-actions"><span class="small">𝗪𝗼𝗿𝗸𝘀𝗽𝗮𝗰𝗲 𝗽𝗲𝗿𝘀𝗼𝗻𝗻𝗲𝗹</span><div class="avatar">O</div></div></header>
+ <header class="topbar"><div class="breadcrumb">ORBIT Studio / <span id="crumb">Dashboard</span></div><div class="top-actions"><button class="orbit-command-trigger" type="button" onclick="openOrbitCommand()" aria-label="Ouvrir le centre de commandes"><span>⌕</span><span>Rechercher une action...</span><kbd>Ctrl K</kbd></button><span class="small orbit-top-workspace">𝗪𝗼𝗿𝗸𝘀𝗽𝗮𝗰𝗲 𝗽𝗲𝗿𝘀𝗼𝗻𝗻𝗲𝗹</span><div class="avatar">O</div></div></header>
  <div class="content">
 
 <section class="page active" id="dashboard">
@@ -2473,5 +2503,77 @@ function removeDeployment(i){
   </form>
  </div>
 </div>
+
+<div class="orbit-command-backdrop" id="orbitCommandBackdrop" onclick="if(event.target===this)closeOrbitCommand()">
+ <section class="orbit-command-panel" role="dialog" aria-modal="true" aria-label="Centre de commandes ORBIT">
+  <div class="orbit-command-head">
+   <div class="orbit-command-input-wrap"><span>⌕</span><input id="orbitCommandInput" class="orbit-command-input" type="search" placeholder="Que souhaitez-vous faire ?" autocomplete="off" oninput="renderOrbitCommands()" onkeydown="handleOrbitCommandKey(event)"></div>
+   <div class="orbit-command-hint">Accédez instantanément à vos pages, outils et créations.</div>
+  </div>
+  <div class="orbit-command-list" id="orbitCommandList"></div>
+  <div class="orbit-command-foot"><span><kbd>↑</kbd><kbd>↓</kbd> naviguer</span><span><kbd>Entrée</kbd> ouvrir</span><span><kbd>Échap</kbd> fermer</span></div>
+ </section>
+</div>
+
+<script>
+
+/* ORBIT Command Center */
+const orbitCommandItems = [
+ {group:"Navigation",icon:"⌂",title:"Tableau de bord",detail:"Vue d'ensemble de votre univers",run:()=>go("dashboard")},
+ {group:"Navigation",icon:"▦",title:"Mes projets",detail:"Retrouver et organiser vos créations",run:()=>go("projects")},
+ {group:"Navigation",icon:"✳",title:"Studio de création",detail:"Ouvrir l'éditeur et le builder visuel",run:()=>go("studio")},
+ {group:"Navigation",icon:"✧",title:"Assistant ORBIT",detail:"Réfléchir et avancer sur une idée",run:()=>go("ai")},
+ {group:"Navigation",icon:"⟳",title:"Automatisations",detail:"Gérer vos workflows",run:()=>go("automations")},
+ {group:"Navigation",icon:"▤",title:"Base de données",detail:"Consulter vos enregistrements",run:()=>go("database")},
+ {group:"Navigation",icon:"↗",title:"Déploiements",detail:"Préparer une mise en ligne",run:()=>go("deployments")},
+ {group:"Navigation",icon:"▥",title:"Analytics",detail:"Consulter les indicateurs de votre espace",run:()=>go("analytics")},
+ {group:"Navigation",icon:"€",title:"Revenus",detail:"Suivre les gains et dépenses",run:()=>go("revenues")},
+ {group:"Navigation",icon:"▤",title:"Facturation",detail:"Créer et suivre des factures",run:()=>go("billing")},
+ {group:"Créer",icon:"＋",title:"Nouveau projet",detail:"Démarrer une nouvelle création",run:()=>{go("projects");openCreate()}},
+ {group:"Créer",icon:"⟳",title:"Nouveau workflow",detail:"Ajouter une automatisation à votre espace",run:()=>{go("automations");addFlow()}},
+ {group:"Créer",icon:"▤",title:"Nouvelle ligne de données",detail:"Ajouter un enregistrement",run:()=>{go("database");addData()}},
+ {group:"Créer",icon:"↗",title:"Nouveau déploiement",detail:"Enregistrer une configuration de déploiement",run:()=>{go("deployments");openDeployModal()}},
+ {group:"Créer",icon:"€",title:"Nouvelle transaction",detail:"Ajouter un gain ou une dépense",run:()=>{go("revenues");addRevenue()}},
+ {group:"Créer",icon:"▧",title:"Nouvelle facture",detail:"Préparer une facture client",run:()=>{go("billing");openInvoiceModal()}},
+ {group:"Préférences",icon:"⚙",title:"Paramètres",detail:"Personnaliser votre workspace",run:()=>go("settings")},
+ {group:"Préférences",icon:"◇",title:"Abonnements",detail:"Découvrir les formules ORBIT",run:()=>go("pricing")}
+];
+let orbitCommandVisibleItems=[];
+let orbitCommandActiveIndex=0;
+function openOrbitCommand(){
+ const backdrop=document.getElementById("orbitCommandBackdrop");
+ if(!backdrop)return;
+ backdrop.classList.add("open");
+ const input=document.getElementById("orbitCommandInput");
+ if(input){input.value="";renderOrbitCommands();setTimeout(()=>input.focus(),30);}
+}
+function closeOrbitCommand(){document.getElementById("orbitCommandBackdrop")?.classList.remove("open");}
+function renderOrbitCommands(){
+ const input=document.getElementById("orbitCommandInput"),list=document.getElementById("orbitCommandList");
+ if(!input||!list)return;
+ const q=input.value.trim().toLocaleLowerCase("fr");
+ orbitCommandVisibleItems=orbitCommandItems.filter(item=>(item.title+" "+item.detail+" "+item.group).toLocaleLowerCase("fr").includes(q));
+ orbitCommandActiveIndex=0;
+ if(!orbitCommandVisibleItems.length){list.innerHTML='<div class="orbit-command-empty">Aucune action trouvée. Essayez un autre terme.</div>';return;}
+ let currentGroup="";
+ list.innerHTML=orbitCommandVisibleItems.map((item,index)=>{
+  const heading=item.group!==currentGroup?'<div class="orbit-command-group">'+escapeHTML(item.group)+'</div>':"";
+  currentGroup=item.group;
+  return heading+'<button type="button" class="orbit-command-item" data-command-index="'+index+'" onclick="runOrbitCommand('+index+')"><span class="orbit-command-icon">'+item.icon+'</span><span class="orbit-command-copy"><strong>'+escapeHTML(item.title)+'</strong><small>'+escapeHTML(item.detail)+'</small></span><kbd>↵</kbd></button>';
+ }).join("");
+}
+function runOrbitCommand(index){const item=orbitCommandVisibleItems[index];if(!item)return;closeOrbitCommand();item.run();}
+function handleOrbitCommandKey(event){
+ if(event.key==="Escape"){event.preventDefault();closeOrbitCommand();return;}
+ if(event.key==="ArrowDown"||event.key==="ArrowUp"){
+  event.preventDefault();const max=orbitCommandVisibleItems.length-1;if(max<0)return;
+  orbitCommandActiveIndex=(orbitCommandActiveIndex+(event.key==="ArrowDown"?1:-1)+max+1)%(max+1);
+  document.querySelectorAll(".orbit-command-item").forEach((el,i)=>{el.style.outline=i===orbitCommandActiveIndex?"1px solid #8e70e8":"none";});
+ }
+ if(event.key==="Enter"){event.preventDefault();runOrbitCommand(orbitCommandActiveIndex);}
+}
+document.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();openOrbitCommand();}});
+
+</script>
 </body>
 </html>
