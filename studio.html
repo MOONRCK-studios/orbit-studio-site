@@ -587,6 +587,187 @@ textarea{resize:vertical;min-height:90px}
 @media(max-width:850px){.automation-grid{grid-template-columns:1fr}.automation-toolbar{align-items:stretch;flex-direction:column}.automation-filters{width:100%}}
 @media(max-width:600px){.automation-heading{display:block}.automation-heading>.btn{margin-top:8px}.automation-filters{flex-direction:column}.automation-filters select{width:100%}.automation-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.flow-card-meta{flex-direction:column}}
 
+
+/* =========================================================
+   ORBIT STUDIO — SITE-WIDE PREMIUM VISUAL SYSTEM
+   Visual-only layer: preserves existing modules and behavior.
+   ========================================================= */
+:root{
+ --bg:#070811;--panel:#101321;--panel2:#151a2b;--line:#292d45;
+ --text:#f7f7ff;--muted:#a0a4bd;--purple:#a178ff;--blue:#4b8cff;
+ --orbit-glow:rgba(143,102,255,.22);
+}
+body{
+ background:
+  radial-gradient(ellipse at 78% -12%,rgba(93,67,177,.18),transparent 36%),
+  radial-gradient(ellipse at 4% 42%,rgba(45,91,173,.09),transparent 34%),
+  var(--bg);
+ letter-spacing:.005em;
+}
+.app{background:transparent}
+.sidebar{
+ background:linear-gradient(180deg,rgba(13,14,26,.98),rgba(8,10,19,.98));
+ border-right:1px solid rgba(151,128,220,.16);
+ box-shadow:12px 0 42px rgba(0,0,0,.16);
+}
+.brand{padding-bottom:30px}
+.logo{
+ background:linear-gradient(135deg,#bd8cff 0%,#8059ff 48%,#3e8bff 100%);
+ box-shadow:0 0 24px rgba(139,91,255,.34),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.brand strong{letter-spacing:1.35px}
+.nav-label{color:#777d9e}
+.nav button{
+ color:#b5b8cc;border:1px solid transparent;
+ transition:background .22s,border-color .22s,color .22s,transform .22s;
+}
+.nav button:hover{
+ background:linear-gradient(100deg,rgba(135,85,255,.18),rgba(71,124,255,.08));
+ border-color:rgba(151,115,255,.15);transform:translateX(2px);color:#fff;
+}
+.nav button.active{
+ background:linear-gradient(100deg,rgba(135,85,255,.25),rgba(71,124,255,.11));
+ border-color:rgba(151,115,255,.23);
+ box-shadow:inset 2px 0 #ad88ff,0 5px 20px rgba(88,63,160,.10);
+}
+.sidebar-bottom,.orbit-profile-btn,.orbit-profile-menu{
+ background:linear-gradient(145deg,rgba(28,27,51,.92),rgba(15,19,34,.96));
+ border-color:rgba(151,128,220,.22);
+}
+.main{min-height:100vh}
+.topbar{
+ background:rgba(9,11,21,.78);
+ border-bottom-color:rgba(151,128,220,.15);
+ box-shadow:0 8px 30px rgba(0,0,0,.10);
+}
+.breadcrumb{letter-spacing:.02em}
+.content{padding-top:36px}
+.page.active{animation:orbitPageIn .28s ease both}
+@keyframes orbitPageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+h1{font-size:clamp(25px,2.1vw,32px);letter-spacing:-1.05px}
+h2{letter-spacing:-.35px}
+p{line-height:1.68}
+.card,.project-card,.studio-files,.studio-work,.flow-card{
+ background:linear-gradient(145deg,rgba(20,24,41,.96),rgba(13,16,29,.98));
+ border-color:rgba(139,146,190,.17);
+ box-shadow:0 10px 32px rgba(0,0,0,.10);
+}
+.card{transition:border-color .22s,box-shadow .22s,transform .22s}
+.card:hover{border-color:rgba(151,115,255,.30)}
+.stat-value{letter-spacing:-1.3px}
+.stat-top{letter-spacing:.02em}
+.btn{
+ border-color:rgba(151,146,190,.24);
+ background:linear-gradient(145deg,#1b2034,#141827);
+ box-shadow:0 3px 12px rgba(0,0,0,.12);
+ transition:transform .2s,border-color .2s,box-shadow .2s,filter .2s;
+}
+.btn:hover{
+ border-color:rgba(169,137,255,.68);
+ box-shadow:0 7px 22px rgba(91,65,171,.18);
+ transform:translateY(-2px);
+}
+.btn.primary{
+ background:linear-gradient(110deg,#9666ff,#6569ff 55%,#438bff);
+ box-shadow:0 7px 25px rgba(111,83,225,.28),inset 0 1px 0 rgba(255,255,255,.20);
+}
+.btn.primary:hover{filter:brightness(1.09);box-shadow:0 10px 30px rgba(111,83,225,.36)}
+input,textarea,select{
+ background:rgba(9,12,23,.88);
+ border-color:rgba(129,137,180,.24);
+ transition:border-color .18s,box-shadow .18s,background .18s;
+}
+input:focus,textarea:focus,select:focus{
+ border-color:#a178ff;box-shadow:0 0 0 3px rgba(161,120,255,.13);background:#101426;
+}
+th{letter-spacing:.07em;text-transform:uppercase;font-size:10px}
+tbody tr{transition:background .16s}
+tbody tr:hover{background:rgba(132,103,218,.07)}
+.pill{border-color:rgba(167,135,255,.36);background:rgba(139,92,246,.13)}
+.hero,.orbit-dash-hero{
+ border-color:rgba(160,129,255,.32);
+ box-shadow:0 18px 55px rgba(25,17,58,.24),inset 0 1px 0 rgba(255,255,255,.045);
+}
+.orbit-dash-hero{
+ background:
+  radial-gradient(circle at 82% 50%,rgba(115,75,218,.36),transparent 29%),
+  radial-gradient(circle at 15% 110%,rgba(49,120,224,.18),transparent 45%),
+  linear-gradient(115deg,#1b1a38,#111b31 70%,#10233a);
+}
+.orbit-dash-core{box-shadow:0 0 55px rgba(116,85,255,.58),0 0 95px rgba(54,145,255,.18)}
+.orbit-module-card{
+ background:linear-gradient(145deg,rgba(24,29,51,.96),rgba(13,19,34,.98));
+ border-color:rgba(139,146,190,.18);
+ box-shadow:0 8px 24px rgba(0,0,0,.10);
+}
+.orbit-module-card:hover{
+ border-color:rgba(161,120,255,.62);
+ box-shadow:0 12px 30px rgba(76,55,148,.20);
+}
+.project-card:hover,.flow-card:hover{
+ border-color:rgba(161,120,255,.55);
+ box-shadow:0 14px 34px rgba(0,0,0,.20);
+}
+.project-cover{background:radial-gradient(circle at 75% 30%,rgba(157,111,255,.42),transparent 37%),linear-gradient(135deg,#252442,#111d34)}
+.modal,.orbit-modal-content,.orbit-transaction-modal,.orbit-invoice-modal{
+ border-color:rgba(161,120,255,.28);
+ box-shadow:0 28px 100px rgba(0,0,0,.62),0 0 45px rgba(109,76,200,.10);
+}
+.toast{box-shadow:0 12px 38px rgba(0,0,0,.30);backdrop-filter:blur(16px)}
+.studio-advanced{border-color:rgba(161,120,255,.24);box-shadow:0 12px 34px rgba(0,0,0,.18)}
+.studio-advanced-head{background:linear-gradient(100deg,#1b1833,#111a2b)}
+.builder-stage{background:radial-gradient(ellipse at 50% 0%,rgba(73,61,125,.30),transparent 55%),#0b0d17}
+/* Pricing: three polished tiers */
+.pricing-heading{max-width:760px;margin-bottom:8px}
+.pricing-heading h1{margin-bottom:8px}
+.pricing-toolbar{align-items:center}
+.plans{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1240px;gap:18px;align-items:stretch}
+.plan{
+ display:flex;flex-direction:column;min-height:100%;
+ padding:25px;
+ border-radius:20px;
+ background:linear-gradient(155deg,rgba(23,27,46,.98),rgba(12,16,29,.99));
+ box-shadow:0 16px 42px rgba(0,0,0,.18);
+}
+.plan h2{font-size:23px;margin:9px 0}
+.plan-kicker{font-size:9px;font-weight:850;letter-spacing:1.6px;color:#a78bfa}
+.plan-price{font-size:38px;letter-spacing:-1.5px;margin:19px 0 3px}
+.plan-price small{font-size:12px;font-weight:550;letter-spacing:0;color:var(--muted);margin-left:4px}
+.plan ul{flex:1;margin:20px 0 24px;line-height:2.05}
+.plan li::marker{color:#a78bfa}
+.plan .btn{margin-top:auto;min-height:43px}
+.plan.featured{
+ border-color:rgba(161,120,255,.72);
+ background:radial-gradient(ellipse at 80% 0%,rgba(125,82,224,.23),transparent 43%),linear-gradient(155deg,#211b3c,#11172a 70%);
+ box-shadow:0 0 0 1px rgba(143,102,255,.22),0 20px 55px rgba(93,62,178,.20);
+ transform:translateY(-7px);
+}
+.plan-ultimate{
+ border-color:rgba(74,143,255,.40);
+ background:radial-gradient(ellipse at 80% 0%,rgba(58,126,235,.20),transparent 45%),linear-gradient(155deg,#17233b,#101625 70%);
+}
+.plan-ultimate .plan-kicker{color:#83baff}
+.plan-ultimate li::marker{color:#73aaff}
+.ultimate-btn{border:0!important;background:linear-gradient(110deg,#397ce8,#725dff)!important;box-shadow:0 7px 25px rgba(65,118,226,.26)}
+.plan .ribbon{background:linear-gradient(100deg,#9666ff,#5d78ff);box-shadow:0 5px 18px rgba(113,81,218,.25);font-weight:800;letter-spacing:.6px}
+.notice{border-color:rgba(145,111,255,.28);background:linear-gradient(110deg,rgba(50,37,88,.62),rgba(24,37,65,.58));color:#d8d0ff}
+@media(max-width:1050px){
+ .plans{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .plan.featured{transform:none}
+ .plan-ultimate{grid-column:1/-1}
+}
+@media(max-width:720px){
+ .content{padding:18px 14px}
+ .plans{grid-template-columns:1fr}
+ .plan-ultimate{grid-column:auto}
+ .plan{padding:21px}
+ .pricing-toolbar{align-items:flex-start;flex-direction:column}
+ .topbar{height:60px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
@@ -861,12 +1042,39 @@ textarea{resize:vertical;min-height:90px}
 </section>
 
 <section class="page" id="pricing">
-  <h1>Des offres qui évoluent avec vous.</h1><p class="sub">Choisissez l'espace qui correspond à votre ambition.</p>
-  <div class="toolbar"><span class="muted">Facturation</span><button class="btn small" id="period-toggle" onclick="togglePeriod()">Mensuelle · passer à annuelle</button><span class="pill">Tarifs prévus · paiement non activé</span></div>
+  <div class="pricing-heading">
+    <span class="orbit-eyebrow">ORBIT MEMBERSHIP</span>
+    <h1>Une formule pour chaque ambition.</h1>
+    <p class="sub">Choisissez votre niveau de création. Vous pourrez faire évoluer votre espace à mesure que vos projets grandissent.</p>
+  </div>
+  <div class="toolbar pricing-toolbar"><span class="muted">Période de facturation</span><button class="btn small" id="period-toggle" onclick="togglePeriod()">Mensuelle · passer à annuelle</button><span class="pill">Paiement non activé</span></div>
   <div class="grid plans" id="plans">
-   <div class="card plan"><h2>Free</h2><p class="muted">Pour découvrir ORBIT Studio et organiser vos premières créations.</p><div class="plan-price">0 €</div><span class="muted">Pour toujours</span><ul><li>Projets personnels</li><li>Éditeur et aperçu Studio</li><li>Outils essentiels de l'espace</li></ul><button class="btn" onclick="choosePlan('Free')">Utiliser Free</button></div>
-   <div class="card plan featured"><span class="ribbon">RECOMMANDÉ</span><h2>Premium</h2><p class="muted">Pour créer et gérer vos projets avec plus de confort.</p><div class="plan-price" data-month="19,99" data-year="150,99">19,99 €<small>/mois</small></div><span class="muted">Mensuel ou annuel</span><ul><li>Tout ce qui est inclus dans Free</li><li>Accès aux futures fonctions Premium</li><li>Plus de possibilités pour votre espace</li></ul><button class="btn primary" onclick="choosePlan('Premium')">Découvrir Premium</button></div>
-  </div><div class="notice">Tarifs affichés : Free 0 €, Premium 19,99 €/mois ou 150,99 €/an. Le paiement et l’activation automatique de Premium ne sont pas encore connectés.</div>
+   <div class="card plan plan-free">
+    <span class="plan-kicker">POUR COMMENCER</span><h2>Free</h2>
+    <p class="muted">Découvrez ORBIT et donnez vie à vos premières idées.</p>
+    <div class="plan-price" data-month="0" data-year="0">0 €<small>/toujours</small></div>
+    <span class="muted">Sans engagement</span>
+    <ul><li>Projets personnels</li><li>Éditeur et aperçu Studio</li><li>Outils essentiels de l'espace</li><li>Accès au tableau de bord</li></ul>
+    <button class="btn" onclick="choosePlan('Free')">Utiliser Free</button>
+   </div>
+   <div class="card plan featured plan-premium">
+    <span class="ribbon">LE PLUS POPULAIRE</span><span class="plan-kicker">POUR ALLER PLUS LOIN</span><h2>Premium</h2>
+    <p class="muted">Plus de confort et de possibilités pour développer vos projets.</p>
+    <div class="plan-price" data-month="19,99" data-year="150,99">19,99 €<small>/mois</small></div>
+    <span class="muted">Mensuel ou annuel</span>
+    <ul><li>Tout ce qui est inclus dans Free</li><li>Accès aux futures fonctions Premium</li><li>Plus de possibilités pour votre espace</li><li>Une expérience de travail enrichie</li></ul>
+    <button class="btn primary" onclick="choosePlan('Premium')">Découvrir Premium</button>
+   </div>
+   <div class="card plan plan-ultimate">
+    <span class="plan-kicker">POUR LES AMBITIEUX</span><h2>Ultimate</h2>
+    <p class="muted">L'expérience ORBIT la plus complète pour vos ambitions.</p>
+    <div class="plan-price" data-month="39,99" data-year="299,99">39,99 €<small>/mois</small></div>
+    <span class="muted">Mensuel ou annuel</span>
+    <ul><li>Tout ce qui est inclus dans Premium</li><li>Accès prioritaire aux futures nouveautés</li><li>Capacités avancées prévues pour Ultimate</li><li>Un espace conçu pour évoluer</li></ul>
+    <button class="btn ultimate-btn" onclick="choosePlan('Ultimate')">Découvrir Ultimate</button>
+   </div>
+  </div>
+  <div class="notice">Tarifs prévus : Free 0 €, Premium 19,99 €/mois ou 150,99 €/an, Ultimate 39,99 €/mois ou 299,99 €/an. Les paiements sécurisés et l'activation automatique des formules payantes ne sont pas encore connectés. Aucun abonnement payant ne sera facturé ni activé depuis cette page.</div>
 </section>
 <section class="page" id="store"><h1>Boutique ORBIT</h1><p class="sub">Des ressources pour donner forme à vos projets.</p><div class="grid products">
   <div class="card"><div class="product-icon">▧</div><h3>Pack Templates</h3><p class="muted">Des bases de pages pour démarrer rapidement.</p><div class="product-price">Gratuit</div><button class="btn" onclick="getItem('Pack Templates')">Ajouter à ma bibliothèque</button></div>
@@ -1891,16 +2099,27 @@ function resetData(){
  saveState();renderAll();studioLoad();toast("Toutes les données de cet espace ont été réinitialisées.");
 }
 function choosePlan(plan){
- if(plan==="Premium"){toast("Premium sera activable lorsque le paiement sécurisé sera configuré. Aucun abonnement n'a été activé.");return;}
- state.plan="Free";state.history.unshift({label:"Formule Free sélectionnée",date:new Date().toLocaleDateString("fr-FR"),type:"Plan"});
+ if(plan==="Premium"||plan==="Ultimate"){
+  toast(plan+" sera activable lorsque le paiement sécurisé sera configuré. Aucun abonnement n'a été activé.");
+  return;
+ }
+ state.plan="Free";
+ state.history.unshift({label:"Formule Free sélectionnée",date:new Date().toLocaleDateString("fr-FR"),type:"Plan"});
  saveState();renderAll();toast("Formule Free sélectionnée.");
 }
 function togglePeriod(){
  state.annual=!state.annual;renderPricing();saveState();
 }
 function renderPricing(){
- const toggle=$("period-toggle");if(toggle)toggle.textContent=state.annual?"Annuelle · passer à mensuelle":"Mensuelle · passer à annuelle";
- document.querySelectorAll(".plan-price[data-month]").forEach(el=>{const amount=state.annual?el.dataset.year:el.dataset.month;el.textContent=amount+" €";const small=document.createElement("small");small.textContent="/"+(state.annual?"an":"mois");el.appendChild(small);});
+ const toggle=$("period-toggle");
+ if(toggle)toggle.textContent=state.annual?"Annuelle · passer à mensuelle":"Mensuelle · passer à annuelle";
+ document.querySelectorAll(".plan-price[data-month]").forEach(el=>{
+  const amount=state.annual?el.dataset.year:el.dataset.month;
+  el.textContent=amount+" €";
+  const small=document.createElement("small");
+  small.textContent=(amount==="0"||amount==="0,00")?"/toujours":(state.annual?"/an":"/mois");
+  el.appendChild(small);
+ });
 }
 function getItem(item){
  if(state.library.includes(item)){toast("Cet élément est déjà dans votre bibliothèque.");return;}
