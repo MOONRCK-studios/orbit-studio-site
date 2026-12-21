@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080910">
+<title>ORBIT Studio Mobile</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AA%90%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#080910;--panel:#12141f;--line:#262a3d;--text:#f4f4fb;--muted:#a0a3bb;--purple:#9564ff;--blue:#477cff;--red:#ff7a8f;--green:#42d6a0;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #7fb4ff;outline-offset:2px}
+.screen{display:none;height:100dvh;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+.screen.on{display:flex}
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.top h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;font-weight:700;cursor:pointer}
+.btn.p{border:0;background:linear-gradient(100deg,#8755ff,#3a7bff)}
+.btn.sm{min-height:40px;padding:0 12px}
+.btn.danger{color:var(--red)}
+input,select,textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0c0e18;font-size:16px}
+.scroll{flex:1;overflow:auto;padding:16px 14px}
+.auth{max-width:420px;margin:auto;width:100%;padding:24px 18px;display:grid;gap:12px}
+.auth h1{font-size:28px;margin:0}.muted{color:var(--muted);font-size:14px}
+.err{color:var(--red);font-size:14px;min-height:20px}
+.card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:10px;border-radius:14px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.card b{display:block}.card span{color:var(--muted);font-size:13px}
+.ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#8755ff,#3a7bff);flex:none}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 8px 30px #6a4bff66}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#ffffff0a;cursor:pointer}
+.chip.on{background:#8755ff40;border-color:var(--purple)}
+.pane{display:none;flex:1;min-height:0;flex-direction:column}.pane.on{display:flex}
+#ed{flex:1;border:0;border-radius:0;resize:none;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;tab-size:2;background:#0a0c14}
+.sym{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;border-top:1px solid var(--line);background:var(--panel);scrollbar-width:none}
+.sym button{flex:none;min-width:44px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#ffffff0d;font:16px ui-monospace,monospace;cursor:pointer}
+#pv{flex:1;width:100%;border:0;background:#fff}
+#perr{background:#1a0f14;color:#ffb3c0;font:12px/1.5 ui-monospace,monospace;padding:6px 12px;max-height:80px;overflow:auto}
+#perr[hidden]{display:none}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{min-height:58px;background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;display:grid;place-items:center;gap:0}
+.tabs button span{font-size:20px;line-height:1}
+.tabs button[aria-selected=true]{color:#fff;background:#8755ff22}
+.stack{display:grid;gap:12px;padding:16px 14px;overflow:auto}
+.status{font-size:12px;color:var(--muted);white-space:nowrap}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(440px,94vw)}
+dialog::backdrop{background:#000b}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#22263a;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="screen" id="sAuth">
+ <div class="auth">
+  <div class="muted"><a href="index.html" style="color:var(--muted)">← Accueil</a></div>
+  <h1>ORBIT Studio <span style="color:#b896ff">Mobile</span></h1>
+  <p class="muted">Connectez-vous pour retrouver vos projets, les mêmes que sur ordinateur.</p>
+  <input id="em" type="email" inputmode="email" autocomplete="email" placeholder="Adresse e-mail" aria-label="E-mail">
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe">
+  <div class="err" id="aerr" role="alert"></div>
+  <button class="btn p" id="bIn">Se connecter</button>
+  <button class="btn" id="bUp">Créer un compte</button>
+ </div>
+</section>
+
+<section class="screen" id="sList">
+ <div class="top"><h1>Mes projets</h1><button class="btn sm" id="bOut">Déconnexion</button></div>
+ <div class="scroll" id="list"></div>
+ <button class="btn p fab" id="bNew">＋ Nouveau projet</button>
+</section>
+
+<section class="screen" id="sEdit">
+ <div class="top"><button class="btn sm" id="bBack" aria-label="Retour aux projets">←</button><h1 id="pname"></h1><span class="status" id="st"></span></div>
+ <div class="pane on" id="pCode">
+  <div class="chips" id="files" role="tablist"></div>
+  <textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Éditeur de code"></textarea>
+  <div class="sym" id="sym"></div>
+ </div>
+ <div class="pane" id="pView"><iframe id="pv" sandbox="allow-scripts" title="Aperçu du projet"></iframe><div id="perr" hidden role="log"></div></div>
+ <div class="pane" id="pAI"><div class="stack">
+  <label for="aiq"><b>Demandez une modification à ORBIT</b></label>
+  <p class="muted" id="aiFile"></p>
+  <textarea id="aiq" rows="4" maxlength="1000" placeholder="Ex. : ajoute une section tarifs sous le titre"></textarea>
+  <button class="btn p" id="aiGo">✧ Appliquer au fichier ouvert</button>
+  <button class="btn" id="aiUndo" hidden>↶ Annuler la dernière modification IA</button>
+  <p class="muted" id="aiSt" role="status"></p>
+ </div></div>
+ <div class="pane" id="pMore"><div class="stack">
+  <button class="btn" id="bZip">⬇ Exporter en .zip</button>
+  <button class="btn" id="bAdd">＋ Nouveau fichier</button>
+  <button class="btn danger" id="bDel">Supprimer ce projet</button>
+ </div></div>
+ <nav class="tabs" aria-label="Sections du Studio">
+  <button data-t="Code" aria-selected="true"><span>⌨</span>Code</button>
+  <button data-t="View"><span>▶</span>Aperçu</button>
+  <button data-t="AI"><span>✧</span>IA</button>
+  <button data-t="More"><span>⋯</span>Plus</button>
+ </nav>
+</section>
+
+<dialog id="dNew">
+ <h2 style="margin:0 0 12px">Nouveau projet</h2>
+ <div style="display:grid;gap:10px">
+  <input id="nName" maxlength="60" placeholder="Nom du projet" aria-label="Nom du projet">
+  <select id="nTpl" aria-label="Modèle"></select>
+  <div style="display:flex;gap:10px"><button class="btn" id="nCancel" style="flex:1">Annuler</button><button class="btn p" id="nOk" style="flex:1">Créer</button></div>
+ </div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js" integrity="sha384-tuevtT+97g9yLeuT/m52ejUJbc0hzsN6MPLiQEccySreiGjrcgk2tMBJR7/l6HGM" crossorigin="anonymous"></script>
+<script>
+const $=id=>document.getElementById(id);
+const SB=window.supabase?.createClient("https://owipxobkwbplwoowppkf.supabase.co","sb_publishable_lwV5ASO34nbYtjY4JSK0IA_G1Iimypl");
+let user=null,proj=null,file="index.html",saveT=null,q=Promise.resolve(),prevAI=null;
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2600)};
+const show=id=>document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+const status=(m,bad)=>{$("st").textContent=m;$("st").style.color=bad?"var(--red)":""};
+
+/* ---------- Modèles ---------- */
+const B="*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f1020;color:#f1eeff;line-height:1.6}main{max-width:880px;margin:auto;padding:40px 18px}h1{font-size:2.2rem;line-height:1.1}.card{background:#1a1b36;border:1px solid #33346a;border-radius:14px;padding:18px;margin:12px 0}a.btn{display:inline-block;background:linear-gradient(90deg,#8755ff,#398bff);color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}";
+const T={
+ "Projet vierge":'<main>\n  <h1>Mon projet</h1>\n  <p>Commencez à écrire ici.</p>\n</main>',
+ "Page d'accueil":'<main><h1>Votre idée, en ligne.</h1><p>Présentez votre activité en une phrase claire.</p><a class="btn" href="#contact">Me contacter</a><div class="grid"><div class="card"><h3>Rapide</h3><p>Un point fort.</p></div><div class="card"><h3>Simple</h3><p>Un autre atout.</p></div></div><section id="contact" class="card"><h2>Contact</h2><p>contact@exemple.fr</p></section></main>',
+ "Portfolio":'<main><h1>Prénom Nom</h1><p>Décrivez-vous ici.</p><h2>Projets</h2><div class="grid"><div class="card"><h3>Projet un</h3><p>Description.</p></div><div class="card"><h3>Projet deux</h3><p>Description.</p></div></div></main>',
+ "Tableau de bord":'<main><h1>Tableau de bord</h1><div class="grid"><div class="card"><small>Visiteurs</small><h2>1 284</h2></div><div class="card"><small>Ventes</small><h2>86</h2></div><div class="card"><small>Satisfaction</small><h2>94 %</h2></div></div></main>'
+};
+$("nTpl").innerHTML=Object.keys(T).map(k=>"<option>"+k+"</option>").join("");
+
+/* ---------- Données (même table que le Studio ordinateur) ---------- */
+async function fetchData(){
+ const{data:r,error}=await SB.from("workspace_data").select("data").eq("user_id",user.id).maybeSingle();
+ if(error)throw error;
+ const d=r&&r.data&&typeof r.data==="object"?r.data:{};
+ d.projects=Array.isArray(d.projects)?d.projects:[];return d;
+}
+const push=d=>SB.from("workspace_data").upsert({user_id:user.id,data:d,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+let data={projects:[]};
+function save(){
+ if(!proj)return q;status("Enregistrement…");
+ q=q.then(async()=>{try{
+  proj.updated=Date.now();
+  const d=await fetchData(),i=d.projects.findIndex(p=>p.id===proj.id);   /* relit juste avant : ne touche qu'à ce projet */
+  if(i>=0)d.projects[i]=proj;else d.projects.unshift(proj);
+  const{error}=await push(d);if(error)throw error;data=d;status("Enregistré ✓");
+ }catch(e){status("Non enregistré",1)}});
+ return q;
+}
+const queueSave=()=>{clearTimeout(saveT);status("Modifié…");saveT=setTimeout(save,1500)};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&proj&&saveT){clearTimeout(saveT);saveT=null;save()}});
+
+/* ---------- Auth ---------- */
+async function auth(up){
+ const email=$("em").value.trim(),password=$("pw").value;$("aerr").textContent="";
+ if(!email||password.length<6){$("aerr").textContent="Entrez un e-mail et un mot de passe (6 caractères minimum).";return}
+ try{
+  if(up){const{data:r,error}=await SB.auth.signUp({email,password});if(error)throw error;
+   if(!r.session){$("aerr").style.color="var(--green)";$("aerr").textContent="Compte créé. Confirmez votre adresse e-mail, puis connectez-vous.";return}}
+  else{const{error}=await SB.auth.signInWithPassword({email,password});if(error)throw error}
+  $("aerr").style.color="";await start();
+ }catch(e){$("aerr").style.color="";$("aerr").textContent=up?(e.message||"Création impossible."):"Connexion impossible : vérifiez l'e-mail et le mot de passe."}
+}
+$("bIn").onclick=()=>auth(false);$("bUp").onclick=()=>auth(true);
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")auth(false)});
+$("bOut").onclick=async()=>{await SB.auth.signOut();user=null;proj=null;$("pw").value="";show("sAuth")};
+async function start(){
+ const{data:s}=await SB.auth.getSession();
+ if(!s.session){show("sAuth");return}
+ user=s.session.user;
+ try{data=await fetchData();renderList();show("sList")}catch(e){toast("Chargement impossible. Vérifiez votre connexion.");show("sAuth")}
+}
+
+/* ---------- Liste ---------- */
+function renderList(){
+ const l=$("list");l.textContent="";
+ if(!data.projects.length){const p=document.createElement("p");p.className="muted";p.textContent="Aucun projet pour l'instant. Touchez « Nouveau projet » pour commencer.";l.appendChild(p)}
+ data.projects.forEach(p=>{
+  const b=document.createElement("button");b.className="card";
+  const i=document.createElement("div");i.className="ico";i.textContent="✦";
+  const t=document.createElement("div"),n=document.createElement("b"),s=document.createElement("span");
+  n.textContent=p.name||"Sans nom";s.textContent=(p.type||"Site web")+" · "+(p.updated?new Date(p.updated).toLocaleDateString("fr-FR"):"");
+  t.append(n,s);b.append(i,t);b.onclick=()=>openProject(p.id);l.appendChild(b);
+ });
+}
+$("bNew").onclick=()=>{$("nName").value="";$("dNew").showModal()};
+$("nCancel").onclick=()=>$("dNew").close();
+$("nOk").onclick=async()=>{
+ const name=$("nName").value.trim();if(!name){toast("Ajoutez un nom.");return}
+ const p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,type:"Site web",description:"",files:{"index.html":T[$("nTpl").value],"style.css":B,"script.js":"// Votre JavaScript ici\n"},created:new Date().toLocaleDateString("fr-FR"),updated:Date.now()};
+ $("dNew").close();proj=p;await save();data.projects=data.projects.some(x=>x.id===p.id)?data.projects:[p,...data.projects];openProject(p.id);
+};
+
+/* ---------- Éditeur ---------- */
+const ed=$("ed");
+function openProject(id){
+ proj=data.projects.find(p=>p.id===id);if(!proj)return;
+ if(!proj.files||typeof proj.files!=="object")proj.files={"index.html":"","style.css":"","script.js":""};
+ file=proj.files["index.html"]!==undefined?"index.html":Object.keys(proj.files)[0];
+ $("pname").textContent=proj.name;status("");renderFiles();ed.value=proj.files[file]||"";setTab("Code");show("sEdit");
+}
+function renderFiles(){
+ const c=$("files");c.textContent="";
+ Object.keys(proj.files).forEach(f=>{const b=document.createElement("button");b.className="chip"+(f===file?" on":"");b.textContent=f;b.setAttribute("role","tab");b.setAttribute("aria-selected",f===file);
+  b.onclick=()=>{proj.files[file]=ed.value;file=f;ed.value=proj.files[f]||"";renderFiles();$("aiFile").textContent="Fichier ciblé : "+f};c.appendChild(b)});
+ $("aiFile").textContent="Fichier ciblé : "+file;
+}
+ed.addEventListener("input",()=>{proj.files[file]=ed.value;queueSave()});
+const ins=s=>{ed.focus();if(!document.execCommand("insertText",false,s)){ed.setRangeText(s,ed.selectionStart,ed.selectionEnd,"end");ed.dispatchEvent(new Event("input"))}};
+[["↶","undo"],["↷","redo"],["⇥","  "],["<"],[">"],["/"],['"'],["="],["{"],["}"],["("],[")"],[";"],[":"],["#"],["."]].forEach(([k,a])=>{
+ const b=document.createElement("button");b.textContent=k;b.setAttribute("aria-label",a==="undo"?"Annuler":a==="redo"?"Rétablir":k);
+ b.onpointerdown=e=>e.preventDefault();                              /* garde le clavier ouvert */
+ b.onclick=()=>{ed.focus();if(a==="undo"||a==="redo")document.execCommand(a);else ins(a||k)};$("sym").appendChild(b);
+});
+$("bBack").onclick=async()=>{clearTimeout(saveT);saveT=null;proj.files[file]=ed.value;await save();proj=null;renderList();show("sList")};
+$("bAdd").onclick=()=>{
+ const n=(prompt("Nom du fichier (.html, .css ou .js)")||"").trim();
+ if(!n)return;if(!/^[\w-]+(\.[\w-]+)*\.(html|css|js)$/.test(n)||proj.files[n]){toast("Nom invalide ou déjà utilisé.");return}
+ proj.files[file]=ed.value;proj.files[n]="";file=n;ed.value="";renderFiles();setTab("Code");queueSave();
+};
+$("bDel").onclick=()=>{
+ if(!confirm("Supprimer définitivement « "+proj.name+" » ?"))return;
+ const id=proj.id;proj=null;clearTimeout(saveT);saveT=null;
+ q=q.then(async()=>{try{const d=await fetchData();d.projects=d.projects.filter(p=>p.id!==id);const{error}=await push(d);if(error)throw error;data=d;renderList();show("sList");toast("Projet supprimé.")}catch(e){toast("Suppression impossible.")}});
+};
+
+/* ---------- Onglets ---------- */
+function setTab(t){
+ document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+ document.querySelectorAll("#sEdit .pane").forEach(p=>p.classList.toggle("on",p.id==="p"+t));
+ if(t==="View"){proj.files[file]=ed.value;$("perr").hidden=true;$("perr").textContent="";$("pv").srcdoc=buildDoc(proj.files)}
+}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t)};
+
+/* ---------- Aperçu ---------- */
+const INJ='<script>(function(){function s(m){try{parent.postMessage({orbitErr:String(m).slice(0,300)},"*")}catch(e){}}addEventListener("error",function(e){s(e.message+(e.lineno?" (ligne "+e.lineno+")":""))});var c=console.error;console.error=function(){s([].join.call(arguments," "));c.apply(console,arguments)}})()<\/script>';
+function buildDoc(f){
+ let h=f["index.html"]||"";
+ if(!/<html[\s>]/i.test(h))h='<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'+h+'</body></html>';
+ const css=Object.keys(f).filter(k=>/\.css$/.test(k)).map(k=>f[k]).join("\n");
+ const js=Object.keys(f).filter(k=>/\.js$/.test(k)).map(k=>f[k].replace(/<\/script/gi,"<\\/script")).join("\n");
+ h=h.replace(/<link[^>]+href=["'](?!https?:)[^"']+\.css["'][^>]*>/gi,"").replace(/<script[^>]+src=["'](?!https?:)[^"']+\.js["'][^>]*><\/script>/gi,"");
+ h=h.replace(/<head[^>]*>/i,m=>m+INJ).replace(/<\/head>/i,()=>"<style>"+css+"</style></head>");
+ return h.replace(/<\/body>/i,()=>"<script>"+js+"<\/script></body>");
+}
+addEventListener("message",e=>{
+ if(e.source!==$("pv").contentWindow||typeof e.data?.orbitErr!=="string")return;
+ const p=$("perr");p.hidden=false;const d=document.createElement("div");d.textContent="⚠ "+e.data.orbitErr;p.appendChild(d);
+});
+
+/* ---------- IA ---------- */
+$("aiGo").onclick=async()=>{
+ const instruction=$("aiq").value.trim(),st=$("aiSt");if(!instruction)return;
+ if(ed.value.length>40000){st.textContent="Fichier trop long (40 000 caractères maximum).";return}
+ $("aiGo").disabled=true;st.textContent="ORBIT travaille…";
+ try{
+  const{data:r,error}=await SB.functions.invoke("orbit-assistant",{body:{mode:"edit",filename:file,file:ed.value,instruction}});
+  if(error||!r?.code)throw new Error(r?.error||"indisponible");
+  prevAI={file,value:ed.value};ed.value=r.code;proj.files[file]=r.code;queueSave();
+  $("aiUndo").hidden=false;$("aiq").value="";st.textContent="Modification appliquée à "+file+". Ouvrez l'onglet Code ou Aperçu pour la voir.";
+ }catch(e){st.textContent="L'assistant IA est indisponible pour le moment."}
+ $("aiGo").disabled=false;
+};
+$("aiUndo").onclick=()=>{if(!prevAI||!proj.files.hasOwnProperty(prevAI.file))return;proj.files[prevAI.file]=prevAI.value;if(file===prevAI.file)ed.value=prevAI.value;queueSave();$("aiUndo").hidden=true;$("aiSt").textContent="Modification annulée."};
+
+/* ---------- Export .zip ---------- */
+function crc32(b){const t=crc32.t||(crc32.t=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0}));let r=-1;for(const x of b)r=t[(r^x)&255]^(r>>>8);return(r^-1)>>>0}
+function makeZip(files){const enc=new TextEncoder(),parts=[],cd=[],names=Object.keys(files);let off=0,cs=0;
+ for(const name of names){const n=enc.encode(name),d=enc.encode(files[name]),crc=crc32(d);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,n.length,true);c.setUint32(42,off,true);
+  parts.push(h.buffer,n,d);cd.push(c.buffer,n);off+=30+n.length+d.length;cs+=46+n.length}
+ const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,names.length,true);e.setUint16(10,names.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cd,e.buffer],{type:"application/zip"})}
+$("bZip").onclick=()=>{
+ proj.files[file]=ed.value;const f={};for(const[k,v]of Object.entries(proj.files))f[k.replace(/[\\/]/g,"_")]=v;
+ let h=f["index.html"]||"";
+ if(h){if(!/<html[\s>]/i.test(h))h='<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>'+proj.name.replace(/[<>&]/g,"")+'</title>\n</head>\n<body>\n'+h+'\n</body>\n</html>\n';
+  if(f["style.css"]&&!/style\.css/.test(h))h=h.replace(/<\/head>/i,()=>'<link rel="stylesheet" href="style.css">\n</head>');
+  if(f["script.js"]&&!/script\.js/.test(h))h=h.replace(/<\/body>/i,()=>'<script src="script.js"><\/script>\n</body>');f["index.html"]=h}
+ const a=document.createElement("a"),u=URL.createObjectURL(makeZip(f));a.href=u;
+ a.download=(proj.name||"projet").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".zip";
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);toast("Projet exporté.");
+};
+
+if(SB)start();else{show("sAuth");$("aerr").textContent="Service indisponible : rechargez la page."}
+</script>
+</body>
+</html>
