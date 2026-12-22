@@ -1252,6 +1252,30 @@ tbody tr:hover{background:rgba(132,103,218,.07)}
 .preview-side{align-items:stretch}#previewFrame{transition:width .2s}
 @media(prefers-reduced-motion:reduce){#previewFrame{transition:none}}
 
+/* Studio++ */
+#spComp{background:#ffffff0d;color:#e8e6f7;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+#spHist{background:#10121e;color:#f4f4fb;border:1px solid #33346a;border-radius:16px;padding:22px;width:min(440px,92vw)}
+#spHist::backdrop{background:#000a}
+#spHist h3{margin:0 0 6px}.sp-sub{color:#9295ad;font-size:13px;margin:0 0 14px}
+.sp-ver{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #25283a;font-size:14px}
+#spHistList{max-height:50vh;overflow:auto;margin-bottom:14px}
+.sp-con{background:#1a0f14;border-top:1px solid #5a2a38;color:#ffb3c0;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.sp-con[hidden]{display:none}
+.sp-con-h{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;color:#ff8da1}
+.sp-con-h button{background:#ffffff12;color:#fff;border:1px solid #ffffff25;border-radius:7px;padding:4px 9px;font-size:11px;cursor:pointer;margin-left:6px}
+#spLog{max-height:110px;overflow:auto;padding:0 10px 8px;white-space:pre-wrap;word-break:break-word}
+
+/* Studio allégé */
+.sp-menu{position:relative}
+.sp-menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}
+.sp-menu summary::-webkit-details-marker{display:none}
+.sp-menu-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:200px;display:grid;gap:6px;padding:10px;background:#12141f;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px #000a}
+.sp-menu-panel .btn,.sp-menu-panel select{width:100%;text-align:left}
+
+.studio-toolbar .btn.mode-on{background:#8755ff40;border-color:#8755ff;color:#fff}
+.studio-files .small,.studio-toolbar .toolbar-group .small{display:none}
+.sp-dev button{min-width:34px}
+
 </style>
 </head>
 <body>
@@ -1853,6 +1877,14 @@ function showOrbitAuth(messageText = "") {
         feedback("Compte créé avec succès.");
       }
     };
+
+    /* Le bouton Google n'apparaît que si Google est activé dans Supabase */
+    const gBtn = document.getElementById("orbit-auth-google");
+    gBtn.style.display = "none";
+    fetch(ORBIT_SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: ORBIT_SUPABASE_KEY } })
+      .then((r) => r.json())
+      .then((cfg) => { if (cfg && cfg.external && cfg.external.google) gBtn.style.display = ""; })
+      .catch(() => {});
 
     document.getElementById("orbit-auth-google").onclick = async () => {
       const { error } = await orbitSupabase.auth.signInWithOAuth({
@@ -3019,6 +3051,124 @@ if(typeSel){const f=document.createElement("div");f.className="field";
  f.innerHTML='<label for="newProjectTemplate">Modèle de départ</label><select id="newProjectTemplate"><option value="">Projet vierge (ORBIT)</option>'+Object.entries(T).map(([k,v])=>'<option value="'+k+'">'+v[0]+"</option>").join("")+"</select>";
  (typeSel.closest(".field")||typeSel).after(f);}
 render();
+})();
+
+</script>
+<script>
+/* Studio++ : historique des versions, console d'erreurs de l'aperçu, composants prêts à insérer. */
+(function(){
+const ed=$("codeEditor"),fr=$("previewFrame"),row=document.querySelector(".sp-bar .sp-row");
+if(!ed||!fr||!row)return;
+const pid=p=>"orbitHistory:"+(p.id||p.name||"projet");
+/* ---- Historique ---- */
+function load(p){try{return JSON.parse(localStorage.getItem(pid(p))||"[]");}catch(e){return[];}}
+function snap(){
+ const p=currentProject();if(!p||!p.files)return;
+ const h=load(p),cur=JSON.stringify(p.files);
+ if(h.length&&JSON.stringify(h[0].files)===cur)return;
+ h.unshift({t:Date.now(),files:JSON.parse(cur)});
+ while(h.length>15)h.pop();
+ try{localStorage.setItem(pid(p),JSON.stringify(h));}catch(e){h.length=Math.min(h.length,3);try{localStorage.setItem(pid(p),JSON.stringify(h));}catch(_){}}
+}
+const so=window.saveStudio;window.saveStudio=function(){const r=so.apply(this,arguments);snap();return r;};
+const dlg=document.createElement("dialog");dlg.id="spHist";dlg.setAttribute("aria-label","Historique des versions");
+dlg.innerHTML='<h3>Historique des versions</h3><p class="sp-sub">Une version est gardée à chaque enregistrement (15 maximum, dans ce navigateur).</p><div id="spHistList"></div><button class="btn" id="spHistClose">Fermer</button>';
+document.body.appendChild(dlg);
+$("spHistClose").onclick=()=>dlg.close();
+function openHist(){
+ const p=currentProject();if(!p){toast("Ouvrez d'abord un projet.");return;}
+ const list=$("spHistList"),h=load(p);list.textContent="";
+ if(!h.length)list.textContent="Aucune version pour l'instant : enregistrez le projet.";
+ h.forEach((v,i)=>{
+  const d=document.createElement("div");d.className="sp-ver";
+  const s=document.createElement("span");s.textContent=new Date(v.t).toLocaleString("fr-FR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})+" · "+Object.keys(v.files).length+" fichier(s)"+(i===0?" · actuelle":"");
+  const b=document.createElement("button");b.className="btn";b.textContent="Restaurer";b.disabled=i===0;
+  b.onclick=()=>{
+   if(!confirm("Remplacer le projet actuel par cette version ?"))return;
+   snap();p.files=JSON.parse(JSON.stringify(v.files));
+   if(!p.files[currentFile])currentFile=Object.keys(p.files)[0]||"index.html";
+   ed.value=p.files[currentFile]||"";ed.dispatchEvent(new Event("input"));saveStudio();runPreview();dlg.close();toast("Version restaurée.");
+  };
+  d.append(s,b);list.appendChild(d);
+ });
+ dlg.showModal();
+}
+/* ---- Console d'erreurs ---- */
+const INJ='<script>(function(){function s(m){try{parent.postMessage({orbitErr:String(m).slice(0,300)},"*")}catch(e){}}addEventListener("error",function(e){s(e.message+(e.lineno?" (ligne "+e.lineno+")":""))});addEventListener("unhandledrejection",function(e){s("Promesse rejetée : "+(e.reason&&e.reason.message||e.reason))});var c=console.error;console.error=function(){s([].join.call(arguments," "));c.apply(console,arguments)}})()<\/script>';
+const con=document.createElement("div");con.className="sp-con";con.hidden=true;
+con.innerHTML='<div class="sp-con-h"><b>Console</b><span><button id="spFix">✧ Corriger avec l\'IA</button><button id="spClr">Effacer</button></span></div><div id="spLog" role="log"></div>';
+fr.after(con);
+const log=$("spLog");let last="";
+const clear=()=>{log.textContent="";con.hidden=true;last="";};
+$("spClr").onclick=clear;
+$("spFix").onclick=()=>{
+ const m=log.lastChild&&log.lastChild.textContent;if(!m)return;
+ $("aiEditInput").value="Corrige cette erreur JavaScript sans changer le reste : "+m;
+ toast("Fichier ciblé : "+currentFile+". Ouvrez le bon fichier si besoin.");$("aiEditBtn").click();
+};
+addEventListener("message",e=>{
+ if(e.source!==fr.contentWindow||typeof e.data?.orbitErr!=="string"||e.data.orbitErr===last)return;
+ last=e.data.orbitErr;const d=document.createElement("div");d.textContent=last;log.appendChild(d);
+ while(log.childNodes.length>20)log.removeChild(log.firstChild);con.hidden=false;
+});
+const rp=window.runPreview;
+window.runPreview=function(){
+ const r=rp.apply(this,arguments);clear();
+ const s=fr.srcdoc||"";
+ if(s&&!s.includes("orbitErr")){
+  fr.srcdoc=/<head[^>]*>/i.test(s)?s.replace(/<head[^>]*>/i,m=>m+INJ):/<html[^>]*>/i.test(s)?s.replace(/<html[^>]*>/i,m=>m+INJ):INJ+s;
+ }
+ return r;
+};
+/* ---- Composants ---- */
+const C={
+ "Section tarifs":'<style>.sx-p{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;padding:40px 20px;max-width:900px;margin:auto}.sx-p div{border:1px solid #8885;border-radius:14px;padding:20px;text-align:center}.sx-p b{font-size:1.8rem;display:block;margin:8px 0}</style>\n<section class="sx-p" id="tarifs">\n  <div><h3>Essentiel</h3><b>0 €</b><p>Pour démarrer</p></div>\n  <div><h3>Pro</h3><b>19 €</b><p>Pour grandir</p></div>\n  <div><h3>Équipe</h3><b>49 €</b><p>Pour collaborer</p></div>\n</section>\n',
+ "Galerie":'<style>.sx-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:30px 20px;max-width:900px;margin:auto}.sx-g div{aspect-ratio:1;border-radius:12px;background:linear-gradient(135deg,#8755ff,#398bff)}.sx-g div:nth-child(even){background:linear-gradient(135deg,#398bff,#42d6a0)}</style>\n<section class="sx-g"><div></div><div></div><div></div><div></div><div></div><div></div></section>\n',
+ "Formulaire de contact":'<style>.sx-f{max-width:480px;margin:auto;padding:30px 20px;display:grid;gap:10px}.sx-f input,.sx-f textarea{padding:12px;border-radius:10px;border:1px solid #8886;font:inherit}.sx-f button{padding:12px;border:0;border-radius:10px;background:#8755ff;color:#fff;font-weight:700}</style>\n<form class="sx-f" onsubmit="return false">\n  <h2>Contact</h2>\n  <input type="text" placeholder="Votre nom" aria-label="Nom">\n  <input type="email" placeholder="Votre e-mail" aria-label="E-mail">\n  <textarea rows="4" placeholder="Votre message" aria-label="Message"></textarea>\n  <button type="submit">Envoyer</button>\n</form>\n',
+ "FAQ":'<section style="max-width:640px;margin:auto;padding:30px 20px">\n  <h2>Questions fréquentes</h2>\n  <details><summary>Première question ?</summary><p>Votre réponse.</p></details>\n  <details><summary>Deuxième question ?</summary><p>Votre réponse.</p></details>\n</section>\n',
+ "Pied de page":'<footer style="text-align:center;padding:30px 20px;opacity:.7;font-size:.9rem">© 2026 Votre nom. Tous droits réservés.</footer>\n'
+};
+const sel=document.createElement("select");sel.id="spComp";sel.setAttribute("aria-label","Insérer un composant");
+sel.innerHTML='<option value="">＋ Composant</option>'+Object.keys(C).map(k=>"<option>"+k+"</option>").join("");
+sel.onchange=()=>{
+ const k=sel.value;sel.value="";if(!k)return;
+ if(!/\.html$/.test(currentFile)){toast("Ouvrez un fichier .html pour insérer un composant.");return;}
+ ed.focus();if(!document.execCommand("insertText",false,C[k])){ed.setRangeText(C[k],ed.selectionStart,ed.selectionEnd,"end");ed.dispatchEvent(new Event("input"));}
+ toast(k+" inséré. Annulez avec ↶ si besoin.");
+};
+const hb=document.createElement("button");hb.className="btn";hb.id="spHistBtn";hb.textContent="🕘 Historique";hb.onclick=openHist;
+row.append(hb,sel);
+})();
+
+</script>
+<script>
+/* Page Studio allégée : un seul mode à la fois (Code par défaut), contrôles compacts. */
+(function(){
+const studio=document.getElementById("studio");if(!studio)return;
+/* 1. Mode Code par défaut + bouton actif visible */
+const tb=studio.querySelector(".studio-toolbar");
+const modeBtns=[...studio.querySelectorAll('.studio-toolbar button[onclick^="setStudioMode"]')];
+function mark(mode){modeBtns.forEach(b=>{const on=b.getAttribute("onclick").includes("'"+mode+"'");b.classList.toggle("mode-on",on);b.setAttribute("aria-pressed",on);});}
+studio.classList.add("studio-mode-code");mark("code");
+const osm=window.setStudioMode;
+if(osm)window.setStudioMode=function(m){const r=osm.apply(this,arguments);mark(m);return r;};
+/* 2. Aperçu : boutons d'appareil en icônes */
+const dev=studio.querySelector(".sp-dev");
+if(dev){const ic={"390":["📱","Mobile"],"768":["▭","Tablette"],"":["🖥","Bureau"]};
+ dev.querySelectorAll("button").forEach(b=>{const [i,t]=ic[b.dataset.w||""]||["",""];if(i){b.textContent=i;b.title=t;b.setAttribute("aria-label",t);}});}
+/* 3. Actions secondaires dans un menu « Plus » */
+const row=studio.querySelector(".sp-bar .sp-row");
+if(row){
+ const items=["spZip","spHistBtn","spComp"].map(i=>document.getElementById(i)).filter(Boolean);
+ if(items.length){
+  const m=document.createElement("details");m.className="sp-menu";
+  m.innerHTML='<summary class="btn">⋯ Plus</summary><div class="sp-menu-panel"></div>';
+  items.forEach(i=>m.querySelector(".sp-menu-panel").appendChild(i));
+  row.appendChild(m);
+  document.addEventListener("click",e=>{if(!m.contains(e.target))m.open=false;});
+  m.addEventListener("click",e=>{if(e.target.closest("button"))setTimeout(()=>m.open=false,0);});
+ }
+}
 })();
 
 </script>
