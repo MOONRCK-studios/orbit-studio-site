@@ -1287,6 +1287,9 @@ tbody tr:hover{background:rgba(132,103,218,.07)}
 #studio .file-row{margin:0;padding:7px 12px;white-space:nowrap;flex:none;border-radius:9px}
 #studio .file-row span:last-child{display:none}
 
+/* IA désactivée */
+body.no-ai .sp-ai,body.no-ai #spFix{display:none!important}
+
 </style>
 <style>
 /* Couche mobile : tout est limité à body.m, le Studio ordinateur n'est pas touché */
@@ -1342,7 +1345,7 @@ body.m .m-tabs[hidden]{display:none}
   <button class="active" data-page="dashboard"><span class="nav-icon">⌂</span><span>Dashboard</span></button>
   <button data-page="projects"><span class="nav-icon">▦</span><span>Mes projets</span></button>
   <button data-page="studio"><span class="nav-icon">✳</span><span>Studio</span></button>
-  <button data-page="ai"><span class="nav-icon">✧</span><span>Assistant IA</span></button>
+  <button data-page="ai"><span class="nav-icon">✧</span><span>Assistant</span></button>
   <div class="nav-label">BUILD</div>
   <button data-page="automations"><span class="nav-icon">⟳</span><span>Automatisations</span></button>
   <button data-page="database"><span class="nav-icon">▤</span><span>Base de données</span></button>
@@ -1392,7 +1395,7 @@ body.m .m-tabs[hidden]{display:none}
  <div class="orbit-module-grid">
   <button class="orbit-module-card featured" onclick="go('studio')"><span class="orbit-module-icon">⌘</span><span class="orbit-module-copy"><b>Studio</b><small>Créer et modifier vos expériences</small></span><span class="orbit-module-arrow">↗</span></button>
   <button class="orbit-module-card" onclick="go('projects')"><span class="orbit-module-icon">▦</span><span class="orbit-module-copy"><b>Projets</b><small>Retrouver vos créations</small></span><span class="orbit-module-arrow">↗</span></button>
-  <button class="orbit-module-card" onclick="go('ai')"><span class="orbit-module-icon">✧</span><span class="orbit-module-copy"><b>Assistant IA</b><small>Explorer vos outils IA</small></span><span class="orbit-module-arrow">↗</span></button>
+  <button class="orbit-module-card" onclick="go('ai')"><span class="orbit-module-icon">✧</span><span class="orbit-module-copy"><b>Assistant</b><small>Poser vos questions, trouver des idées</small></span><span class="orbit-module-arrow">↗</span></button>
   <button class="orbit-module-card" onclick="go('automations')"><span class="orbit-module-icon">⟳</span><span class="orbit-module-copy"><b>Automatisations</b><small>Gérer vos workflows</small></span><span class="orbit-module-arrow">↗</span></button>
   <button class="orbit-module-card" onclick="go('database')"><span class="orbit-module-icon">▤</span><span class="orbit-module-copy"><b>Base de données</b><small>Organiser vos données</small></span><span class="orbit-module-arrow">↗</span></button>
   <button class="orbit-module-card" onclick="go('deployments')"><span class="orbit-module-icon">☁</span><span class="orbit-module-copy"><b>Déploiements</b><small>Suivre vos mises en ligne</small></span><span class="orbit-module-arrow">↗</span></button>
@@ -1481,7 +1484,7 @@ body.m .m-tabs[hidden]{display:none}
 </section>
 
 <section class="page" id="ai">
- <h1>Assistant IA</h1><p>Un espace de réflexion pour imaginer et améliorer vos projets.</p>
+ <h1>Assistant</h1><p>Un espace de réflexion pour imaginer et améliorer vos projets.</p>
  <div class="card">
   <span class="pill">ORBIT ASSISTANT · AIDE LOCALE</span>
   <div class="chat" id="chatMessages"><div class="message">Bonjour ! Je suis l'assistant ORBIT. Décris-moi ce que tu souhaites construire et je pourrai te proposer des pistes.</div></div>
@@ -1730,6 +1733,8 @@ const starterJS=`document.querySelector('.cta')?.addEventListener('click',()=>{
 });`;
 
 let state={projects:[],flows:[],records:[],revenues:[],invoices:[],invoiceCounter:0,invoiceProfile:{},workspace:"Mon workspace",plan:"Free",library:[],history:[],annual:false};
+/* Passer à true quand la fonction « orbit-assistant » et la clé Anthropic sont en place */
+const ORBIT_AI_ENABLED=false;
 let currentProjectId=null,currentFile="index.html",studioMode="code";
 let toastTimer;
 
@@ -2957,6 +2962,10 @@ async function sendChat() {
   const input = $("chatInput"), box = $("chatMessages");
   const question = input.value.trim();
   if (!question || orbitChatBusy) return;
+  if (!ORBIT_AI_ENABLED) {                         // pas de clé IA : réponses locales, sans appel réseau
+    box.innerHTML += `<div class="message user">${escapeHTML(question)}</div><div class="message">${escapeHTML(orbitLocalAssistantReply(question))}</div>`;
+    input.value = ""; box.scrollTop = box.scrollHeight; return;
+  }
   input.value = "";
   box.innerHTML += `<div class="message user">${escapeHTML(question)}</div>`;
   const pending = document.createElement("div");
@@ -3199,6 +3208,7 @@ row.append(hb,sel);
 <script>
 /* Page Studio allégée : un seul mode à la fois (Code par défaut), contrôles compacts. */
 (function(){
+if(!(typeof ORBIT_AI_ENABLED!=="undefined"&&ORBIT_AI_ENABLED))document.body.classList.add("no-ai");
 const studio=document.getElementById("studio");if(!studio)return;
 /* 1. Mode Code par défaut + bouton actif visible */
 const tb=studio.querySelector(".studio-toolbar");
@@ -3239,7 +3249,7 @@ topbar.insertBefore(burger,topbar.firstChild);
 burger.onclick=()=>set(!document.body.classList.contains("menu-open"));
 const ov=document.createElement("div");ov.className="m-overlay";ov.onclick=()=>set(false);document.body.appendChild(ov);
 const bar=document.createElement("nav");bar.className="m-tabs";bar.setAttribute("aria-label","Navigation rapide");
-[["dashboard","⌂","Accueil"],["projects","▦","Projets"],["studio","✱","Studio"],["ai","✧","IA"]].forEach(([p,i,l])=>{
+[["dashboard","⌂","Accueil"],["projects","▦","Projets"],["studio","✱","Studio"],["ai","✧","Assistant"]].forEach(([p,i,l])=>{
  const b=document.createElement("button");b.type="button";b.dataset.page=p;b.innerHTML="<span>"+i+"</span>"+l;b.onclick=()=>go(p);bar.appendChild(b);
 });
 const m=document.createElement("button");m.type="button";m.innerHTML="<span>☰</span>Menu";m.onclick=()=>set(true);bar.appendChild(m);
