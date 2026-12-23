@@ -192,6 +192,14 @@ footer a:hover{color:#fff}
 .mbanner{display:none;justify-content:center;gap:8px;padding:12px 16px;background:linear-gradient(90deg,#6d28d9,#2563eb);color:#fff;text-decoration:none;font-weight:700;font-size:14px;text-align:center}
 @media (max-width:760px){.mbanner{display:flex}}
 </style>
+<link rel="canonical" href="https://orbit-studio-site-ten.vercel.app/">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="ORBIT Studio – Imaginez, créez et lancez">
+<meta property="og:description" content="Créez votre site depuis l'ordinateur ou le téléphone, avec un Studio complet : éditeur, constructeur visuel, aperçu et export.">
+<meta property="og:url" content="https://orbit-studio-site-ten.vercel.app/"><meta property="og:image" content="https://orbit-studio-site-ten.vercel.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://orbit-studio-site-ten.vercel.app/og-image.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -353,6 +361,14 @@ footer a:hover{color:#fff}
   </div>
 </section>
 
+<section class="content-section" id="newsletter" style="padding-top:20px">
+  <div class="section-label">Restez informé</div>
+  <h2 class="section-title">La newsletter d'ORBIT Studio</h2>
+  <p class="section-description">Recevez les nouveautés du Studio et les prochaines fonctions, sans spam. Un e-mail de temps en temps, et un lien pour vous désinscrire à tout moment.</p>
+  <p><a class="btn btn-primary" id="nlBtn" href="#newsletter" aria-disabled="true">Bientôt disponible</a></p>
+  <p class="section-description" style="font-size:13px;margin-top:10px">L'inscription se fait sur la page d'un service d'envoi dédié. Votre adresse n'est pas enregistrée sur ce site. Voir la <a href="legal.html#confidentialite" style="color:#b896ff">politique de confidentialité</a>.</p>
+</section>
+
 <section class="content-section cta" id="acces">
   <div class="section-label">Bienvenue dans ORBIT</div>
   <h2 class="section-title">Votre vision mérite de prendre vie.</h2>
@@ -392,6 +408,13 @@ footer a:hover{color:#fff}
       '<li>Organiser les données et connecter les automatisations.</li>'+
       '<li>Tester l\'aperçu, puis préparer la publication.</li></ol>';
   });
+})();
+</script>
+<script>
+/* Newsletter : collez ici l'adresse de la page d'inscription fournie par votre service d'envoi */
+(function(){var NEWSLETTER_URL="";var b=document.getElementById("nlBtn");
+ if(NEWSLETTER_URL){b.href=NEWSLETTER_URL;b.target="_blank";b.rel="noopener";b.textContent="S'inscrire à la newsletter";b.removeAttribute("aria-disabled");}
+ else{b.addEventListener("click",function(e){e.preventDefault()});b.style.opacity=".6";b.style.cursor="default";}
 })();
 </script>
 </body>

@@ -1290,7 +1290,24 @@ tbody tr:hover{background:rgba(132,103,218,.07)}
 /* IA désactivée */
 body.no-ai .sp-ai,body.no-ai #spFix{display:none!important}
 
+/* Démarrage guidé */
+.onb{margin:0 0 20px;padding:18px;border:1px solid #8755ff55;border-radius:16px;background:linear-gradient(135deg,#8755ff18,#3a7bff12)}
+.onb h3{margin:0 0 10px}.onb ol{list-style:none;margin:14px 0;padding:0;display:grid;gap:10px}
+.onb li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.onb .dot{width:22px;height:22px;border-radius:50%;border:2px solid #8788a8;display:grid;place-items:center;font-size:12px;flex:none}
+.onb li.done{opacity:.7}.onb li.done .dot{background:#42d6a0;border-color:#42d6a0;color:#08140f}
+.onb .bar{height:6px;border-radius:6px;background:#ffffff1a;overflow:hidden}.onb .bar i{display:block;height:100%;background:linear-gradient(90deg,#8755ff,#3a7bff)}
+
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#080910">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ORBIT">
 </head>
 <body>
 <div class="app">
@@ -1834,11 +1851,22 @@ function showOrbitAuth(messageText = "") {
           Créer un compte
         </button>
 
+        <button id="orbit-auth-reset" type="button" style="background:none;border:0;color:#b896ff;margin-top:10px;cursor:pointer;font-size:13px;padding:6px 0">
+          Mot de passe oublié ?
+        </button>
+
         <button id="orbit-auth-google" style="width:100%;padding:13px;
           margin-top:8px;background:#252640;color:white;
           border:0;border-radius:8px;cursor:pointer">
           Continuer avec Google
         </button>
+
+        <p style="color:#a8a6c4;font-size:12px;line-height:1.5;margin:12px 0 0">
+          En créant un compte ou en vous connectant, vous acceptez les
+          <a href="legal.html#cgu" target="_blank" rel="noopener" style="color:#b896ff">conditions d'utilisation</a>
+          et la <a href="legal.html#confidentialite" target="_blank" rel="noopener" style="color:#b896ff">politique de confidentialité</a>.
+          Service en version de test : pensez à exporter vos projets.
+        </p>
 
         <p id="orbit-auth-message" style="color:#c5b8ff;
           font-size:13px;min-height:20px"></p>
@@ -1892,6 +1920,15 @@ function showOrbitAuth(messageText = "") {
       } else {
         feedback("Compte créé avec succès.");
       }
+    };
+
+    document.getElementById("orbit-auth-reset").onclick = async () => {
+      const email = document.getElementById("orbit-auth-email").value.trim();
+      if (!email) { feedback("Entrez d'abord votre e-mail ci-dessus."); return; }
+      const { error } = await orbitSupabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      feedback(error ? "Envoi impossible pour le moment." : "Si un compte existe pour cet e-mail, un message de réinitialisation vient d'être envoyé.");
     };
 
     /* Le bouton Google n'apparaît que si Google est activé dans Supabase */
@@ -3059,7 +3096,11 @@ const B="*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;
 const T={
  landing:["Page d'accueil",'<main><h1>Votre idée, en ligne.</h1><p>Présentez votre activité en une phrase claire.</p><a class="btn" href="#contact">Me contacter</a><div class="grid"><div class="card"><h3>Rapide</h3><p>Un point fort.</p></div><div class="card"><h3>Simple</h3><p>Un autre atout.</p></div><div class="card"><h3>Fiable</h3><p>Un dernier argument.</p></div></div><section id="contact" class="card"><h2>Contact</h2><p>contact@exemple.fr</p></section></main>'],
  portfolio:["Portfolio",'<main><h1>Prénom Nom</h1><p>Designer, développeur ou créateur : décrivez-vous ici.</p><h2>Projets</h2><div class="grid"><div class="card"><h3>Projet un</h3><p>Description courte.</p></div><div class="card"><h3>Projet deux</h3><p>Description courte.</p></div></div><a class="btn" href="mailto:vous@exemple.fr">Écrivez-moi</a></main>'],
- dashboard:["Tableau de bord",'<main><h1>Tableau de bord</h1><div class="grid"><div class="card"><small>Visiteurs</small><h2 id="v">1 284</h2></div><div class="card"><small>Ventes</small><h2>86</h2></div><div class="card"><small>Satisfaction</small><h2>94 %</h2></div></div><div class="card"><h3>Activité récente</h3><p>Aucune activité pour le moment.</p></div></main>']
+ dashboard:["Tableau de bord",'<main><h1>Tableau de bord</h1><div class="grid"><div class="card"><small>Visiteurs</small><h2 id="v">1 284</h2></div><div class="card"><small>Ventes</small><h2>86</h2></div><div class="card"><small>Satisfaction</small><h2>94 %</h2></div></div><div class="card"><h3>Activité récente</h3><p>Aucune activité pour le moment.</p></div></main>'],
+ bio:["Lien en bio",'<main style="max-width:460px;text-align:center"><div style="width:96px;height:96px;margin:10px auto;border-radius:50%;background:linear-gradient(135deg,#8755ff,#398bff)"></div><h1>@votrepseudo</h1><p>Créateur · Passionné · Toujours en projet</p><a class="btn" style="display:block;margin:12px 0" href="#">Mon site</a><a class="btn" style="display:block;margin:12px 0" href="#">Ma dernière vidéo</a><a class="btn" style="display:block;margin:12px 0" href="#">Me contacter</a></main>'],
+ shop:["Boutique",'<main><h1>Ma boutique</h1><p>Des produits choisis avec soin.</p><div class="grid"><div class="card"><div style="height:110px;border-radius:10px;background:linear-gradient(135deg,#8755ff,#398bff)"></div><h3>Produit un</h3><p>19 €</p><a class="btn" href="#">Acheter</a></div><div class="card"><div style="height:110px;border-radius:10px;background:linear-gradient(135deg,#398bff,#42d6a0)"></div><h3>Produit deux</h3><p>29 €</p><a class="btn" href="#">Acheter</a></div><div class="card"><div style="height:110px;border-radius:10px;background:linear-gradient(135deg,#42d6a0,#8755ff)"></div><h3>Produit trois</h3><p>39 €</p><a class="btn" href="#">Acheter</a></div></div></main>'],
+ resto:["Restaurant",'<main><h1>Chez Vous</h1><p>Cuisine maison, produits de saison.</p><div class="card"><h2>Horaires</h2><p>Mardi au dimanche : 12h-14h et 19h-22h</p></div><div class="card"><h2>La carte</h2><h3>Entrées</h3><p>Soupe du jour — 7 €</p><h3>Plats</h3><p>Plat du jour — 15 €</p><h3>Desserts</h3><p>Tarte maison — 6 €</p></div><a class="btn" href="tel:0000000000">Réserver</a></main>'],
+ blog:["Blog",'<main><h1>Mon blog</h1><p>Idées, projets et coulisses.</p><article class="card"><small>23 décembre 2026</small><h2>Premier article</h2><p>Un court résumé pour donner envie de lire la suite.</p><a class="btn" href="#">Lire</a></article><article class="card"><small>16 décembre 2026</small><h2>Deuxième article</h2><p>Un autre résumé, en deux phrases.</p><a class="btn" href="#">Lire</a></article></main>']
 };
 const mf=window.makeFiles;
 window.makeFiles=function(){
@@ -3189,6 +3230,75 @@ if(row){
   document.addEventListener("click",e=>{if(!m.contains(e.target))m.open=false;});
   m.addEventListener("click",e=>{if(e.target.closest("button"))setTimeout(()=>m.open=false,0);});
  }
+}
+})();
+
+</script>
+<script>
+/* Fonctions SaaS : démarrage guidé, mot de passe oublié, gestion des données personnelles. */
+(function(){
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const flags=()=>{try{return JSON.parse(store.get("orbitOnb")||"{}")}catch(e){return{}}};
+const setFlag=k=>{const f=flags();f[k]=1;store.set("orbitOnb",JSON.stringify(f))};
+/* 1. Démarrage guidé sur le tableau de bord */
+const hero=document.querySelector("#dashboard .orbit-dash-hero");
+let box=null;
+function renderOnb(){
+ if(!hero)return;
+ if(store.get("orbitOnbHide")==="1"){if(box)box.remove();box=null;return}
+ const f=flags(),n=(typeof state!=="undefined"&&state.projects)?state.projects.length:0;
+ const steps=[[n>0,"Créer votre premier projet","Créer un projet",()=>openCreate()],[!!f.studio,"Ouvrir le Studio et modifier votre page","Ouvrir le Studio",()=>go("studio")],[!!f.save,"Sauvegarder ou exporter votre travail","Exporter une sauvegarde",()=>{setFlag("save");exportOrbitBackup();renderOnb()}]];
+ const done=steps.filter(s=>s[0]).length;
+ if(!box){box=document.createElement("section");box.className="onb";box.setAttribute("aria-label","Pour bien démarrer");hero.after(box)}
+ box.textContent="";
+ const h=document.createElement("h3");h.textContent="Pour bien démarrer · "+done+"/3";
+ const bar=document.createElement("div");bar.className="bar";const i=document.createElement("i");i.style.width=Math.round(done/3*100)+"%";bar.appendChild(i);
+ const ol=document.createElement("ol");
+ steps.forEach(([ok,t,b,fn])=>{
+  const li=document.createElement("li");if(ok)li.className="done";
+  const d=document.createElement("span");d.className="dot";d.textContent=ok?"✓":"";
+  const s=document.createElement("span");s.style.flex="1";s.textContent=t;li.append(d,s);
+  if(!ok){const x=document.createElement("button");x.className="btn";x.type="button";x.textContent=b;x.onclick=fn;li.appendChild(x)}
+  ol.appendChild(li);
+ });
+ const hide=document.createElement("button");hide.className="btn ghost";hide.type="button";hide.textContent=done===3?"Terminé, masquer":"Masquer";
+ hide.onclick=()=>{store.set("orbitOnbHide","1");renderOnb()};
+ box.append(h,bar,ol,hide);
+}
+const og=window.go;
+window.go=function(p){if(p==="studio")setFlag("studio");const r=og.apply(this,arguments);if(p==="dashboard")renderOnb();return r};
+document.addEventListener("click",e=>{if(e.target.closest("#spZip,#spZipTop"))setFlag("save")});
+addEventListener("focus",renderOnb);
+renderOnb();setTimeout(renderOnb,1500);
+/* 2. Mot de passe oublié : retour par e-mail, puis choix du nouveau mot de passe */
+if(typeof orbitSupabase!=="undefined"&&orbitSupabase){
+ orbitSupabase.auth.onAuthStateChange(ev=>{
+  if(ev!=="PASSWORD_RECOVERY")return;
+  setTimeout(async()=>{
+   const p=prompt("Choisissez un nouveau mot de passe (8 caractères minimum)");
+   if(!p||p.length<8){toast("Mot de passe inchangé.");return}
+   const{error}=await orbitSupabase.auth.updateUser({password:p});
+   toast(error?"Mot de passe non modifié : "+error.message:"Mot de passe modifié.");
+  },400);
+ });
+}
+/* 3. Réglages : mes données (droit d'accès et d'effacement) */
+const set=document.querySelector("#settings > .card");
+if(set){
+ const c=document.createElement("div");c.className="card";c.style.cssText="max-width:650px;margin-top:18px";
+ c.innerHTML='<h3>Mon compte et mes données</h3><p>Vous pouvez télécharger tout le contenu de votre espace, ou supprimer définitivement votre compte et vos données.</p><div class="toolbar"><button class="btn" type="button" id="saasExport">Télécharger mes données</button><button class="btn danger" type="button" id="saasDelete">Supprimer mes données</button></div><p class="small">Pour supprimer aussi votre compte, écrivez à moonrckstudios.contact@gmail.com. Voir la <a href="legal.html#confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</p>';
+ set.after(c);
+ c.querySelector("#saasExport").onclick=()=>exportOrbitBackup();
+ c.querySelector("#saasDelete").onclick=async()=>{
+  if(typeof orbitUser==="undefined"||!orbitUser){toast("Connectez-vous d'abord.");return}
+  if(!confirm("Supprimer définitivement vos données du cloud et de cet appareil ? Pensez à télécharger une sauvegarde avant."))return;
+  if(prompt("Tapez SUPPRIMER pour confirmer")!=="SUPPRIMER"){toast("Suppression annulée.");return}
+  try{orbitCloudReady=false}catch(e){}
+  const{error}=await orbitSupabase.rpc("delete_my_account");   /* supprime le compte et, en cascade, tout l'espace */
+  if(error){try{orbitCloudReady=true}catch(e){}toast("Suppression impossible. Réessayez plus tard.");return}
+  Object.keys(localStorage).filter(k=>/orbit/i.test(k)).forEach(k=>localStorage.removeItem(k));
+  await orbitSupabase.auth.signOut();location.reload();
+ };
 }
 })();
 

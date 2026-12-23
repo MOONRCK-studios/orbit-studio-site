@@ -1,0 +1,598 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORBIT Studio 2.0</title>
+<style>
+:root{
+ --bg:#080911;--panel:#10121e;--panel2:#151827;
+ --border:#252a3d;--text:#f4f4ff;--muted:#9298b2;
+ --purple:#8758ff;--blue:#368dff;--green:#42d6a0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:14px Inter,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:inherit}
+.app{display:flex;min-height:100vh}
+.sidebar{width:235px;background:#0c0e18;border-right:1px solid var(--border);
+ padding:22px 14px;flex-shrink:0}
+.logo{font-size:23px;font-weight:900;letter-spacing:2px;
+ padding:8px 12px 28px}
+.logo span{color:#9875ff}
+.tag{font-size:10px;color:var(--muted);letter-spacing:1.5px;
+ padding:14px 12px 8px}
+.nav{display:flex;align-items:center;gap:12px;width:100%;
+ padding:12px;border:0;border-radius:9px;background:transparent;
+ color:#aeb3c9;text-align:left;margin:3px 0}
+.nav:hover,.nav.active{background:#242039;color:white}
+.nav.active{box-shadow:inset 3px 0 var(--purple)}
+.sidebar-bottom{margin-top:35px;border-top:1px solid var(--border);
+ padding:18px 10px;color:var(--muted);font-size:12px}
+.main{flex:1;min-width:0}
+.topbar{height:67px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 25px;background:#0b0d17}
+.top-title{font-weight:700;font-size:15px}
+.profile{display:flex;align-items:center;gap:12px;color:var(--muted)}
+.avatar{width:34px;height:34px;border-radius:50%;
+ display:grid;place-items:center;background:linear-gradient(135deg,#7954ff,#268fff)}
+.content{padding:28px;max-width:1600px;margin:auto}
+h1{font-size:28px;margin:0 0 8px}
+h2{font-size:18px;margin:0 0 15px}
+p{color:var(--muted);line-height:1.6}
+.muted{color:var(--muted)}
+.btn{border:1px solid var(--border);border-radius:9px;
+ padding:10px 15px;background:#171a29;color:white}
+.btn:hover{border-color:#8060e9;background:#211d36}
+.primary{border:0;background:linear-gradient(110deg,#7951f5,#397eea)}
+.primary:hover{filter:brightness(1.13)}
+.small{font-size:12px;padding:7px 10px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:15px;margin:24px 0}
+.card{background:var(--panel);border:1px solid var(--border);
+ border-radius:13px;padding:19px}
+.metric{font-size:28px;font-weight:800;margin:12px 0}
+.section-head{display:flex;justify-content:space-between;
+ align-items:center;gap:12px;margin:25px 0 14px}
+.project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
+.project{background:var(--panel);border:1px solid var(--border);
+ border-radius:12px;padding:17px}
+.project-icon{width:39px;height:39px;border-radius:10px;
+ background:#282044;display:grid;place-items:center;font-size:20px}
+.project h3{margin:13px 0 5px}
+.hidden{display:none!important}
+input,textarea,select{background:#0b0d17;color:white;
+ border:1px solid var(--border);border-radius:8px;padding:10px;width:100%}
+textarea{resize:vertical;min-height:90px}
+label{display:block;color:#aeb3c9;font-size:12px;margin:13px 0 6px}
+hr{border:0;border-top:1px solid var(--border);margin:18px 0}
+.toast{position:fixed;right:22px;bottom:22px;background:#242039;
+ border:1px solid #55418d;padding:13px 18px;border-radius:10px;
+ z-index:20;display:none}
+.studio-layout{display:grid;grid-template-columns:205px minmax(0,1fr) 235px;
+ gap:12px;height:calc(100vh - 135px);min-height:590px}
+.studio-panel{background:var(--panel);border:1px solid var(--border);
+ border-radius:11px;overflow:auto;padding:13px;min-width:0}
+.panel-title{font-weight:800;margin:5px 0 15px}
+.file{display:flex;align-items:center;gap:8px;padding:9px;
+ border-radius:7px;color:#b9bfd2;cursor:pointer;font-size:12px}
+.file:hover,.file.active{background:#29223e;color:white}
+.file-tools{display:flex;gap:5px;margin-bottom:12px}
+.file-tools button{flex:1}
+.editor-center{display:flex;flex-direction:column;min-width:0;gap:10px}
+.editor-toolbar{display:flex;justify-content:space-between;align-items:center;
+ gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:5px}
+.tab{padding:8px 12px;border-radius:7px;border:1px solid transparent;
+ background:transparent;color:var(--muted)}
+.tab.active{background:#242039;color:white;border-color:#514078}
+.editor-area{flex:1;min-height:150px;display:flex;flex-direction:column}
+#codeEditor{width:100%;height:100%;min-height:180px;resize:none;
+ border-radius:10px;background:#0b0d16;color:#d9d8ff;
+ font:13px/1.6 Consolas,monospace;padding:17px;tab-size:2}
+.preview-panel{flex:1;min-height:230px;background:#fff;
+ border-radius:10px;overflow:hidden}
+.preview-panel iframe{width:100%;height:100%;border:0;background:white}
+.preview-toolbar{display:flex;justify-content:space-between;align-items:center;
+ gap:8px;flex-wrap:wrap}
+.pill{font-size:11px;border:1px solid var(--border);border-radius:20px;
+ padding:5px 9px;color:var(--muted)}
+.component{padding:10px;background:#191c2b;border:1px solid var(--border);
+ border-radius:8px;margin:7px 0;cursor:pointer;color:#d9d8ee}
+.component:hover{border-color:var(--purple)}
+.inspector-note{font-size:11px;color:var(--muted);line-height:1.5}
+.statline{display:flex;justify-content:space-between;margin:13px 0;
+ color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:13px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:12px}
+@media(max-width:1050px){
+ .sidebar{width:190px}
+ .studio-layout{grid-template-columns:165px minmax(0,1fr)}
+ .inspector{display:none}
+}
+@media(max-width:700px){
+ .sidebar{width:62px;padding:12px 6px}
+ .logo{font-size:0;padding:12px 8px 25px}
+ .logo:after{content:"O";font-size:22px}
+ .nav{font-size:0;justify-content:center;padding:13px 4px}
+ .tag,.sidebar-bottom{display:none}
+ .content{padding:16px}
+ .cards{grid-template-columns:1fr}
+ .studio-layout{grid-template-columns:1fr;height:auto}
+ .studio-files{display:none}
+ .editor-area{height:300px}
+ .preview-panel{height:350px}
+ .topbar{padding:0 13px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="logo">ORBIT<span>.</span></div>
+ <div class="tag">ESPACE DE TRAVAIL</div>
+ <button class="nav active" data-page="dashboard">◈ Tableau de bord</button>
+ <button class="nav" data-page="projects">▦ Mes projets</button>
+ <button class="nav" data-page="studio">✧ Studio avancé</button>
+ <button class="nav" data-page="ai">✦ Assistant IA</button>
+ <div class="tag">GESTION</div>
+ <button class="nav" data-page="automations">⟳ Automatisations</button>
+ <button class="nav" data-page="database">▤ Base de données</button>
+ <button class="nav" data-page="deployments">↗ Déploiements</button>
+ <button class="nav" data-page="revenue">◇ Revenus</button>
+ <button class="nav" data-page="settings">⚙ Paramètres</button>
+ <div class="sidebar-bottom">ORBIT Studio 2.0<br>Votre univers de création.</div>
+</aside>
+<main class="main">
+ <header class="topbar">
+  <div class="top-title" id="topTitle">Tableau de bord</div>
+  <div class="profile"><span>Workspace personnel</span><div class="avatar">O</div></div>
+ </header>
+ <div class="content">
+
+<section id="dashboard" class="page">
+ <h1>Bienvenue sur ORBIT.</h1>
+ <p>Imaginez, construisez et développez vos projets depuis un seul espace.</p>
+ <div class="cards">
+  <div class="card"><span class="muted">Projets</span><div class="metric" id="projectCount">0</div><span class="muted">Dans votre espace</span></div>
+  <div class="card"><span class="muted">Automatisations</span><div class="metric" id="automationCount">0</div><span class="muted">Workflows créés</span></div>
+  <div class="card"><span class="muted">Revenus enregistrés</span><div class="metric" id="revenueCount">0 €</div><span class="muted">Saisie manuelle</span></div>
+ </div>
+ <div class="section-head"><h2>Vos projets récents</h2><button class="btn primary" onclick="createProject()">+ Nouveau projet</button></div>
+ <div class="project-grid" id="recentProjects"></div>
+ <div class="card" style="margin-top:18px">
+  <h2>Votre prochain projet commence ici.</h2>
+  <p>Créez un site, un outil professionnel ou une application web.</p>
+  <button class="btn primary" onclick="createProject()">Créer un projet ↗</button>
+ </div>
+</section>
+
+<section id="projects" class="page hidden">
+ <div class="section-head"><div><h1>Mes projets</h1><p>Gérez vos créations.</p></div><button class="btn primary" onclick="createProject()">+ Créer un projet</button></div>
+ <div class="project-grid" id="allProjects"></div>
+</section>
+
+<section id="studio" class="page hidden">
+ <div class="section-head">
+  <div><h1>Studio avancé</h1><p>Construisez et personnalisez votre application.</p></div>
+  <span class="pill">Éditeur local</span>
+ </div>
+ <div class="studio-layout">
+  <aside class="studio-panel studio-files">
+   <div class="panel-title">Explorateur</div>
+   <div class="file-tools">
+    <button class="btn small" onclick="newFile()">+ Fichier</button>
+    <button class="btn small" onclick="deleteFile()">−</button>
+   </div>
+   <div id="fileList"></div>
+   <hr>
+   <div class="panel-title">Composants</div>
+   <div class="component" onclick="addComponent('heading')">T  Titre</div>
+   <div class="component" onclick="addComponent('text')">¶  Texte</div>
+   <div class="component" onclick="addComponent('button')">▢  Bouton</div>
+   <div class="component" onclick="addComponent('section')">▤  Section</div>
+   <div class="component" onclick="addComponent('card')">▧  Carte</div>
+   <p class="inspector-note">Clique sur un composant pour l'ajouter à la page.</p>
+  </aside>
+
+  <div class="editor-center">
+   <div class="editor-toolbar">
+    <div class="tabs">
+     <button class="tab active" id="visualTab" onclick="setMode('visual')">Visuel</button>
+     <button class="tab" id="codeTab" onclick="setMode('code')">Code</button>
+    </div>
+    <div style="display:flex;gap:6px">
+     <button class="btn small" onclick="setDevice('desktop')">▣</button>
+     <button class="btn small" onclick="setDevice('mobile')">▯</button>
+     <button class="btn small primary" onclick="saveProject()">Sauvegarder</button>
+    </div>
+   </div>
+   <div class="preview-toolbar">
+    <span class="pill" id="fileLabel">index.html</span>
+    <span class="muted" style="font-size:11px">Aperçu en direct</span>
+    <button class="btn small" onclick="runPreview()">↻ Actualiser</button>
+   </div>
+   <div class="preview-panel" id="previewPanel">
+    <iframe id="preview" sandbox="allow-scripts"></iframe>
+   </div>
+   <div class="editor-area hidden" id="editorArea">
+    <textarea id="codeEditor" spellcheck="false" aria-label="Éditeur de code"></textarea>
+   </div>
+  </div>
+
+  <aside class="studio-panel inspector">
+   <div class="panel-title">Propriétés</div>
+   <div id="inspectorEmpty" class="inspector-note">Sélectionnez un élément dans l'aperçu pour modifier ses propriétés.</div>
+   <div id="inspectorFields" class="hidden">
+    <label>Texte</label><input id="propText">
+    <label>Couleur du texte</label><input id="propColor" type="color" value="#202030">
+    <label>Couleur de fond</label><input id="propBg" type="color" value="#ffffff">
+    <label>Taille du texte (px)</label><input id="propSize" type="number" min="8" max="100" value="18">
+    <label>Espacement intérieur (px)</label><input id="propPadding" type="number" min="0" max="100" value="12">
+    <button class="btn primary" style="width:100%;margin-top:15px" onclick="applyProperties()">Appliquer</button>
+    <p class="inspector-note">Les changements sont ajoutés au code du projet.</p>
+   </div>
+   <hr>
+   <div class="panel-title">Informations</div>
+   <div class="statline"><span>Mode</span><span>Local</span></div>
+   <div class="statline"><span>Projet</span><span id="currentProjectLabel">Mon projet</span></div>
+   <div class="statline"><span>Enregistrement</span><span id="saveStatus">Auto</span></div>
+  </aside>
+ </div>
+</section>
+
+<section id="ai" class="page hidden">
+ <h1>Assistant IA</h1>
+ <p>Décrivez ce que vous voulez construire. Cette interface est une simulation en attendant la connexion à un vrai service IA.</p>
+ <div class="card">
+  <div id="chatMessages"><p><b>ORBIT AI</b><br>Bonjour ! Que souhaitez-vous créer aujourd'hui ?</p></div>
+  <label>Votre demande</label>
+  <textarea id="aiPrompt" placeholder="Exemple : crée une page d'accueil pour mon application..."></textarea>
+  <button class="btn primary" onclick="sendAI()" style="margin-top:10px">Envoyer ↗</button>
+ </div>
+</section>
+
+<section id="automations" class="page hidden">
+ <div class="section-head"><div><h1>Automatisations</h1><p>Organisez vos workflows.</p></div><button class="btn primary" onclick="addAutomation()">+ Nouveau workflow</button></div>
+ <div class="card" id="workflowList"></div>
+</section>
+
+<section id="database" class="page hidden">
+ <h1>Base de données</h1><p>Exemple de données stockées localement.</p>
+ <div class="card">
+  <div class="section-head"><h2>Table : utilisateurs</h2><button class="btn primary" onclick="addRow()">+ Ajouter une ligne</button></div>
+  <div style="overflow:auto"><table><thead><tr><th>ID</th><th>Nom</th><th>Email</th><th></th></tr></thead><tbody id="dbRows"></tbody></table></div>
+ </div>
+</section>
+
+<section id="deployments" class="page hidden">
+ <h1>Déploiements</h1><p>Préparez vos applications pour leur mise en ligne.</p>
+ <div class="card"><h2>Centre de déploiement</h2><p>Aucun hébergement réel n'est connecté pour le moment.</p><span class="pill">Infrastructure à connecter</span></div>
+</section>
+
+<section id="revenue" class="page hidden">
+ <h1>Revenus</h1><p>Suivez les montants que vous enregistrez manuellement.</p>
+ <div class="cards">
+  <div class="card"><span class="muted">Total enregistré</span><div class="metric" id="revenueTotal">0 €</div></div>
+  <div class="card"><span class="muted">Transactions</span><div class="metric" id="transactionCount">0</div></div>
+  <div class="card"><span class="muted">Abonnements</span><div class="metric">0</div><span class="muted">Aucun paiement connecté</span></div>
+ </div>
+ <div class="card">
+  <h2>Ajouter une transaction</h2>
+  <label>Description</label><input id="transactionName" placeholder="Ex : Vente d'un abonnement">
+  <label>Montant (€)</label><input id="transactionAmount" type="number" min="0" step=".01" placeholder="29.99">
+  <button class="btn primary" onclick="addTransaction()" style="margin-top:12px">Ajouter</button>
+  <hr><div id="transactionList"></div>
+ </div>
+</section>
+
+<section id="settings" class="page hidden">
+ <h1>Paramètres</h1><p>Personnalisez votre espace de travail.</p>
+ <div class="card">
+  <label>Nom de l'espace</label><input id="workspaceName" value="Mon espace ORBIT">
+  <button class="btn primary" onclick="saveSettings()" style="margin-top:12px">Enregistrer</button>
+  <hr><h2>Données locales</h2><p>Réinitialiser les données de cette version sur ce navigateur.</p>
+  <button class="btn" onclick="resetData()">Réinitialiser les données</button>
+ </div>
+</section>
+ </div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const defaultFiles={
+ "index.html":`<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Mon application</title></head>
+<body>
+<main style="font-family:Arial;padding:45px;color:#24223b">
+ <h1 data-orbit-id="el1">Bienvenue dans mon projet</h1>
+ <p data-orbit-id="el2">Créez quelque chose d'extraordinaire avec ORBIT Studio.</p>
+ <button data-orbit-id="el3" style="background:#7957ed;color:white;border:0;padding:12px 20px;border-radius:8px">Commencer</button>
+</main>
+</body>
+</html>`,
+ "styles.css":`body { margin: 0; font-family: Arial, sans-serif; }\nmain { max-width: 900px; margin: auto; }`,
+ "script.js":`// Votre JavaScript commence ici\nconsole.log("Bienvenue sur ORBIT Studio");`
+};
+let state=loadState();
+let currentFile="index.html";
+let mode="visual";
+let selectedId=null;
+let device="desktop";
+
+function loadState(){
+ try{
+  return JSON.parse(localStorage.getItem("orbit2"))||{
+   projects:[{name:"Mon premier projet",type:"Application web",files:{...defaultFiles}}],
+   workflows:[],rows:[],transactions:[],workspace:"Mon espace ORBIT"
+  };
+ }catch(e){return {projects:[],workflows:[],rows:[],transactions:[],workspace:"Mon espace ORBIT"}}
+}
+function persist(){
+ localStorage.setItem("orbit2",JSON.stringify(state));
+ $("saveStatus").textContent="Enregistré";
+}
+function toast(message){
+ const t=$("toast");t.textContent=message;t.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.style.display="none",2400);
+}
+function activeProject(){return state.projects[0]}
+function ensureFiles(){
+ if(!activeProject())state.projects.push({name:"Mon projet",type:"Application web",files:{...defaultFiles}});
+ if(!activeProject().files)activeProject().files={...defaultFiles};
+}
+function go(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ $(page).classList.remove("hidden");
+ document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ $("topTitle").textContent=document.querySelector('[data-page="'+page+'"]').textContent.trim();
+ if(page==="studio")openStudio();
+ if(page==="projects")renderProjects();
+ if(page==="dashboard")renderDashboard();
+ if(page==="automations")renderWorkflows();
+ if(page==="database")renderRows();
+ if(page==="revenue")renderRevenue();
+}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+
+function createProject(){
+ const name=prompt("Nom de votre nouveau projet :","Mon nouveau projet");
+ if(!name||!name.trim())return;
+ const type=prompt("Type de projet : Site web, Application, Dashboard ou Outil","Application web")||"Application web";
+ state.projects.unshift({name:name.trim(),type,files:{...defaultFiles}});
+ persist();renderProjects();renderDashboard();toast("Projet créé !");
+}
+function renderProjects(){
+ $("allProjects").innerHTML=state.projects.map((p,i)=>`
+ <div class="project"><div class="project-icon">✧</div><h3>${escapeHTML(p.name)}</h3>
+ <p>${escapeHTML(p.type)}</p><button class="btn small primary" onclick="openProject(${i})">Ouvrir</button>
+ <button class="btn small" onclick="removeProject(${i})">Supprimer</button></div>`).join("")||"<p>Aucun projet pour le moment.</p>";
+}
+function openProject(i){
+ const p=state.projects.splice(i,1)[0];state.projects.unshift(p);
+ persist();go("studio");toast("Projet ouvert");
+}
+function removeProject(i){
+ if(!confirm("Supprimer ce projet ?"))return;
+ state.projects.splice(i,1);persist();renderProjects();renderDashboard();
+}
+function renderDashboard(){
+ $("projectCount").textContent=state.projects.length;
+ $("automationCount").textContent=state.workflows.length;
+ $("revenueCount").textContent=money(state.transactions.reduce((a,t)=>a+t.amount,0));
+ $("recentProjects").innerHTML=state.projects.slice(0,3).map((p,i)=>`
+ <div class="project"><div class="project-icon">✧</div><h3>${escapeHTML(p.name)}</h3>
+ <p>${escapeHTML(p.type)}</p><button class="btn small" onclick="openProject(${i})">Ouvrir le Studio ↗</button></div>`).join("")||"<p class='muted'>Créez votre premier projet.</p>";
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function openStudio(){
+ ensureFiles();
+ $("currentProjectLabel").textContent=activeProject().name;
+ renderFiles();
+ loadEditor();
+ runPreview();
+}
+function renderFiles(){
+ $("fileList").innerHTML=Object.keys(activeProject().files).map(f=>
+ `<div class="file ${f===currentFile?"active":""}" onclick="selectFile('${f.replace(/'/g,"\\'")}')">▤ ${escapeHTML(f)}</div>`
+ ).join("");
+}
+function selectFile(name){
+ saveEditor(false);currentFile=name;renderFiles();loadEditor();
+ $("fileLabel").textContent=name;
+}
+function loadEditor(){
+ const value=activeProject().files[currentFile]||"";
+ $("codeEditor").value=value;$("fileLabel").textContent=currentFile;
+}
+function saveEditor(show=true){
+ if(!activeProject())return;
+ activeProject().files[currentFile]=$("codeEditor").value;
+ persist();
+ if(show)toast("Fichier sauvegardé");
+}
+$("codeEditor").addEventListener("input",()=>{
+ activeProject().files[currentFile]=$("codeEditor").value;
+ persist();
+ if(currentFile==="index.html"||currentFile==="styles.css"||currentFile==="script.js")runPreview();
+});
+function newFile(){
+ const name=prompt("Nom du fichier :","nouveau.js");
+ if(!name)return;
+ if(activeProject().files[name])return toast("Ce fichier existe déjà");
+ activeProject().files[name]="";
+ currentFile=name;persist();renderFiles();loadEditor();
+}
+function deleteFile(){
+ if(currentFile==="index.html")return toast("Le fichier principal ne peut pas être supprimé");
+ if(!confirm("Supprimer "+currentFile+" ?"))return;
+ delete activeProject().files[currentFile];
+ currentFile="index.html";persist();renderFiles();loadEditor();runPreview();
+}
+function setMode(m){
+ saveEditor(false);mode=m;
+ $("visualTab").classList.toggle("active",m==="visual");
+ $("codeTab").classList.toggle("active",m==="code");
+ $("previewPanel").classList.toggle("hidden",m==="code");
+ $("editorArea").classList.toggle("hidden",m==="visual");
+ $("inspectorFields").classList.add("hidden");
+ $("inspectorEmpty").classList.remove("hidden");
+ if(m==="code")loadEditor();else runPreview();
+}
+function setDevice(d){
+ device=d;
+ $("previewPanel").style.maxWidth=d==="mobile"?"390px":"100%";
+ $("previewPanel").style.margin=d==="mobile"?"0 auto":"0";
+}
+
+function combinedHTML(){
+ const files=activeProject().files;
+ let html=files["index.html"]||defaultFiles["index.html"];
+ const css=files["styles.css"]||"";
+ const js=files["script.js"]||"";
+ html=html.replace("</head>",`<style>${css}</style></head>`);
+ const script=`<script>
+ document.addEventListener('click',function(e){
+  const el=e.target.closest('[data-orbit-id]');
+  if(el){parent.postMessage({type:'orbit-select',id:el.dataset.orbitId,
+   text:el.innerText,tag:el.tagName,color:getComputedStyle(el).color,
+   bg:getComputedStyle(el).backgroundColor,size:parseInt(getComputedStyle(el).fontSize),
+   padding:parseInt(getComputedStyle(el).padding)||0},'*');}
+ });
+ window.addEventListener('message',function(e){
+  if(e.data.type==='orbit-style'){
+   const el=document.querySelector('[data-orbit-id="'+e.data.id+'"]');
+   if(el){el.innerText=e.data.text;el.style.color=e.data.color;
+    el.style.backgroundColor=e.data.bg;el.style.fontSize=e.data.size+'px';
+    el.style.padding=e.data.padding+'px';}
+  }
+ });
+ <\/script>`;
+ html=html.replace("</body>",`<script>${js}<\/script>${script}</body>`);
+ return html;
+}
+function runPreview(){
+ if(!activeProject())return;
+ if(currentFile!=="index.html"&&currentFile!=="styles.css"&&currentFile!=="script.js")return;
+ $("preview").srcdoc=combinedHTML();
+}
+window.addEventListener("message",e=>{
+ if(e.data.type!=="orbit-select")return;
+ selectedId=e.data.id;
+ $("inspectorEmpty").classList.add("hidden");
+ $("inspectorFields").classList.remove("hidden");
+ $("propText").value=e.data.text||"";
+ $("propColor").value=toHex(e.data.color)||"#222222";
+ $("propBg").value=toHex(e.data.bg)||"#ffffff";
+ $("propSize").value=e.data.size||18;
+ $("propPadding").value=e.data.padding||0;
+});
+function toHex(color){
+ if(!color)return null;
+ const m=color.match(/\d+/g);if(!m||m.length<3)return null;
+ return "#"+m.slice(0,3).map(x=>Number(x).toString(16).padStart(2,"0")).join("");
+}
+function applyProperties(){
+ if(!selectedId)return;
+ const props={
+  type:"orbit-style",id:selectedId,text:$("propText").value,
+  color:$("propColor").value,bg:$("propBg").value,
+  size:Math.max(8,Math.min(100,Number($("propSize").value)||18)),
+  padding:Math.max(0,Math.min(100,Number($("propPadding").value)||0))
+ };
+ // Le code source reste la référence : les modifications visuelles sont appliquées à l'aperçu.
+ $("preview").contentWindow.postMessage(props,"*");
+ toast("Propriétés appliquées à l'aperçu");
+}
+let elementCounter=10;
+function addComponent(type){
+ saveEditor(false);
+ let snippets={
+  heading:`<h2 data-orbit-id="el${elementCounter++}">Nouveau titre</h2>`,
+  text:`<p data-orbit-id="el${elementCounter++}">Écrivez votre texte ici.</p>`,
+  button:`<button data-orbit-id="el${elementCounter++}" style="background:#7957ed;color:white;padding:12px 20px;border:0;border-radius:8px">Mon bouton</button>`,
+  section:`<section data-orbit-id="el${elementCounter++}" style="padding:30px;background:#f0edff;border-radius:12px"><h2>Nouvelle section</h2><p>Ajoutez votre contenu ici.</p></section>`,
+  card:`<div data-orbit-id="el${elementCounter++}" style="padding:22px;border-radius:12px;background:#f2f2fa;color:#24223b;box-shadow:0 5px 20px #0001"><h3>Ma carte</h3><p>Description de votre carte.</p></div>`
+ };
+ let html=activeProject().files["index.html"]||defaultFiles["index.html"];
+ html=html.replace("</body>",snippets[type]+"</body>");
+ activeProject().files["index.html"]=html;
+ currentFile="index.html";renderFiles();loadEditor();runPreview();toast("Composant ajouté");
+}
+function saveProject(){
+ saveEditor(false);persist();toast("Projet sauvegardé sur cet appareil");
+}
+
+function sendAI(){
+ const promptText=$("aiPrompt").value.trim();if(!promptText)return;
+ $("chatMessages").innerHTML+=`<p><b>Vous</b><br>${escapeHTML(promptText)}</p>
+ <p><b>ORBIT AI</b><br>Votre demande est bien reçue. Cette version présente une interface de démonstration : pour générer réellement du code avec une IA, il faudra connecter un service IA.</p>`;
+ $("aiPrompt").value="";
+}
+function addAutomation(){
+ const name=prompt("Nom du workflow :","Nouvelle automatisation");if(!name)return;
+ state.workflows.push({name,enabled:true});persist();renderWorkflows();
+}
+function renderWorkflows(){
+ $("workflowList").innerHTML=state.workflows.map((w,i)=>`
+ <div class="statline"><b>${escapeHTML(w.name)}</b><span>
+ <button class="btn small" onclick="toggleWorkflow(${i})">${w.enabled?"Activé":"Désactivé"}</button>
+ <button class="btn small" onclick="deleteWorkflow(${i})">Supprimer</button></span></div>`).join("")||"<p>Aucun workflow créé.</p>";
+}
+function toggleWorkflow(i){state.workflows[i].enabled=!state.workflows[i].enabled;persist();renderWorkflows()}
+function deleteWorkflow(i){state.workflows.splice(i,1);persist();renderWorkflows()}
+function addRow(){
+ const name=prompt("Nom :");if(!name)return;
+ const email=prompt("Adresse e-mail :")||"";
+ state.rows.push({name,email});persist();renderRows();
+}
+function renderRows(){
+ $("dbRows").innerHTML=state.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(r.name)}</td><td>${escapeHTML(r.email)}</td><td><button class="btn small" onclick="removeRow(${i})">×</button></td></tr>`).join("");
+}
+function removeRow(i){state.rows.splice(i,1);persist();renderRows()}
+function money(n){return new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n)}
+function addTransaction(){
+ const name=$("transactionName").value.trim();
+ const amount=Number($("transactionAmount").value);
+ if(!name||!Number.isFinite(amount)||amount<=0)return toast("Vérifiez la description et le montant");
+ state.transactions.push({name,amount});
+ $("transactionName").value="";$("transactionAmount").value="";
+ persist();renderRevenue();renderDashboard();toast("Transaction ajoutée");
+}
+function renderRevenue(){
+ const total=state.transactions.reduce((a,t)=>a+t.amount,0);
+ $("revenueTotal").textContent=money(total);
+ $("transactionCount").textContent=state.transactions.length;
+ $("transactionList").innerHTML=state.transactions.map((t,i)=>`
+ <div class="statline"><span>${escapeHTML(t.name)}</span><b>${money(t.amount)}</b>
+ <button class="btn small" onclick="removeTransaction(${i})">×</button></div>`).join("")||"<p>Aucune transaction.</p>";
+}
+function removeTransaction(i){state.transactions.splice(i,1);persist();renderRevenue();renderDashboard()}
+function saveSettings(){
+ state.workspace=$("workspaceName").value;persist();toast("Paramètres enregistrés");
+}
+function resetData(){
+ if(!confirm("Effacer les données ORBIT de ce navigateur ?"))return;
+ localStorage.removeItem("orbit2");state=loadState();ensureFiles();persist();
+ renderDashboard();renderProjects();go("dashboard");toast("Données réinitialisées");
+}
+function init(){
+ ensureFiles();persist();renderDashboard();renderProjects();
+ renderWorkflows();renderRows();renderRevenue();
+ $("workspaceName").value=state.workspace||"Mon espace ORBIT";
+}
+init();
+</script>
+</body>
+</html>
