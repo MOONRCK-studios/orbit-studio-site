@@ -1573,11 +1573,13 @@ body.no-ai .sp-ai,body.no-ai #spFix{display:none!important}
 
 <section class="page" id="extensions">
  <h1>Extensions</h1><p>𝗟𝗲𝘀 𝗶𝗻𝘁é𝗴𝗿𝗮𝘁𝗶𝗼𝗻𝘀 𝗾𝘂𝗶 𝗽𝗼𝘂𝗿𝗿𝗼𝗻𝘁 𝗲𝗻𝗿𝗶𝗰𝗵𝗶𝗿 𝗢𝗥𝗕𝗜𝗧 𝗦𝘁𝘂𝗱𝗶𝗼.</p>
- <div class="grid project-grid">
-  <div class="card"><span class="pill">À VENIR</span><h2 style="margin-top:15px">API & intégrations</h2><p>Connectez des services externes à vos applications.</p></div>
-  <div class="card"><span class="pill">À VENIR</span><h2 style="margin-top:15px">Bibliothèque UI</h2><p>Ajoutez des composants et des modèles à vos projets.</p></div>
-  <div class="card"><span class="pill">À VENIR</span><h2 style="margin-top:15px">Connecteurs</h2><p>Préparez des connexions avec vos outils favoris.</p></div>
- </div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px">
+  <div class="card"><h3>Formulaires</h3><p class="muted">Recevoir des messages depuis ton site.</p><button class="btn" disabled>Bientôt</button></div>
+  <div class="card"><h3>Réservations</h3><p class="muted">Laisser choisir un créneau.</p><button class="btn" disabled>Bientôt</button></div>
+  <div class="card"><h3>Blog</h3><p class="muted">Publier des articles.</p><button class="btn" disabled>Bientôt</button></div>
+  <div class="card"><h3>Newsletter</h3><p class="muted">Partager tes nouveautés.</p><button class="btn" disabled>Bientôt</button></div>
+  <div class="card"><h3>Statistiques</h3><p class="muted">Voir les visites de ton site.</p><button class="btn" disabled>Bientôt</button></div>
+</div>
 </section>
 
 <section class="page" id="pricing">
@@ -3495,6 +3497,36 @@ function handleOrbitCommandKey(event){
 document.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();openOrbitCommand();}});
 
 
+</script>
+<style>
+  html[data-theme="light"]{
+    --bg:#ffffff;--panel:#ffffff;--panel2:#f4f4f8;--line:#e2e2ec;
+    --text:#14151f;--ink:#14151f;--muted:#5c5f73;color-scheme:light;
+  }
+  html[data-theme="light"] body,
+  html[data-theme="light"] .sidebar,
+  html[data-theme="light"] .topbar,
+  html[data-theme="light"] .card,
+  html[data-theme="light"] .price-card{background:#fff;color:#14151f}
+  #theme-btn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:999;
+    padding:10px 14px;border-radius:999px;border:0;background:#7b4dff;color:#fff;cursor:pointer}
+</style>
+<button id="theme-btn" type="button"></button>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById('theme-btn');
+  function apply(theme) {
+    root.setAttribute('data-theme', theme);
+    btn.textContent = theme === 'light' ? 'Mode sombre' : 'Mode clair';
+    try { localStorage.setItem('orbit-theme', theme); } catch (e) {}
+  }
+  var saved = 'dark';
+  try { saved = localStorage.getItem('orbit-theme') || 'dark'; } catch (e) {}
+  apply(saved);
+  btn.addEventListener('click', function () {
+    apply(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+  });
+})();
 </script>
 </body>
 </html>
