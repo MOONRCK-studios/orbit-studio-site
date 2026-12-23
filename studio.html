@@ -3503,9 +3503,10 @@ document.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&e
   html[data-theme="light"] img,
   html[data-theme="light"] video,
   html[data-theme="light"] iframe{filter:invert(1) hue-rotate(180deg)}
-  #theme-btn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));
-    z-index:999;padding:10px 14px;border-radius:999px;border:0;
-    background:#7b4dff;color:#fff;cursor:pointer}
+   #theme-btn{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+    z-index:999;width:34px;height:34px;padding:0;border-radius:50%;border:0;
+    background:#7b4dff;cursor:pointer;font-size:0;opacity:.85}
+  #theme-btn::after{content:"◐";font-size:18px;color:#fff}
 </style>
 <button id="theme-btn" type="button"></button>
 <script>
