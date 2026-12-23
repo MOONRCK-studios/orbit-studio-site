@@ -7,9 +7,6 @@
 <meta name="description" content="ORBIT Studio réunit assistant d'idées, éditeur visuel et automatisations pour transformer une idée en application.">
 <meta name="theme-color" content="#070710">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AA%90%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 :root{
   --bg:#070710;--panel:#11111f;--purple:#8755ff;--blue:#398bff;
@@ -432,6 +429,20 @@ footer a:hover{color:#fff}
 (function(){var NEWSLETTER_URL="https://beacons.ai/moonrckstudios";var b=document.getElementById("nlBtn");
  if(NEWSLETTER_URL){b.href=NEWSLETTER_URL;b.target="_blank";b.rel="noopener";b.textContent="S'inscrire à la newsletter";b.removeAttribute("aria-disabled");}
  else{b.addEventListener("click",function(e){e.preventDefault()});b.style.opacity=".6";b.style.cursor="default";}
+})();
+</script>
+<div id="ck" role="dialog" aria-labelledby="ck-t" hidden style="position:fixed;left:12px;right:12px;bottom:12px;max-width:460px;margin:auto;z-index:30;background:#171729;border:1px solid #ffffff30;border-radius:14px;padding:18px">
+<p id="ck-t" style="font-size:14px;margin-bottom:12px">Acceptez-vous le chargement des polices Google ? Votre adresse IP sera envoyée à Google. <a href="legal.html#confidentialite" style="text-decoration:underline">En savoir plus</a></p>
+<div style="display:flex;gap:10px"><button type="button" class="btn btn-outline" data-ck="non" style="flex:1">Refuser</button><button type="button" class="btn btn-outline" data-ck="oui" style="flex:1">Accepter</button></div>
+</div>
+<p style="text-align:center;padding:0 0 20px"><button type="button" id="ck-open" style="background:none;border:0;color:#b0aec6;text-decoration:underline;cursor:pointer;font-size:13px">Gérer mes cookies</button></p>
+<script>
+(function(){var box=document.getElementById('ck'),c=null;
+function fonts(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap';document.head.appendChild(l);}
+try{c=localStorage.getItem('orbit-consent');}catch(e){}
+if(c==='oui')fonts();else if(c!=='non')box.hidden=false;
+box.addEventListener('click',function(e){var v=e.target.getAttribute('data-ck');if(!v)return;try{localStorage.setItem('orbit-consent',v);}catch(x){}box.hidden=true;if(v==='oui')fonts();else if(c==='oui')location.reload();c=v;});
+document.getElementById('ck-open').addEventListener('click',function(){box.hidden=false;});
 })();
 </script>
 </body>
