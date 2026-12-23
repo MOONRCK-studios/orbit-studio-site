@@ -3499,17 +3499,13 @@ document.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&e
 
 </script>
 <style>
-  html[data-theme="light"]{
-    --bg:#ffffff;--panel:#ffffff;--panel2:#f4f4f8;--line:#e2e2ec;
-    --text:#14151f;--ink:#14151f;--muted:#5c5f73;color-scheme:light;
-  }
-  html[data-theme="light"] body,
-  html[data-theme="light"] .sidebar,
-  html[data-theme="light"] .topbar,
-  html[data-theme="light"] .card,
-  html[data-theme="light"] .price-card{background:#fff;color:#14151f}
-  #theme-btn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:999;
-    padding:10px 14px;border-radius:999px;border:0;background:#7b4dff;color:#fff;cursor:pointer}
+  html[data-theme="light"]{filter:invert(1) hue-rotate(180deg);background:#000}
+  html[data-theme="light"] img,
+  html[data-theme="light"] video,
+  html[data-theme="light"] iframe{filter:invert(1) hue-rotate(180deg)}
+  #theme-btn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));
+    z-index:999;padding:10px 14px;border-radius:999px;border:0;
+    background:#7b4dff;color:#fff;cursor:pointer}
 </style>
 <button id="theme-btn" type="button"></button>
 <script>
