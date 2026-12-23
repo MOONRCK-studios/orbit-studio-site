@@ -1,0 +1,449 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORBIT Studio — Workspace</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{
+ --bg:#080811;--side:#0b0b16;--panel:#11111e;--panel2:#151526;
+ --line:#ffffff12;--muted:#85849e;--text:#f7f6ff;
+ --purple:#9864ff;--blue:#478aff;--green:#63d6ac;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #9864ff;outline-offset:2px}
+.app{min-height:100vh;display:flex}
+.sidebar{width:245px;flex-shrink:0;background:var(--side);border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column}
+.brand{font:700 23px 'Space Grotesk';letter-spacing:-1px;padding:4px 10px 28px}
+.brand span{color:#a981ff}
+.workspace{padding:12px;background:#ffffff06;border:1px solid var(--line);border-radius:11px;margin-bottom:26px}
+.workspace small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px;margin-bottom:6px}
+.workspace strong{font-size:12px;font-weight:600}
+.nav-label{font-size:9px;color:#66657d;letter-spacing:1.5px;padding:14px 10px 8px}
+.nav{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#aaa8bd;text-align:left;font-size:12px;margin:2px 0;transition:.2s}
+.nav .ico{width:18px;text-align:center;font-size:15px}
+.nav:hover{background:#ffffff09;color:white}
+.nav.active{background:linear-gradient(100deg,#8755ff29,#398bff10);color:#c6a9ff;border:1px solid #9864ff22}
+.sidebar-bottom{margin-top:auto}
+.plan{padding:14px;background:linear-gradient(135deg,#8152ff20,#398bff12);border:1px solid #8e62ff30;border-radius:11px;margin-bottom:17px}
+.plan strong{font-size:11px}
+.plan p{font-size:10px;color:var(--muted);line-height:1.6;margin:7px 0 0}
+.user{border-top:1px solid var(--line);padding:16px 5px 0;display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#a15aff,#398bff);font-weight:800}
+.user strong{font-size:11px;display:block}
+.user small{font-size:9px;color:var(--muted)}
+main{flex:1;min-width:0}
+.topbar{height:67px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#080811d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(15px)}
+.crumb{font-size:11px;color:var(--muted)}
+.crumb b{color:#f3f1ff}
+.top-right{display:flex;gap:9px;align-items:center}
+.icon-btn,.secondary{background:#ffffff08;border:1px solid var(--line);color:#e8e5f6;border-radius:8px;padding:9px 12px;font-size:11px}
+.icon-btn:hover,.secondary:hover{background:#ffffff14}
+.primary{border:0;border-radius:8px;padding:11px 15px;background:linear-gradient(110deg,#8b55ff,#397fff);color:white;font-size:11px;font-weight:700;box-shadow:0 5px 20px #8155ff25;transition:.2s}
+.primary:hover{transform:translateY(-2px);box-shadow:0 8px 26px #8155ff55}
+.content{max-width:1450px;margin:auto;padding:32px}
+.page{display:none;animation:appear .3s ease}
+.page.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow{font-size:9px;color:#ae8bff;letter-spacing:2px;font-weight:700}
+h1{font:700 28px 'Space Grotesk';letter-spacing:-1px;margin:9px 0 0}
+.subtitle{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.7}
+.heading-row{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:27px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:30px}
+.stat{background:linear-gradient(145deg,#141424,#0f0f1b);border:1px solid var(--line);border-radius:12px;padding:19px}
+.stat-head{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
+.stat-icon{color:#ad8aff;font-size:15px}
+.stat strong{font:700 27px 'Space Grotesk';display:block;margin:13px 0 4px}
+.stat small{font-size:9px;color:var(--green)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.section-head h2{font-size:14px}
+.text-btn{background:transparent;border:0;color:#b494ff;font-size:10px}
+.projects{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.project{background:linear-gradient(145deg,#151525,#10101b);border:1px solid var(--line);border-radius:12px;padding:17px;transition:.25s;cursor:pointer}
+.project:hover{transform:translateY(-3px);border-color:#9864ff66}
+.project-top{display:flex;justify-content:space-between;align-items:center}
+.project-icon{width:35px;height:35px;border-radius:10px;background:linear-gradient(135deg,#8755ff42,#398bff25);display:grid;place-items:center;color:#c3a5ff;font-size:16px}
+.project-menu{background:transparent;border:0;color:#88869d}
+.project h3{font-size:12px;margin:16px 0 5px}
+.project p{font-size:10px;color:var(--muted);margin:0}
+.project-foot{border-top:1px solid var(--line);padding-top:12px;margin-top:16px;display:flex;justify-content:space-between;font-size:9px;color:var(--muted)}
+.green{color:var(--green)}
+.panel{background:linear-gradient(145deg,#141423,#10101b);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.panel-head{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700}
+.panel-body{padding:18px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:23px}
+.activity{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid #ffffff0b}
+.activity:last-child{border:0}
+.activity-icon{width:29px;height:29px;border-radius:8px;background:#8955ff22;color:#bd9fff;display:grid;place-items:center;flex-shrink:0}
+.activity strong{font-size:10px;display:block}
+.activity small{font-size:9px;color:var(--muted)}
+.ai-promo{background:radial-gradient(ellipse at 90% 10%,#8655ff33,transparent 55%),#121221;border:1px solid #8755ff33;border-radius:13px;padding:20px;margin-top:22px}
+.ai-promo h3{font-size:15px;margin:0 0 7px}
+.ai-promo p{font-size:10px;color:var(--muted);margin:0 0 15px}
+.input-row{display:flex;gap:8px}
+input,select{min-width:0;background:#0a0a15;color:white;border:1px solid #ffffff19;border-radius:8px;padding:11px 12px;font-size:11px}
+.input-row input{flex:1}
+.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.editor-panel{min-width:0}
+.tabs{display:flex;gap:4px}
+.tab{background:transparent;border:0;color:var(--muted);padding:7px 9px;border-radius:6px;font-size:10px}
+.tab.active{background:#8755ff26;color:#c9aaff}
+textarea.code{width:100%;height:390px;display:block;resize:vertical;border:0;outline:0;background:#0a0a14;color:#c0c8ff;padding:17px;font:12px/1.8 monospace;tab-size:2;border-radius:0}
+.preview{height:390px;background:white}
+.preview iframe{width:100%;height:100%;border:0;background:white}
+.panel-foot{padding:10px 13px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:9px;color:var(--muted)}
+.panel-foot button{background:#ffffff0b;border:1px solid var(--line);color:white;border-radius:6px;padding:7px 10px;font-size:9px}
+.chat{height:390px;display:flex;flex-direction:column}
+.messages{flex:1;overflow:auto;padding:18px}
+.message{max-width:85%;font-size:11px;line-height:1.7;padding:11px 13px;border-radius:11px;margin-bottom:12px;background:#ffffff0a;color:#ddd9ee}
+.message.mine{margin-left:auto;background:#7045d833;border:1px solid #8755ff30}
+.message small{display:block;color:#a98aff;font-size:9px;margin-bottom:4px}
+.chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.chat-form input{flex:1}
+.notice{color:var(--muted);font-size:10px;line-height:1.7}
+.automation{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid var(--line);gap:15px}
+.automation strong{font-size:11px}
+.automation small{display:block;color:var(--muted);font-size:9px;margin-top:5px}
+.toggle{width:37px;height:21px;border-radius:20px;border:0;background:#3a394c;padding:3px;flex-shrink:0}
+.toggle:after{content:'';display:block;width:15px;height:15px;border-radius:50%;background:white;transition:.2s}
+.toggle.on{background:#8354ff}
+.toggle.on:after{transform:translateX(16px)}
+.data-table{width:100%;border-collapse:collapse;font-size:10px}
+.data-table th,.data-table td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line)}
+.data-table th{color:var(--muted);font-weight:500}
+.data-table td{color:#e5e1f3}
+.delete{background:#ff565615;border:1px solid #ff565630;color:#ff9b9b;border-radius:6px;padding:6px 9px;font-size:9px}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:17px 0;border-bottom:1px solid var(--line);gap:20px}
+.settings-row strong{font-size:11px}
+.settings-row small{display:block;font-size:9px;color:var(--muted);margin-top:5px}
+.toast{position:fixed;right:24px;bottom:24px;background:#1a1930;border:1px solid #9566ff66;color:white;padding:13px 17px;border-radius:10px;font-size:11px;display:none;z-index:20;box-shadow:0 10px 40px #0009}
+.modal-bg{position:fixed;inset:0;background:#000a;backdrop-filter:blur(7px);display:none;place-items:center;z-index:30;padding:20px}
+.modal-bg.show{display:grid}
+.modal{width:min(420px,100%);background:#151525;border:1px solid #ffffff20;border-radius:15px;padding:23px}
+.modal h2{font:700 19px 'Space Grotesk';margin:0 0 8px}
+.modal p{color:var(--muted);font-size:11px;line-height:1.6}
+.modal input,.modal select{width:100%;margin:7px 0 13px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+@media(max-width:950px){.sidebar{width:205px}.projects{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.sidebar{width:65px;padding:15px 7px}.brand{font-size:0;padding:7px 9px 25px}.brand:after{content:'✦';font-size:23px}.workspace,.nav-label,.nav span,.sidebar-bottom .plan,.user>div:last-child{display:none}.nav{justify-content:center;padding:13px 4px}.user{justify-content:center}.content{padding:20px 14px}.topbar{padding:0 14px}.stats{grid-template-columns:1fr}.projects{grid-template-columns:1fr}.editor-grid,.two-col{grid-template-columns:1fr}.heading-row{align-items:flex-start;flex-direction:column}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand">ORBIT<span>.</span></div>
+ <div class="workspace"><small>ESPACE ACTUEL</small><strong id="workspaceName">Mon espace personnel　⌄</strong></div>
+ <div class="nav-label">PRINCIPAL</div>
+ <button class="nav active" data-page="dashboard"><span class="ico">◈</span><span>Dashboard</span></button>
+ <button class="nav" data-page="projects"><span class="ico">▣</span><span>Mes projets</span></button>
+ <button class="nav" data-page="assistant"><span class="ico">✧</span><span>Assistant IA</span></button>
+ <div class="nav-label">CRÉATION</div>
+ <button class="nav" data-page="studio"><span class="ico">⌘</span><span>Studio</span></button>
+ <button class="nav" data-page="automations"><span class="ico">◇</span><span>Automatisations</span></button>
+ <button class="nav" data-page="database"><span class="ico">▤</span><span>Base de données</span></button>
+ <div class="nav-label">ESPACE</div>
+ <button class="nav" data-page="team"><span class="ico">♧</span><span>Équipe</span></button>
+ <button class="nav" data-page="settings"><span class="ico">⚙</span><span>Paramètres</span></button>
+ <div class="sidebar-bottom">
+  <div class="plan"><strong>✧ ORBIT Studio</strong><p>Votre espace de création. Construisez votre prochain projet.</p></div>
+  <div class="user"><div class="avatar">O</div><div><strong>Créateur ORBIT</strong><small>Compte de démonstration</small></div></div>
+ </div>
+</aside>
+<main>
+<header class="topbar">
+ <div class="crumb">ORBIT Studio　/　<b id="breadcrumb">Dashboard</b></div>
+ <div class="top-right"><button class="icon-btn" onclick="notify('Aucune nouvelle notification.')">♧</button><button class="primary" onclick="openProjectModal()">＋ Nouveau projet</button></div>
+</header>
+<div class="content">
+
+<section class="page active" id="page-dashboard">
+ <div class="heading-row"><div><div class="eyebrow">VOTRE UNIVERS CRÉATIF</div><h1>Bienvenue dans ORBIT ✦</h1><p class="subtitle">Toutes vos idées commencent ici. Qu'allez-vous construire aujourd'hui ?</p></div><button class="primary" onclick="go('studio')">⌘ Ouvrir le Studio</button></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-head">PROJETS CRÉÉS <span class="stat-icon">▣</span></div><strong id="statProjects">3</strong><small>Dans votre espace</small></div>
+  <div class="stat"><div class="stat-head">AUTOMATISATIONS <span class="stat-icon">◇</span></div><strong id="statAutomation">1</strong><small>Règles activées</small></div>
+  <div class="stat"><div class="stat-head">ESPACE DE TRAVAIL <span class="stat-icon">✧</span></div><strong style="font-size:19px">Personnel</strong><small>Environnement local</small></div>
+ </div>
+ <div class="section-head"><h2>Projets récents</h2><button class="text-btn" onclick="go('projects')">Tous les projets →</button></div>
+ <div class="projects" id="dashboardProjects"></div>
+ <div class="two-col">
+  <div class="panel"><div class="panel-head">Activité récente <span style="color:#9e7bff">●</span></div><div class="panel-body" id="activity">
+   <div class="activity"><div class="activity-icon">✧</div><div><strong>Bienvenue dans ORBIT Studio</strong><small>Votre espace est prêt à être exploré.</small></div></div>
+   <div class="activity"><div class="activity-icon">⌘</div><div><strong>Studio disponible</strong><small>Essayez l'éditeur et son aperçu.</small></div></div>
+  </div></div>
+  <div class="ai-promo"><h3>✧ Une idée en tête ?</h3><p>Décrivez ce que vous souhaitez construire et commencez à l'organiser.</p><div class="input-row"><input id="ideaInput" placeholder="Ex : créer un site portfolio..."><button class="primary" onclick="sendIdea()">Envoyer ↗</button></div></div>
+ </div>
+</section>
+
+<section class="page" id="page-projects">
+ <div class="heading-row"><div><div class="eyebrow">VOTRE TRAVAIL</div><h1>Mes projets</h1><p class="subtitle">Retrouvez et organisez vos créations.</p></div><button class="primary" onclick="openProjectModal()">＋ Créer un projet</button></div>
+ <div class="projects" id="allProjects"></div>
+</section>
+
+<section class="page" id="page-studio">
+ <div class="heading-row"><div><div class="eyebrow">ENVIRONNEMENT DE CRÉATION</div><h1>Studio de développement</h1><p class="subtitle">Écrivez votre code et observez le résultat dans l'aperçu.</p></div><button class="primary" onclick="saveEditor()">Sauvegarder le code</button></div>
+ <div class="panel">
+  <div class="panel-head"><span>⌘ ÉDITEUR</span><div class="tabs"><button class="tab active" data-file="html">HTML</button><button class="tab" data-file="css">CSS</button><button class="tab" data-file="js">JavaScript</button></div></div>
+  <div class="editor-grid" style="margin:0">
+   <div class="editor-panel"><textarea class="code" id="codeEditor" spellcheck="false" aria-label="Code du projet"></textarea><div class="panel-foot"><span id="fileLabel">index.html</span><button onclick="saveEditor()">Sauvegarder</button></div></div>
+   <div class="editor-panel"><div class="panel-head">APERÇU <span class="green">● Local</span></div><div class="preview"><iframe id="preview" title="Aperçu de l'application" sandbox="allow-scripts"></iframe></div><div class="panel-foot"><span>Rendu du projet</span><button onclick="refreshPreview()">↻ Actualiser</button></div></div>
+  </div>
+ </div>
+ <p class="notice" style="margin-top:13px">L'aperçu exécute le code dans un cadre isolé de cette page. La sauvegarde reste locale à cette session de démonstration.</p>
+</section>
+
+<section class="page" id="page-assistant">
+ <div class="heading-row"><div><div class="eyebrow">VOTRE PARTENAIRE CRÉATIF</div><h1>Assistant ORBIT</h1><p class="subtitle">Un espace de réflexion pour structurer vos idées.</p></div></div>
+ <div class="panel"><div class="panel-head">✧ Conversation <span class="green">● Démo locale</span></div>
+ <div class="chat"><div class="messages" id="messages"><div class="message"><small>ORBIT ASSISTANT</small>Bienvenue ! Je peux vous aider à structurer une idée, proposer une architecture ou préparer un exemple de code. Que souhaitez-vous créer ?</div></div>
+ <form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Décrivez votre idée..." autocomplete="off" required><button class="primary">Envoyer ↗</button></form></div></div>
+ <p class="notice" style="margin-top:12px">Cette version utilise des réponses de démonstration. Elle n'est pas encore connectée à un modèle d'intelligence artificielle.</p>
+</section>
+
+<section class="page" id="page-automations">
+ <div class="heading-row"><div><div class="eyebrow">FAITES PLUS AVEC MOINS</div><h1>Automatisations</h1><p class="subtitle">Organisez des règles de démonstration pour vos projets.</p></div><button class="primary" onclick="addAutomation()">＋ Nouvelle règle</button></div>
+ <div class="panel"><div class="panel-head">Vos règles <span id="automationCount" class="green">1 active</span></div><div class="panel-body" id="automationList"></div></div>
+ <p class="notice" style="margin-top:13px">Les interrupteurs modifient l'état local des règles. Aucun service externe n'est déclenché.</p>
+</section>
+
+<section class="page" id="page-database">
+ <div class="heading-row"><div><div class="eyebrow">ORGANISEZ VOS INFORMATIONS</div><h1>Base de données</h1><p class="subtitle">Gérez des entrées de démonstration dans cette session.</p></div><button class="primary" onclick="addRecord()">＋ Ajouter une entrée</button></div>
+ <div class="panel"><div class="panel-head">Collection : éléments <span id="recordCount" class="green">2 entrées</span></div><div class="panel-body" style="overflow:auto"><table class="data-table"><thead><tr><th>ID</th><th>NOM</th><th>TYPE</th><th>ACTION</th></tr></thead><tbody id="records"></tbody></table></div></div>
+ <p class="notice" style="margin-top:13px">Ces données sont uniquement conservées en mémoire pendant la session. Une vraie base de données sera nécessaire pour la persistance.</p>
+</section>
+
+<section class="page" id="page-team">
+ <div class="heading-row"><div><div class="eyebrow">COLLABORATION</div><h1>Votre équipe</h1><p class="subtitle">Préparez votre espace pour le travail collaboratif.</p></div></div>
+ <div class="panel"><div class="panel-head">Membres de l'espace</div><div class="panel-body"><div class="activity"><div class="avatar">O</div><div><strong>Créateur ORBIT</strong><small>Propriétaire · Compte de démonstration</small></div></div><button class="secondary" style="margin-top:18px" onclick="notify('Les invitations seront disponibles avec les comptes utilisateurs.')">＋ Inviter un membre</button></div></div>
+ <p class="notice" style="margin-top:12px">La gestion réelle des membres et des permissions sera ajoutée avec le système de comptes.</p>
+</section>
+
+<section class="page" id="page-settings">
+ <div class="heading-row"><div><div class="eyebrow">PERSONNALISATION</div><h1>Paramètres</h1><p class="subtitle">Configurez votre espace ORBIT.</p></div></div>
+ <div class="panel"><div class="panel-head">Espace de travail</div><div class="panel-body">
+  <div class="settings-row"><div><strong>Nom de l'espace</strong><small>Le nom affiché dans votre navigation.</small></div><input id="spaceInput" value="Mon espace personnel" style="max-width:220px"></div>
+  <div class="settings-row"><div><strong>Apparence</strong><small>Thème visuel de l'interface.</small></div><select id="themeSelect"><option value="dark">Sombre</option><option value="darker">Très sombre</option></select></div>
+  <div class="settings-row"><div><strong>Réinitialiser la démo</strong><small>Restaurer les données de démonstration.</small></div><button class="secondary" onclick="resetDemo()">Réinitialiser</button></div>
+  <button class="primary" style="margin-top:18px" onclick="saveSettings()">Enregistrer les paramètres</button>
+ </div></div>
+</section>
+
+</div>
+</main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="modal-bg" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal"><h2 id="modalTitle">Créer un projet</h2><p>Donnez un nom à votre prochaine création.</p>
+ <input id="newProjectName" placeholder="Ex : Mon application">
+ <select id="newProjectType"><option>Application web</option><option>Site web</option><option>Portfolio</option><option>Autre projet</option></select>
+ <div class="modal-actions"><button class="secondary" onclick="closeProjectModal()">Annuler</button><button class="primary" onclick="createProject()">Créer le projet ↗</button></div>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let projects=[
+ {name:'Nova Dashboard',type:'Application web',icon:'✦',status:'Actif'},
+ {name:'Creative Space',type:'Site web',icon:'◈',status:'Actif'},
+ {name:'Mon premier projet',type:'Projet de démonstration',icon:'⌘',status:'Brouillon'}
+];
+let automations=[{name:'Bienvenue nouveau visiteur',desc:'Règle de démonstration',active:true}];
+let records=[{id:1,name:'Premier élément',type:'Texte'},{id:2,name:'Exemple de donnée',type:'Démo'}];
+let currentFile='html';
+let files={
+ html:`<div class="card">
+  <div class="tag">MON PREMIER PROJET</div>
+  <h1>Imaginez.<br><span>Créez sans limites.</span></h1>
+  <p>Votre prochaine idée commence ici.</p>
+  <button onclick="document.querySelector('p').textContent='Bravo ! Votre bouton fonctionne.'">Découvrir</button>
+</div>`,
+ css:`* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: Arial, sans-serif;
+  color: white;
+  background: #101020;
+}
+.card {
+  padding: 45px;
+  max-width: 500px;
+  text-align: center;
+  border: 1px solid #ffffff25;
+  border-radius: 20px;
+  background: #1b1b32;
+}
+.tag { color: #a98aff; font-size: 11px; letter-spacing: 2px; }
+h1 { font-size: 38px; }
+h1 span { color: #a98aff; }
+p { color: #aaa; }
+button {
+  background: #8055ff;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 13px 20px;
+  cursor: pointer;
+}`,
+ js:`console.log("Bienvenue dans ORBIT Studio !");
+// Ajoutez votre JavaScript ici.`
+};
+
+function notify(message){
+ $('toast').textContent=message;
+ $('toast').style.display='block';
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>$('toast').style.display='none',2600);
+}
+function go(page){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $('page-'+page).classList.add('active');
+ document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+ const names={dashboard:'Dashboard',projects:'Mes projets',studio:'Studio',assistant:'Assistant IA',automations:'Automatisations',database:'Base de données',team:'Équipe',settings:'Paramètres'};
+ $('breadcrumb').textContent=names[page];
+ if(page==='studio')refreshPreview();
+}
+document.querySelectorAll('.nav').forEach(n=>n.addEventListener('click',()=>go(n.dataset.page)));
+
+function projectCard(p,i){
+ const card=document.createElement('article');
+ card.className='project';
+ card.innerHTML=`<div class="project-top"><div class="project-icon"></div><button class="project-menu" aria-label="Supprimer le projet">•••</button></div><h3></h3><p></p><div class="project-foot"><span>Projet ORBIT</span><span class="${p.status==='Actif'?'green':''}"></span></div>`;
+ card.querySelector('.project-icon').textContent=p.icon;
+ card.querySelector('h3').textContent=p.name;
+ card.querySelector('p').textContent=p.type;
+ card.querySelector('.project-foot span:last-child').textContent='● '+p.status;
+ card.querySelector('.project-menu').addEventListener('click',e=>{e.stopPropagation();if(confirm('Supprimer le projet « '+p.name+' » ?')){projects.splice(i,1);renderProjects();notify('Projet supprimé.');}});
+ card.addEventListener('click',()=>{go('studio');notify('Ouvrez l’éditeur pour travailler sur votre projet.');});
+ return card;
+}
+function renderProjects(){
+ $('dashboardProjects').replaceChildren();
+ $('allProjects').replaceChildren();
+ projects.forEach((p,i)=>{
+  $('allProjects').appendChild(projectCard(p,i));
+  if(i<3)$('dashboardProjects').appendChild(projectCard(p,i));
+ });
+ $('statProjects').textContent=projects.length;
+}
+function openProjectModal(){$('projectModal').classList.add('show');$('newProjectName').focus();}
+function closeProjectModal(){$('projectModal').classList.remove('show');}
+function createProject(){
+ const name=$('newProjectName').value.trim();
+ if(!name){notify('Veuillez saisir un nom de projet.');return;}
+ projects.unshift({name,type:$('newProjectType').value,icon:'✧',status:'Brouillon'});
+ $('newProjectName').value='';
+ closeProjectModal();renderProjects();go('projects');notify('Projet créé dans cette session !');
+}
+$('projectModal').addEventListener('click',e=>{if(e.target===$('projectModal'))closeProjectModal();});
+function setFile(file){
+ files[currentFile]=$('codeEditor').value;
+ currentFile=file;
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.file===file));
+ $('codeEditor').value=files[file];
+ $('fileLabel').textContent=file==='html'?'index.html':file==='css'?'style.css':'script.js';
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setFile(t.dataset.file)));
+function collectCode(){files[currentFile]=$('codeEditor').value;}
+function makeDocument(){
+ return `<!doctype html><html><head><meta charset="utf-8"><style>${files.css.replace(/<\/style/gi,'<\\/style')}</style></head><body>${files.html}<script>${files.js.replace(/<\/script/gi,'<\\/script')}<\/script></body></html>`;
+}
+function refreshPreview(){
+ collectCode();
+ $('preview').srcdoc=makeDocument();
+}
+function saveEditor(){collectCode();try{sessionStorage.setItem('orbit-demo-code',JSON.stringify(files));notify('Code sauvegardé pour cette session.');}catch(e){notify('Sauvegarde temporairement indisponible.');}}
+$('codeEditor').value=files.html;
+$('codeEditor').addEventListener('input',()=>{files[currentFile]=$('codeEditor').value;});
+function addActivity(title,desc){
+ const el=document.createElement('div');el.className='activity';
+ el.innerHTML='<div class="activity-icon">✧</div><div><strong></strong><small></small></div>';
+ el.querySelector('strong').textContent=title;el.querySelector('small').textContent=desc;
+ $('activity').prepend(el);
+}
+function sendIdea(){
+ const value=$('ideaInput').value.trim();
+ if(!value){notify('Décrivez votre idée pour commencer.');return;}
+ $('ideaInput').value='';
+ go('assistant');$('chatInput').value=value;
+ $('chatForm').requestSubmit();
+}
+$('chatForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const value=$('chatInput').value.trim();if(!value)return;
+ addMessage(value,true);$('chatInput').value='';
+ setTimeout(()=>addMessage(makeDemoReply(value),false),350);
+});
+function addMessage(text,mine){
+ const el=document.createElement('div');el.className='message'+(mine?' mine':'');
+ const label=document.createElement('small');label.textContent=mine?'VOUS':'ORBIT ASSISTANT';
+ el.append(label,document.createTextNode(text));$('messages').appendChild(el);
+ $('messages').scrollTop=$('messages').scrollHeight;
+}
+function makeDemoReply(input){
+ const lower=input.toLowerCase();
+ if(lower.includes('site')||lower.includes('web'))return 'Pour votre site web, commencez par définir trois éléments : son objectif, ses pages principales et son public. Ensuite, vous pourrez créer une première version HTML/CSS dans le Studio. Ceci est une suggestion de démonstration.';
+ if(lower.includes('application')||lower.includes('app'))return 'Pour une application, nous pouvons commencer par lister les utilisateurs, les fonctionnalités principales et les données nécessaires. Puis nous pourrons construire une interface de départ dans le Studio. Ceci est une suggestion de démonstration.';
+ return 'Bonne idée ! Pour avancer, je vous conseille de décrire le résultat attendu, les personnes qui l’utiliseront et les trois fonctions les plus importantes. Ensuite, nous pourrons transformer cela en plan de projet. Réponse de démonstration, sans IA connectée.';
+}
+function renderAutomations(){
+ $('automationList').replaceChildren();
+ automations.forEach((a,i)=>{
+  const row=document.createElement('div');row.className='automation';
+  const info=document.createElement('div');const title=document.createElement('strong');title.textContent=a.name;
+  const desc=document.createElement('small');desc.textContent=a.desc;
+  info.append(title,desc);
+  const controls=document.createElement('div');controls.style.display='flex';controls.style.gap='9px';controls.style.alignItems='center';
+  const toggle=document.createElement('button');toggle.className='toggle'+(a.active?' on':'');toggle.setAttribute('aria-label','Activer ou désactiver');
+  toggle.onclick=()=>{a.active=!a.active;renderAutomations();$('statAutomation').textContent=automations.filter(x=>x.active).length;};
+  const del=document.createElement('button');del.className='delete';del.textContent='Supprimer';
+  del.onclick=()=>{automations.splice(i,1);renderAutomations();$('statAutomation').textContent=automations.filter(x=>x.active).length;};
+  controls.append(toggle,del);row.append(info,controls);$('automationList').append(row);
+ });
+ $('automationCount').textContent=automations.filter(x=>x.active).length+' active(s)';
+ $('statAutomation').textContent=automations.filter(x=>x.active).length;
+}
+function addAutomation(){
+ const name=prompt('Nom de votre règle :');if(!name||!name.trim())return;
+ automations.push({name:name.trim(),desc:'Nouvelle règle locale de démonstration',active:false});
+ renderAutomations();notify('Règle ajoutée.');
+}
+function renderRecords(){
+ $('records').replaceChildren();
+ records.forEach((r,i)=>{
+  const tr=document.createElement('tr');
+  [r.id,r.name,r.type].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});
+  const td=document.createElement('td');const btn=document.createElement('button');btn.className='delete';btn.textContent='Supprimer';
+  btn.onclick=()=>{records.splice(i,1);renderRecords();};td.append(btn);tr.append(td);$('records').append(tr);
+ });
+ $('recordCount').textContent=records.length+' entrée(s)';
+}
+function addRecord(){
+ const name=prompt('Nom de cette entrée :');if(!name||!name.trim())return;
+ records.push({id:Math.max(0,...records.map(r=>r.id))+1,name:name.trim(),type:'Texte'});
+ renderRecords();notify('Entrée ajoutée.');
+}
+function saveSettings(){
+ const name=$('spaceInput').value.trim();if(!name){notify('Le nom ne peut pas être vide.');return;}
+ $('workspaceName').textContent=name+'　⌄';
+ document.body.style.background=$('themeSelect').value==='darker'?'#05050b':'#080811';
+ notify('Paramètres appliqués à cette session.');
+}
+function resetDemo(){
+ if(!confirm('Réinitialiser les projets, règles et données de démonstration ?'))return;
+ projects=[{name:'Nova Dashboard',type:'Application web',icon:'✦',status:'Actif'},{name:'Creative Space',type:'Site web',icon:'◈',status:'Actif'},{name:'Mon premier projet',type:'Projet de démonstration',icon:'⌘',status:'Brouillon'}];
+ automations=[{name:'Bienvenue nouveau visiteur',desc:'Règle de démonstration',active:true}];
+ records=[{id:1,name:'Premier élément',type:'Texte'},{id:2,name:'Exemple de donnée',type:'Démo'}];
+ renderProjects();renderAutomations();renderRecords();notify('Démo réinitialisée.');
+}
+renderProjects();renderAutomations();renderRecords();refreshPreview();
+</script>
+</body>
+</html>
