@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /studio.html
-Disallow: /mobile.html
-Disallow: /login.html
-Disallow: /signup.html
-Disallow: /dashboard.html
-Sitemap: https://orbit-studio-site-ten.vercel.app/sitemap.xml
