@@ -1863,6 +1863,7 @@ function showOrbitAuth(messageText = "") {
           Continuer avec Google
         </button>
 
+        <label style="display:flex;gap:8px;font-size:13px;margin:12px 0 0"><input type="checkbox" id="orbit-auth-age"> J’ai 15 ans ou plus (requis pour créer un compte)</label>
         <p style="color:#a8a6c4;font-size:12px;line-height:1.5;margin:12px 0 0">
           En créant un compte ou en vous connectant, vous acceptez les
           <a href="legal.html#cgu" target="_blank" rel="noopener" style="color:#b896ff">conditions d'utilisation</a>
@@ -1909,6 +1910,11 @@ function showOrbitAuth(messageText = "") {
         return;
       }
 
+      if (!document.getElementById("orbit-auth-age").checked) {
+        feedback("Cochez la case d'âge pour créer un compte.");
+        return;
+      }
+
       feedback("Création du compte…");
 
       const { data, error } = await orbitSupabase.auth.signUp({
@@ -1942,6 +1948,10 @@ function showOrbitAuth(messageText = "") {
       .catch(() => {});
 
     document.getElementById("orbit-auth-google").onclick = async () => {
+      if (!document.getElementById("orbit-auth-age").checked) {
+        feedback("Cochez la case d'âge pour continuer avec Google.");
+        return;
+      }
       const { error } = await orbitSupabase.auth.signInWithOAuth({
         provider: "google",
         options: {
@@ -3288,7 +3298,7 @@ if(typeof orbitSupabase!=="undefined"&&orbitSupabase){
 const set=document.querySelector("#settings > .card");
 if(set){
  const c=document.createElement("div");c.className="card";c.style.cssText="max-width:650px;margin-top:18px";
- c.innerHTML='<h3>Mon compte et mes données</h3><p>Vous pouvez télécharger tout le contenu de votre espace, ou supprimer définitivement votre compte et vos données.</p><div class="toolbar"><button class="btn" type="button" id="saasExport">Télécharger mes données</button><button class="btn danger" type="button" id="saasDelete">Supprimer mes données</button></div><p class="small">Pour supprimer aussi votre compte, écrivez à moonrckstudios.contact@gmail.com. Voir la <a href="legal.html#confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</p>';
+ c.innerHTML='<h3>Mon compte et mes données</h3><p>Vous pouvez télécharger tout le contenu de votre espace, ou supprimer définitivement votre compte et vos données.</p><div class="toolbar"><button class="btn" type="button" id="saasExport">Télécharger mes données</button><button class="btn danger" type="button" id="saasDelete">Supprimer mes données</button></div><p class="small">Pour supprimer aussi votre compte, utilisez Réglages > Mon compte. Voir la <a href="legal.html#confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</p>';
  set.after(c);
  c.querySelector("#saasExport").onclick=()=>exportOrbitBackup();
  c.querySelector("#saasDelete").onclick=async()=>{
