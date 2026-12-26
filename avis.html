@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Donner mon avis — ORBIT Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--nuit:#0f0b2e;--panneau:#1c1650;--texte:#f0eeff;--doux:#b4b0e0;--astre:#8b7bff;--trait:#3d3a8c}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#1d0f45,#0b1440) fixed;color:var(--texte);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;width:140vmax;height:140vmax;left:-70vmax;top:-90vmax;border:1px solid var(--trait);border-radius:50%;box-shadow:0 0 0 12vmax transparent,0 0 0 calc(12vmax + 1px) var(--trait);pointer-events:none}
+main{position:relative;max-width:34rem;margin:auto;padding:3rem 1.25rem}
+a{color:var(--doux)}
+h1{font-size:2.2rem;line-height:1.15;margin:2rem 0 .5rem}
+p{color:var(--doux)}
+fieldset{border:0;padding:0;margin:2rem 0}
+legend,label.titre{font-weight:600;display:block;margin-bottom:.75rem}
+.orbite{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(var(--trait),var(--trait)) center/100% 1px no-repeat}
+.orbite label{position:relative;cursor:pointer}
+.orbite input{position:absolute;opacity:0}
+.orbite span{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:var(--panneau);border:1px solid var(--trait)}
+.orbite input:checked+span{background:linear-gradient(135deg,#8b5cf6,#4f7cff);color:#fff!important;color:var(--nuit);border-color:var(--astre);font-weight:600}
+.orbite input:focus-visible+span,textarea:focus-visible,button:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
+.reperes{display:flex;justify-content:space-between;color:var(--doux);font-size:.85rem;margin-top:.4rem}
+textarea{width:100%;min-height:9rem;padding:.9rem;border-radius:.6rem;border:1px solid var(--trait);background:var(--panneau);color:var(--texte);font:inherit}
+button{margin-top:1rem;width:100%;padding:.9rem;border:0;border-radius:2rem;background:linear-gradient(90deg,#8b5cf6,#4f7cff);color:#fff;font:600 1rem "Space Grotesk",system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.6}
+#etat{min-height:1.5rem;color:var(--texte)}
+</style>
+</head>
+<body>
+<main>
+  <a href="/">Retour à ORBIT Studio</a>
+  <h1>Donnez votre avis</h1>
+  <p>Dites-nous ce qui marche et ce qui vous bloque. N’indiquez pas d’informations personnelles.</p>
+  <form id="f">
+    <fieldset>
+      <legend>Votre note</legend>
+      <div class="orbite">
+        <label><input type="radio" name="note" value="1" required><span>1</span></label>
+        <label><input type="radio" name="note" value="2"><span>2</span></label>
+        <label><input type="radio" name="note" value="3"><span>3</span></label>
+        <label><input type="radio" name="note" value="4"><span>4</span></label>
+        <label><input type="radio" name="note" value="5"><span>5</span></label>
+      </div>
+      <div class="reperes"><span>Décevant</span><span>Excellent</span></div>
+    </fieldset>
+    <label class="titre" for="m">Votre message</label>
+    <textarea id="m" name="message" minlength="3" maxlength="2000" required></textarea>
+    <button>Envoyer mon avis</button>
+    <p id="etat" role="status"></p>
+  </form>
+</main>
+<script>
+const URL_API = "https://owipxobkwbplwoowppkf.supabase.co/rest/v1/feedback";
+const CLE = "sb_publishable_lwV5ASO34nbYtjY4JSK0IA_G1Iimypl"; // clé publique, protégée par les règles RLS
+const f = document.getElementById("f"), etat = document.getElementById("etat");
+f.addEventListener("submit", async e => {
+  e.preventDefault();
+  const bouton = f.querySelector("button");
+  const message = f.message.value.trim();
+  if (message.length < 3) { etat.textContent = "Écrivez au moins 3 caractères."; return; }
+  bouton.disabled = true;
+  etat.textContent = "Envoi…";
+  try {
+    const r = await fetch(URL_API, {
+      method: "POST",
+      headers: { apikey: CLE, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ note: Number(f.note.value), message })
+    });
+    if (!r.ok) throw new Error(r.status);
+    f.reset();
+    etat.textContent = "Avis envoyé. Merci !";
+  } catch {
+    etat.textContent = "L’envoi a échoué. Vérifiez votre connexion et réessayez.";
+  }
+  bouton.disabled = false;
+});
+</script>
+</body>
+</html>
