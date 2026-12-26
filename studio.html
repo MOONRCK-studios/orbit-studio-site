@@ -3112,17 +3112,47 @@ const T={
  bio:["Lien en bio",'<main style="max-width:460px;text-align:center"><div style="width:96px;height:96px;margin:10px auto;border-radius:50%;background:linear-gradient(135deg,#8755ff,#398bff)"></div><h1>@votrepseudo</h1><p>Créateur · Passionné · Toujours en projet</p><a class="btn" style="display:block;margin:12px 0" href="#">Mon site</a><a class="btn" style="display:block;margin:12px 0" href="#">Ma dernière vidéo</a><a class="btn" style="display:block;margin:12px 0" href="#">Me contacter</a></main>'],
  shop:["Boutique",'<main><h1>Ma boutique</h1><p>Des produits choisis avec soin.</p><div class="grid"><div class="card"><div style="height:110px;border-radius:10px;background:linear-gradient(135deg,#8755ff,#398bff)"></div><h3>Produit un</h3><p>19 €</p><a class="btn" href="#">Acheter</a></div><div class="card"><div style="height:110px;border-radius:10px;background:linear-gradient(135deg,#398bff,#42d6a0)"></div><h3>Produit deux</h3><p>29 €</p><a class="btn" href="#">Acheter</a></div><div class="card"><div style="height:110px;border-radius:10px;background:linear-gradient(135deg,#42d6a0,#8755ff)"></div><h3>Produit trois</h3><p>39 €</p><a class="btn" href="#">Acheter</a></div></div></main>'],
  resto:["Restaurant",'<main><h1>Chez Vous</h1><p>Cuisine maison, produits de saison.</p><div class="card"><h2>Horaires</h2><p>Mardi au dimanche : 12h-14h et 19h-22h</p></div><div class="card"><h2>La carte</h2><h3>Entrées</h3><p>Soupe du jour — 7 €</p><h3>Plats</h3><p>Plat du jour — 15 €</p><h3>Desserts</h3><p>Tarte maison — 6 €</p></div><a class="btn" href="tel:0000000000">Réserver</a></main>'],
- blog:["Blog",'<main><h1>Mon blog</h1><p>Idées, projets et coulisses.</p><article class="card"><small>23 décembre 2026</small><h2>Premier article</h2><p>Un court résumé pour donner envie de lire la suite.</p><a class="btn" href="#">Lire</a></article><article class="card"><small>16 décembre 2026</small><h2>Deuxième article</h2><p>Un autre résumé, en deux phrases.</p><a class="btn" href="#">Lire</a></article></main>']
+ blog:["Blog",'<main><h1>Mon blog</h1><p>Idées, projets et coulisses.</p><article class="card"><small>23 décembre 2026</small><h2>Premier article</h2><p>Un court résumé pour donner envie de lire la suite.</p><a class="btn" href="#">Lire</a></article><article class="card"><small>16 décembre 2026</small><h2>Deuxième article</h2><p>Un autre résumé, en deux phrases.</p><a class="btn" href="#">Lire</a></article></main>'],
+ todo:["Liste de tâches",'<main><h1>Mes tâches</h1><form id="f" class="card"><input id="t" placeholder="Nouvelle tâche" aria-label="Nouvelle tâche" required> <button class="btn">Ajouter</button></form><ul id="l"></ul></main>']
 };
+const TODO_JS=`const f=document.getElementById("f"),t=document.getElementById("t"),l=document.getElementById("l");
+let taches=[];
+try{taches=JSON.parse(localStorage.getItem("taches"))||[]}catch(e){}
+function afficher(){
+  l.textContent="";
+  taches.forEach((x,i)=>{
+    const li=document.createElement("li"),b=document.createElement("button");
+    b.textContent="Terminé";
+    b.onclick=()=>{taches.splice(i,1);enregistrer()};
+    li.append(x+" ",b);l.append(li);
+  });
+}
+function enregistrer(){try{localStorage.setItem("taches",JSON.stringify(taches))}catch(e){}afficher()}
+f.onsubmit=e=>{e.preventDefault();if(t.value.trim()){taches.push(t.value.trim());t.value="";enregistrer()}};
+afficher();
+`;
 const mf=window.makeFiles;
 window.makeFiles=function(){
  const m=$("createModal"),s=$("newProjectTemplate"),k=m&&m.classList.contains("show")&&s&&s.value;
- return k&&T[k]?{"index.html":T[k][1],"style.css":B,"script.js":"// Votre JavaScript ici\n"}:mf();
+ return k&&T[k]?{"index.html":T[k][1],"style.css":B,"script.js":k==="todo"?TODO_JS:"// Votre JavaScript ici\n"}:mf();
 };
 const typeSel=$("newProjectType");
 if(typeSel){const f=document.createElement("div");f.className="field";
  f.innerHTML='<label for="newProjectTemplate">Modèle de départ</label><select id="newProjectTemplate"><option value="">Projet vierge (ORBIT)</option>'+Object.entries(T).map(([k,v])=>'<option value="'+k+'">'+v[0]+"</option>").join("")+"</select>";
- (typeSel.closest(".field")||typeSel).after(f);}
+ (typeSel.closest(".field")||typeSel).after(f);
+ const sel=f.querySelector("select"),g=document.createElement("div");
+ sel.hidden=true;
+ g.setAttribute("role","group");g.setAttribute("aria-label","Modèle de départ");
+ g.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:220px;overflow:auto;padding:4px";
+ const maj=()=>g.querySelectorAll("button").forEach(b=>{const on=b.dataset.k===sel.value;b.setAttribute("aria-pressed",on);b.style.borderColor=on?"#8755ff":"#ffffff1f"});
+ [...sel.options].forEach((o,i)=>{const b=document.createElement("button"),v=document.createElement("span");
+  b.type="button";b.dataset.k=o.value;
+  b.style.cssText="padding:8px;border:2px solid;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer";
+  v.style.cssText="display:block;height:38px;border-radius:6px;margin-bottom:6px;background:linear-gradient("+(i*40)+"deg,#8755ff,#398bff)";
+  b.append(v,o.value?o.textContent:"Projet vierge");b.onclick=()=>{sel.value=o.value;maj()};g.append(b)});
+ f.append(g);maj();
+ $("createModal").addEventListener("click",()=>setTimeout(maj));
+ new MutationObserver(maj).observe($("createModal"),{attributes:true,attributeFilter:["class"]});}
 render();
 })();
 
