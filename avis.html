@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Donner mon avis — ORBIT Studio</title>
+<meta name="description" content="Donnez votre avis sur ORBIT Studio.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AA%90%3C/text%3E%3C/svg%3E">
 <style>
 :root{color-scheme:dark;--nuit:#070710;--panneau:#11111f;--texte:#f8f7ff;--doux:#b0aec6;--astre:#8755ff;--trait:#ffffff1f}
 *{box-sizing:border-box}
@@ -47,6 +49,7 @@ button:disabled{opacity:.6}
     </fieldset>
     <label class="titre" for="m">Votre message</label>
     <textarea id="m" name="message" minlength="3" maxlength="2000" required></textarea>
+    <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Ne pas remplir<input name="site" tabindex="-1" autocomplete="off"></label></div>
     <button>Envoyer mon avis</button>
     <p id="etat" role="status"></p>
   </form>
@@ -60,6 +63,10 @@ f.addEventListener("submit", async e => {
   const bouton = f.querySelector("button");
   const message = f.message.value.trim();
   if (message.length < 3) { etat.textContent = "Écrivez au moins 3 caractères."; return; }
+  let dernier = 0;
+  try { dernier = Number(localStorage.getItem("dernierAvis")) || 0; } catch {}
+  if (f.site.value) return;
+  if (Date.now() - dernier < 60000) { etat.textContent = "Merci de patienter une minute avant un nouvel envoi."; return; }
   bouton.disabled = true;
   etat.textContent = "Envoi…";
   try {
@@ -69,6 +76,7 @@ f.addEventListener("submit", async e => {
       body: JSON.stringify({ note: Number(f.note.value), message })
     });
     if (!r.ok) throw new Error(r.status);
+    try { localStorage.setItem("dernierAvis", Date.now()); } catch {}
     f.reset();
     etat.textContent = "Avis envoyé. Merci !";
   } catch {
