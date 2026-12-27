@@ -3747,5 +3747,71 @@ new ResizeObserver(()=>{if(carte.clientWidth)dessiner()}).observe(carte);
 dessiner();
 })();
 </script>
+<style>
+#tm .card{padding:16px;margin:12px 0}#tm .l{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#tm input,#tm select{flex:1;min-width:140px;padding:10px;border-radius:10px;border:1px solid #ffffff2a;background:#0b0c14;color:inherit;font:inherit}
+#tm .fait{text-decoration:line-through;opacity:.6}#tm .t{flex:1;min-width:120px;overflow-wrap:anywhere}
+</style>
+<script>
+/* Équipe : créer, rejoindre avec un code, tâches communes et projets partagés (copies). */
+(function(){
+const page=document.getElementById('team'); if(!page)return;
+[...page.children].forEach((e,i)=>{if(i)e.hidden=true});
+const z=document.createElement('div');z.id='tm';page.append(z);
+const db=orbitSupabase, E=escapeHTML; let moi=null, courante=null, occupe=false;
+const oui=r=>{if(r.error)throw r.error;return r.data};
+async function afficher(){
+ if(occupe)return; occupe=true;
+ try{
+  moi=db?(await db.auth.getSession()).data.session?.user:null;
+  if(!moi){z.innerHTML='<div class="card">Connectez-vous pour utiliser les équipes.</div>';return}
+  const eq=oui(await db.from('teams').select('id,name,owner'));
+  const t=eq.find(x=>x.id===courante)||eq[0]; courante=t?.id;
+  let h='';
+  if(t){
+   const [m,it,code]=await Promise.all([db.from('team_members').select('user_id,pseudo').eq('team_id',t.id),
+    db.from('team_items').select('id,kind,title,done,author').eq('team_id',t.id).order('created_at'),
+    db.from('team_codes').select('code').eq('team_id',t.id).maybeSingle()]);
+   const membres=oui(m), items=oui(it), chef=t.owner===moi.id, nom=id=>E(membres.find(x=>x.user_id===id)?.pseudo||'Ancien membre');
+   const retirer=x=>chef||x.author===moi.id?`<button class="btn" data-a="del" data-id="${x.id}">Supprimer</button>`:'';
+   h+=`<div class="card"><div class="l"><select data-a="choix" aria-label="Équipe">${eq.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${E(x.name)}</option>`).join('')}</select></div>`
+   +(chef&&code.data?`<div class="l"><span class="t">Code d’invitation : <b>${E(code.data.code)}</b></span><button class="btn" data-a="copier" data-code="${E(code.data.code)}">Copier</button></div>`:'')
+   +membres.map(x=>`<div class="l"><span class="t">${E(x.pseudo)}${x.user_id===t.owner?' · responsable':''}</span>${chef&&x.user_id!==moi.id?`<button class="btn" data-a="exclure" data-id="${x.user_id}">Retirer</button>`:''}</div>`).join('')
+   +`<button class="btn" data-a="${chef?'dissoudre':'quitter'}">${chef?'Supprimer l’équipe':'Quitter l’équipe'}</button></div>`;
+   h+='<div class="card"><h3>Tâches</h3>'+items.filter(x=>x.kind==='task').map(x=>`<div class="l"><input type="checkbox" style="flex:0;min-width:0" data-a="fait" data-id="${x.id}" ${x.done?'checked':''} aria-label="Terminée"><span class="t ${x.done?'fait':''}">${E(x.title)} <small>(${nom(x.author)})</small></span>${retirer(x)}</div>`).join('')
+   +'<form class="l" data-f="tache"><input name="v" placeholder="Nouvelle tâche" maxlength="120" required><button class="btn primary">Ajouter</button></form></div>';
+   h+='<div class="card"><h3>Projets partagés</h3>'+items.filter(x=>x.kind==='project').map(x=>`<div class="l"><span class="t">${E(x.title)} <small>(${nom(x.author)})</small></span><button class="btn" data-a="copie" data-id="${x.id}">Ajouter à mes projets</button>${retirer(x)}</div>`).join('')
+   +(state.projects.length?`<form class="l" data-f="projet"><select name="v">${state.projects.map(p=>`<option value="${E(String(p.id))}">${E(p.name)}</option>`).join('')}</select><button class="btn primary">Partager une copie</button></form>`:'<p class="small">Créez un projet pour pouvoir le partager.</p>')+'</div>';
+  }
+  h+='<div class="card"><h3>Créer ou rejoindre</h3><form class="l" data-f="creer"><input name="v" placeholder="Nom de l’équipe" minlength="2" maxlength="60" required><input name="p" placeholder="Votre pseudo" minlength="2" maxlength="30" required><button class="btn primary">Créer</button></form><form class="l" data-f="joindre"><input name="v" placeholder="Code d’invitation" required><input name="p" placeholder="Votre pseudo" minlength="2" maxlength="30" required><button class="btn">Rejoindre</button></form></div>';
+  z.innerHTML=h;
+ }catch(e){z.innerHTML='<div class="card">Impossible de charger les équipes. Vérifiez votre connexion.</div>'}
+ finally{occupe=false}
+}
+async function faire(fn){try{await fn();await afficher()}catch(e){toast(e.message||'Action impossible.')}}
+z.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=f.v.value.trim(),k=f.dataset.f;faire(async()=>{
+ if(k==='creer')courante=oui(await db.rpc('create_team',{nom:v,pseudo:f.p.value}));
+ if(k==='joindre')courante=oui(await db.rpc('join_team',{invitation:v,pseudo:f.p.value}));
+ if(k==='tache')oui(await db.from('team_items').insert({team_id:courante,kind:'task',title:v}));
+ if(k==='projet'){const p=state.projects.find(p=>String(p.id)===v);oui(await db.from('team_items').insert({team_id:courante,kind:'project',title:p.name.slice(0,120),data:p}));toast('Copie partagée avec l’équipe.')}
+})});
+z.addEventListener('change',e=>{const c=e.target;
+ if(c.dataset.a==='choix'){courante=c.value;afficher()}
+ if(c.dataset.a==='fait')faire(async()=>oui(await db.from('team_items').update({done:c.checked}).eq('id',c.dataset.id)))});
+z.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const {a,id,code}=b.dataset;
+ if(a==='copier'){navigator.clipboard?.writeText(code);toast('Code copié.');return}
+ if(['del','exclure','quitter','dissoudre'].includes(a)&&!b.dataset.sur){b.dataset.sur=1;b.textContent='Confirmer ?';return}
+ faire(async()=>{
+  if(a==='del')oui(await db.from('team_items').delete().eq('id',id));
+  if(a==='exclure'||a==='quitter')oui(await db.from('team_members').delete().eq('team_id',courante).eq('user_id',a==='quitter'?moi.id:id));
+  if(a==='dissoudre')oui(await db.from('teams').delete().eq('id',courante));
+  if(a==='copie'){const d=oui(await db.from('team_items').select('data').eq('id',id).single()).data;
+   state.projects.unshift({...d,id:'eq'+Date.now(),name:d.name+' (copie)',updated:Date.now()});saveState();renderAll();toast('Projet ajouté à vos projets.')}
+ })});
+new MutationObserver(()=>{if(page.classList.contains('active'))afficher()}).observe(page,{attributes:true,attributeFilter:['class']});
+db?.auth.onAuthStateChange(()=>setTimeout(afficher,0));
+afficher();
+})();
+</script>
 </body>
 </html>
