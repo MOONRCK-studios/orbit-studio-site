@@ -3815,5 +3815,43 @@ db?.auth.onAuthStateChange(()=>setTimeout(afficher,0));
 afficher();
 })();
 </script>
+<script>
+/* Déploiements : publier une page avec un lien à partager (p.html). */
+(function(){
+const page=document.getElementById('deployments'); if(!page)return;
+[...page.children].forEach((e,i)=>{if(i)e.hidden=true});
+const z=document.createElement('div');page.append(z);
+const db=orbitSupabase, E=escapeHTML; let moi=null, pages=[];
+const oui=r=>{if(r.error)throw r.error;return r.data};
+const lien=s=>new URL('p.html?s='+s,location.href).href;
+async function afficher(){
+ try{
+  moi=db?(await db.auth.getSession()).data.session?.user:null;
+  if(!moi){z.innerHTML='<div class="card" style="padding:16px">Connectez-vous pour publier une page.</div>';return}
+  pages=oui(await db.from('published_pages').select('slug,project_id,title,hidden').order('updated_at'))||[];
+  z.innerHTML='<div class="card" style="padding:16px;margin:12px 0"><h3>Publier un projet</h3><p class="small">La page sera visible par toute personne qui a le lien. N’y mettez aucune information privée. 5 pages au maximum.</p>'
+  +(state.projects.length?`<select aria-label="Projet" style="width:100%;padding:10px;margin:8px 0;border-radius:10px;background:#0b0c14;color:inherit">${state.projects.map(p=>`<option value="${E(String(p.id))}">${E(p.name)}</option>`).join('')}</select><button class="btn primary" data-a="pub">Mettre en ligne</button>`:'<p class="small">Créez d’abord un projet.</p>')+'</div>'
+  +pages.map(p=>`<div class="card" style="padding:16px;margin:12px 0"><h3>${E(p.title)}</h3><p class="small" style="overflow-wrap:anywhere">${p.hidden?'Page masquée après modération.':`<a href="${E(lien(p.slug))}" target="_blank" rel="noopener">${E(lien(p.slug))}</a>`}</p>${p.hidden?'':`<button class="btn" data-a="copier" data-s="${p.slug}">Copier le lien</button> <button class="btn" data-a="retirer" data-s="${p.slug}">Retirer de la ligne</button>`}</div>`).join('');
+ }catch(e){z.innerHTML='<div class="card" style="padding:16px">Impossible de charger vos pages.</div>'}
+}
+z.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const {a,s}=b.dataset;
+ try{
+  if(a==='copier'){navigator.clipboard?.writeText(lien(s));toast('Lien copié.');return}
+  if(a==='retirer'){if(!b.dataset.sur){b.dataset.sur=1;b.textContent='Confirmer ?';return}oui(await db.from('published_pages').delete().eq('slug',s))}
+  if(a==='pub'){
+   const p=state.projects.find(p=>String(p.id)===z.querySelector('select').value);
+   const v={title:p.name.slice(0,120),html:p.files['index.html']||'',css:p.files['style.css']||'',js:p.files['script.js']||''};
+   const deja=pages.find(x=>x.project_id===String(p.id));
+   oui(deja?await db.from('published_pages').update({...v,updated_at:new Date().toISOString()}).eq('slug',deja.slug):await db.from('published_pages').insert({...v,project_id:String(p.id)}));
+   toast(deja?'Page mise à jour.':'Page en ligne.');
+  }
+  await afficher();
+ }catch(err){toast(err.message||'Publication impossible.')}
+});
+new MutationObserver(()=>{if(page.classList.contains('active'))afficher()}).observe(page,{attributes:true,attributeFilter:['class']});
+db?.auth.onAuthStateChange(()=>setTimeout(afficher,0));
+afficher();
+})();
+</script>
 </body>
 </html>

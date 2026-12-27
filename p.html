@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page publiée avec ORBIT Studio</title>
+<style>
+html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:#070710;color:#f8f7ff;font:14px system-ui,sans-serif}
+header{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid #ffffff1f}
+a{color:#b896ff}button{background:none;border:1px solid #ffffff33;color:inherit;border-radius:14px;padding:5px 12px;cursor:pointer}
+iframe{flex:1;border:0;width:100%;background:#fff}form{display:flex;gap:8px;padding:8px 14px}form[hidden]{display:none}input{flex:1;min-width:0;padding:8px;border-radius:8px;border:0}
+</style>
+</head>
+<body>
+<header><span>Page créée par un utilisateur · <a href="index.html">ORBIT Studio</a></span><button id="s">Signaler</button></header>
+<form id="f" hidden><input id="r" minlength="3" maxlength="500" placeholder="Pourquoi signaler cette page ?" required><button>Envoyer</button></form>
+<p id="m" style="padding:0 14px" role="status">Chargement…</p>
+<iframe id="v" sandbox="allow-scripts" title="Page publiée" hidden></iframe>
+<script>
+const API="https://owipxobkwbplwoowppkf.supabase.co/rest/v1/", H={apikey:"sb_publishable_lwV5ASO34nbYtjY4JSK0IA_G1Iimypl","Content-Type":"application/json"};
+const slug=new URLSearchParams(location.search).get("s")||"", $=i=>document.getElementById(i);
+const CSP="<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: https:; form-action 'none'\">";
+(async()=>{
+  try{
+    const r=await fetch(API+"rpc/get_page",{method:"POST",headers:H,body:JSON.stringify({s:slug})});
+    if(!r.ok)throw 0;
+    const p=(await r.json())[0];
+    if(!p){$("m").textContent="Cette page n’existe pas ou n’est plus en ligne.";$("s").hidden=true;return}
+    const corps=p.html.replace(/<link[^>]*style\.css[^>]*>/gi,"").replace(/<script[^>]*src=["']script\.js["'][^>]*><\/script>/gi,"").replace(/<!doctype[^>]*>/i,"");
+    $("v").srcdoc="<!doctype html>"+CSP+"<meta charset=utf-8><meta name=viewport content='width=device-width, initial-scale=1'><style>"+p.css.replace(/<\/style/gi,"")+"</style>"+corps+"<script>"+p.js.replace(/<\/script/gi,"<\\/script")+"<\/script>";
+    document.title=p.title+" — ORBIT Studio";$("v").hidden=false;$("m").hidden=true;
+  }catch{$("m").textContent="Impossible de charger la page. Réessayez."}
+})();
+$("s").onclick=()=>{$("f").hidden=!$("f").hidden};
+$("f").onsubmit=async e=>{e.preventDefault();
+  const r=await fetch(API+"page_reports",{method:"POST",headers:{...H,Prefer:"return=minimal"},body:JSON.stringify({slug,reason:$("r").value})}).catch(()=>null);
+  $("f").hidden=true;$("m").hidden=false;$("m").textContent=r&&r.ok?"Signalement envoyé.":"L’envoi a échoué.";
+};
+</script>
+</body>
+</html>
