@@ -46,7 +46,7 @@ button{cursor:pointer}
 .nav button{width:100%;border:0;background:transparent;color:#a6a8bb;text-align:left;padding:11px 13px;border-radius:10px;margin:2px 0;display:flex;align-items:center;gap:12px;font-size:13px;transition:.2s}
 .nav button:hover,.nav button.active{background:linear-gradient(100deg,#8755ff2c,#477cff16);color:white}
 .nav button.active{box-shadow:inset 2px 0 var(--purple)}
-.nav-icon{width:20px;text-align:center;font-size:16px}
+.nav-icon{width:20px;display:inline-flex;justify-content:center;align-items:center;flex:none}.nav-icon svg{display:block}
 .sidebar-bottom{margin-top:30px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#111321}
 .sidebar-bottom small{color:var(--muted)}
 .sidebar-bottom strong{display:block;margin:7px 0;font-size:13px}
@@ -1359,24 +1359,24 @@ body.m .m-tabs[hidden]{display:none}
  <div class="brand"><div class="logo">◉</div><div><strong>ORBIT Studio</strong><small>𝗬𝗢𝗨𝗥 𝗩𝗜𝗦𝗜𝗢𝗡. 𝗬𝗢𝗨𝗥 𝗨𝗡𝗜𝗩𝗘𝗥𝗦𝗘.</small></div></div>
  <div class="nav">
   <div class="nav-label">𝗪𝗢𝗥𝗞𝗦𝗣𝗔𝗖𝗘</div>
-  <button class="active" data-page="dashboard"><span class="nav-icon">⌂</span><span>Dashboard</span></button>
-  <button data-page="projects"><span class="nav-icon">▦</span><span>Mes projets</span></button>
-  <button data-page="studio"><span class="nav-icon">✳</span><span>Studio</span></button>
-  <button data-page="ai"><span class="nav-icon">✧</span><span>Assistant</span></button>
+  <button class="active" data-page="dashboard"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span>Dashboard</span></button>
+  <button data-page="projects"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span>Mes projets</span></button>
+  <button data-page="studio"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span><span>Studio</span></button>
+  <button data-page="ai"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12zM9 12h.01M13 12h.01M17 12h.01"/></svg></span><span>Assistant</span></button>
   <div class="nav-label">BUILD</div>
-  <button data-page="automations"><span class="nav-icon">⟳</span><span>Automatisations</span></button>
-  <button data-page="database"><span class="nav-icon">▤</span><span>Base de données</span></button>
-  <button data-page="deployments"><span class="nav-icon">↗</span><span>Déploiements</span></button>
+  <button data-page="automations"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Automatisations</span></button>
+  <button data-page="database"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span><span>Base de données</span></button>
+  <button data-page="deployments"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19.5 10 4 4 0 0 1 18 18M12 21v-9m-3 3 3-3 3 3"/></svg></span><span>Déploiements</span></button>
   <div class="nav-label">BUSINESS</div>
-  <button data-page="revenues"><span class="nav-icon">€</span><span>Revenus</span></button>
-  <button data-page="analytics"><span class="nav-icon">▥</span><span>Analytics</span></button>
-  <button data-page="team"><span class="nav-icon">♧</span><span>Équipe</span></button>
-  <button data-page="extensions"><span class="nav-icon">⊞</span><span>Extensions</span></button>
-  <button data-page="pricing"><span class="nav-icon">◇</span><span>Tarifs</span></button>
-  <button data-page="store"><span class="nav-icon">⌑</span><span>Boutique</span></button>
-  <button data-page="billing"><span class="nav-icon">▤</span><span>Facturation</span></button>
+  <button data-page="revenues"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span><span>Revenus</span></button>
+  <button data-page="analytics"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 3 3 6-7"/></svg></span><span>Analytics</span></button>
+  <button data-page="team"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M19 15a7 7 0 0 1 3 6"/></svg></span><span>Équipe</span></button>
+  <button data-page="extensions"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 3v7M14 6.5h7"/></svg></span><span>Extensions</span></button>
+  <button data-page="pricing"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01"/></svg></span><span>Tarifs</span></button>
+  <button data-page="store"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 10V6a3 3 0 0 1 6 0v4"/></svg></span><span>Boutique</span></button>
+  <button data-page="billing"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2zM9 7h6M9 11h6M9 15h4"/></svg></span><span>Facturation</span></button>
   <div class="nav-label">PREFERENCES</div>
-  <button data-page="settings"><span class="nav-icon">⚙</span><span>Paramètres</span></button>
+  <button data-page="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span>Paramètres</span></button>
 <div class="orbit-profile" id="orbit-profile">
   <button class="orbit-profile-btn" onclick="toggleOrbitProfile()">
     <span class="orbit-avatar">O</span>
@@ -3153,17 +3153,47 @@ const T={
  bio:["Lien en bio",'<main style="max-width:460px;text-align:center"><div style="width:96px;height:96px;margin:10px auto;border-radius:50%;background:linear-gradient(135deg,#8755ff,#398bff)"></div><h1>@votrepseudo</h1><p>Créateur · Passionné · Toujours en projet</p><a class="btn" style="display:block;margin:12px 0" href="#">Mon site</a><a class="btn" style="display:block;margin:12px 0" href="#">Ma dernière vidéo</a><a class="btn" style="display:block;margin:12px 0" href="#">Me contacter</a></main>'],
  shop:["Boutique",'<main><h1>Ma boutique</h1><p>Des produits choisis avec soin.</p><div class="grid"><div class="card"><div style="height:110px;border-radius:10px;background:linear-gradient(135deg,#8755ff,#398bff)"></div><h3>Produit un</h3><p>19 €</p><a class="btn" href="#">Acheter</a></div><div class="card"><div style="height:110px;border-radius:10px;background:linear-gradient(135deg,#398bff,#42d6a0)"></div><h3>Produit deux</h3><p>29 €</p><a class="btn" href="#">Acheter</a></div><div class="card"><div style="height:110px;border-radius:10px;background:linear-gradient(135deg,#42d6a0,#8755ff)"></div><h3>Produit trois</h3><p>39 €</p><a class="btn" href="#">Acheter</a></div></div></main>'],
  resto:["Restaurant",'<main><h1>Chez Vous</h1><p>Cuisine maison, produits de saison.</p><div class="card"><h2>Horaires</h2><p>Mardi au dimanche : 12h-14h et 19h-22h</p></div><div class="card"><h2>La carte</h2><h3>Entrées</h3><p>Soupe du jour — 7 €</p><h3>Plats</h3><p>Plat du jour — 15 €</p><h3>Desserts</h3><p>Tarte maison — 6 €</p></div><a class="btn" href="tel:0000000000">Réserver</a></main>'],
- blog:["Blog",'<main><h1>Mon blog</h1><p>Idées, projets et coulisses.</p><article class="card"><small>23 décembre 2026</small><h2>Premier article</h2><p>Un court résumé pour donner envie de lire la suite.</p><a class="btn" href="#">Lire</a></article><article class="card"><small>16 décembre 2026</small><h2>Deuxième article</h2><p>Un autre résumé, en deux phrases.</p><a class="btn" href="#">Lire</a></article></main>']
+ blog:["Blog",'<main><h1>Mon blog</h1><p>Idées, projets et coulisses.</p><article class="card"><small>23 décembre 2026</small><h2>Premier article</h2><p>Un court résumé pour donner envie de lire la suite.</p><a class="btn" href="#">Lire</a></article><article class="card"><small>16 décembre 2026</small><h2>Deuxième article</h2><p>Un autre résumé, en deux phrases.</p><a class="btn" href="#">Lire</a></article></main>'],
+ todo:["Liste de tâches",'<main><h1>Mes tâches</h1><form id="f" class="card"><input id="t" placeholder="Nouvelle tâche" aria-label="Nouvelle tâche" required> <button class="btn">Ajouter</button></form><ul id="l"></ul></main>']
 };
+const TODO_JS=`const f=document.getElementById("f"),t=document.getElementById("t"),l=document.getElementById("l");
+let taches=[];
+try{taches=JSON.parse(localStorage.getItem("taches"))||[]}catch(e){}
+function afficher(){
+  l.textContent="";
+  taches.forEach((x,i)=>{
+    const li=document.createElement("li"),b=document.createElement("button");
+    b.textContent="Terminé";
+    b.onclick=()=>{taches.splice(i,1);enregistrer()};
+    li.append(x+" ",b);l.append(li);
+  });
+}
+function enregistrer(){try{localStorage.setItem("taches",JSON.stringify(taches))}catch(e){}afficher()}
+f.onsubmit=e=>{e.preventDefault();if(t.value.trim()){taches.push(t.value.trim());t.value="";enregistrer()}};
+afficher();
+`;
 const mf=window.makeFiles;
 window.makeFiles=function(){
  const m=$("createModal"),s=$("newProjectTemplate"),k=m&&m.classList.contains("show")&&s&&s.value;
- return k&&T[k]?{"index.html":T[k][1],"style.css":B,"script.js":"// Votre JavaScript ici\n"}:mf();
+ return k&&T[k]?{"index.html":T[k][1],"style.css":B,"script.js":k==="todo"?TODO_JS:"// Votre JavaScript ici\n"}:mf();
 };
 const typeSel=$("newProjectType");
 if(typeSel){const f=document.createElement("div");f.className="field";
  f.innerHTML='<label for="newProjectTemplate">Modèle de départ</label><select id="newProjectTemplate"><option value="">Projet vierge (ORBIT)</option>'+Object.entries(T).map(([k,v])=>'<option value="'+k+'">'+v[0]+"</option>").join("")+"</select>";
- (typeSel.closest(".field")||typeSel).after(f);}
+ (typeSel.closest(".field")||typeSel).after(f);
+ const sel=f.querySelector("select"),g=document.createElement("div");
+ sel.hidden=true;
+ g.setAttribute("role","group");g.setAttribute("aria-label","Modèle de départ");
+ g.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:220px;overflow:auto;padding:4px";
+ const maj=()=>g.querySelectorAll("button").forEach(b=>{const on=b.dataset.k===sel.value;b.setAttribute("aria-pressed",on);b.style.borderColor=on?"#8755ff":"#ffffff1f"});
+ [...sel.options].forEach((o,i)=>{const b=document.createElement("button"),v=document.createElement("span");
+  b.type="button";b.dataset.k=o.value;
+  b.style.cssText="padding:8px;border:2px solid;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer";
+  v.style.cssText="display:block;height:38px;border-radius:6px;margin-bottom:6px;background:linear-gradient("+(i*40)+"deg,#8755ff,#398bff)";
+  b.append(v,o.value?o.textContent:"Projet vierge");b.onclick=()=>{sel.value=o.value;maj()};g.append(b)});
+ f.append(g);maj();
+ $("createModal").addEventListener("click",()=>setTimeout(maj));
+ new MutationObserver(maj).observe($("createModal"),{attributes:true,attributeFilter:["class"]});}
 render();
 })();
 
@@ -3577,5 +3607,122 @@ document.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&e
 
 
 </script>
+<script>
+/* Studio visuel : blocs séparés, textes un par un, couleurs respectées, style du projet, annuler, dupliquer. */
+(function(){
+let wrapper=null;
+const passifs=['SCRIPT','STYLE','LINK','META'], passe={};
+const lire=s=>new DOMParser().parseFromString(s,'text/html');
+const source=()=>currentProject()?.files['index.html']||'';
+window.builderParse=function(){
+ let racine=lire(source()).body; wrapper=null;
+ const utiles=Array.from(racine.children).filter(e=>!passifs.includes(e.tagName));
+ const m=utiles[0];
+ if(utiles.length===1&&m.tagName==='MAIN'&&m.children.length&&![...m.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){
+  wrapper=m.cloneNode(false); racine=m;
+ }
+ return [...racine.children].filter(e=>!passifs.includes(e.tagName)).map(e=>({html:e.outerHTML,tag:e.tagName.toLowerCase(),text:e.textContent.trim().slice(0,180)}));
+};
+function ecrire(html){
+ const p=currentProject(); p.files['index.html']=html; p.updated=Date.now();
+ if(currentFile==='index.html')$("codeEditor").value=html;
+ saveState(); runPreview();
+}
+window.builderSave=function(toastOn=true){
+ const p=currentProject(); if(!p)return;
+ const avant=source(), doc=lire(avant), complet=/<!doctype|<html[\s>]/i.test(avant);
+ const gardes=[...doc.head.querySelectorAll(complet?'nothing':'style,script,link,meta'),...doc.body.querySelectorAll(':scope>script,:scope>style,:scope>link,:scope>meta,:scope>main>script,:scope>main>style')].map(e=>e.outerHTML);
+ let corps=builderNodes.map(x=>x.html).join('\n');
+ if(wrapper){const w=wrapper.cloneNode(false);w.innerHTML=corps;corps=w.outerHTML}
+ corps+=(gardes.length?'\n'+gardes.join('\n'):'');
+ let html=corps;
+ if(complet){doc.body.innerHTML=corps;html='<!DOCTYPE html>\n'+doc.documentElement.outerHTML}
+ if(html!==avant){(passe[p.id]=passe[p.id]||[]).push(avant);if(passe[p.id].length>30)passe[p.id].shift();ecrire(html)}
+ if(toastOn)toast('Page enregistrée dans le projet.');
+};
+window.builderUndo=function(){
+ const p=currentProject(), h=p&&passe[p.id];
+ if(!h||!h.length){toast('Rien à annuler.');return}
+ ecrire(h.pop()); builderNodes=builderParse(); builderSelected=-1; builderRender();
+};
+window.builderDuplicate=function(){
+ if(builderSelected<0)return;
+ builderNodes.splice(builderSelected+1,0,{...builderNodes[builderSelected]}); builderSelected++; builderRender(); builderSave(false);
+};
+const textes=n=>{const w=n.ownerDocument.createTreeWalker(n,4),l=[];let t;while(t=w.nextNode())if(t.textContent.trim()&&!t.parentElement.closest('script,style'))l.push(t);return l};
+window.builderInspectorRender=function(){
+ const panel=$("builderInspector"), item=builderNodes[builderSelected];
+ if(!item){panel.innerHTML='<p class="small">Sélectionnez un élément sur la page pour le modifier.</p>';return}
+ const n=lire(item.html).body.firstElementChild; if(!n)return;
+ const liens=n.matches('a')?[n]:[...n.querySelectorAll('a')];
+ panel.innerHTML=textes(n).map((t,i)=>`<div class="field"><label>Texte ${i+1}</label><textarea data-t="${i}" rows="2">${escapeHTML(t.textContent.trim())}</textarea></div>`).join('')
+ +liens.map((a,i)=>`<div class="field"><label>Adresse du lien ${i+1}</label><input data-l="${i}" value="${escapeHTML(a.getAttribute('href')||'').replace(/"/g,'&quot;')}"></div>`).join('')
+ +'<div class="field"><label>Couleur du texte</label><input type="color" data-c="color" value="#222233"></div><div class="field"><label>Couleur du fond</label><input type="color" data-c="backgroundColor" value="#ffffff"></div>'
+ +'<button class="btn primary" data-a="ok">Appliquer</button> <button class="btn" data-a="up">Monter</button> <button class="btn" data-a="down">Descendre</button> <button class="btn" data-a="dup">Dupliquer</button> <button class="btn" data-a="del">Supprimer</button>';
+ panel.querySelectorAll('[data-c]').forEach(c=>c.oninput=()=>c.dataset.touche=1);
+ const act={ok:builderApply,up:()=>builderMove(-1),down:()=>builderMove(1),dup:builderDuplicate,del:builderDelete};
+ panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act[b.dataset.a]());
+};
+window.builderApply=function(){
+ const item=builderNodes[builderSelected]; if(!item)return;
+ const n=lire(item.html).body.firstElementChild, panel=$("builderInspector"), l=textes(n);
+ panel.querySelectorAll('[data-t]').forEach(c=>{const t=l[c.dataset.t];if(c.value!==t.textContent.trim())t.textContent=c.value});
+ const liens=n.matches('a')?[n]:[...n.querySelectorAll('a')];
+ panel.querySelectorAll('[data-l]').forEach(c=>{if(!/^\s*javascript:/i.test(c.value))liens[c.dataset.l].setAttribute('href',c.value)});
+ panel.querySelectorAll('[data-c][data-touche]').forEach(c=>n.style[c.dataset.c]=c.value);
+ item.html=n.outerHTML; builderRender(); builderSave(false);
+};
+const rendu=window.builderRender;
+window.builderRender=function(){
+ rendu(); builderInspectorRender();
+ const css=(currentProject()?.files['style.css']||'').replace(/<\/style/gi,'').replace(/(^|[},])\s*(body|html|:root)(?=[\s,{.:])/g,'$1 :scope');
+ const c=$("builderCanvas"), b=css.match(/:scope\s*\{([^}]*)\}/), d=document.createElement('div').style; d.cssText=b?b[1]:''; c.style.background=d.background; c.style.color=d.color;
+ const s=document.createElement('style'); s.textContent='@scope (#builderCanvas){'+css+'}'; $("builderCanvas").prepend(s);
+};
+const barre=document.querySelector('#orbitBuilder .toolbar-group');
+if(barre){const b=document.createElement('button');b.className='btn';b.textContent='↶ Annuler';b.onclick=builderUndo;barre.prepend(b)}
+})();
+</script>
+<script>
+/* Icônes au trait pour les boutons, cartes et menus (le contenu des projets n'est pas touché). */
+(function(){
+const r=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/>`, p=d=>`<path d="${d}"/>`, c=(x,y,z)=>`<circle cx="${x}" cy="${y}" r="${z}"/>`;
+const plus=p('M12 5v14M5 12h14'), grille=r(3,3,7,7)+r(14,3,7,7)+r(3,14,7,7)+r(14,14,7,7);
+const I={'＋':plus,'+':plus,'⌕':c(11,11,7)+p('m20 20-4-4'),'▦':grille,'⊞':grille,'⟳':p('M20 11a8 8 0 1 0-2 6M20 4v7h-7'),
+'▤':r(5,3,14,18)+p('M9 8h6M9 12h6M9 16h4'),'↗':p('M7 17 17 7M8 7h9v9'),'✧':p('M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z'),'▥':p('M5 20v-8M12 20V4M19 20v-5'),
+'♧':c(9,8,4)+p('M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M19 15a7 7 0 0 1 3 6'),'⚙':p('M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1')+c(15,6,2)+c(9,12,2)+c(17,18,2),
+'◇':p('M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01'),'⌑':p('M5 8h14l-1 13H6zM9 10V6a3 3 0 0 1 6 0v4'),'⌂':p('m3 11 9-8 9 8M5 10v11h14V10'),
+'✳':p('m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16'),'▶':p('M7 4l13 8-13 8z'),'▷':p('M7 4l13 8-13 8z'),'✦':r(3,4,18,9)+p('M5 17h14M8 21h8'),
+'≡':p('M4 6h16M4 12h16M4 18h10'),'▣':r(3,7,18,10)+p('M8 12h8'),'▧':r(3,3,18,18)+c(9,9,2)+p('m21 15-5-5L5 21'),'▱':r(3,3,18,6)+r(3,13,18,8),
+'T':p('M5 6V4h14v2M12 4v16M9 20h6'),'↶':p('M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3'),'↷':p('m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3'),
+'⬇':p('M12 3v12m-5-5 5 5 5-5M4 21h16'),'⋯':p('M5 12h.01M12 12h.01M19 12h.01'),'↑':p('M12 19V5m-6 6 6-6 6 6'),'↓':p('M12 5v14m-6-6 6 6 6-6'),'✓':p('m5 12 5 5 9-10'),'☰':p('M4 7h16M4 12h16M4 17h16'),'✱':p('m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16'),'⌘':p('m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16')};
+const svg=k=>`<svg class="oi" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+const hors='#builderCanvas,textarea,script,style,pre,code,kbd,svg,iframe,.oi-w';
+function passer(){
+ const w=document.createTreeWalker(document.body,4), l=[];let n;while(n=w.nextNode())l.push(n);
+ for(const t of l){
+  const e=t.parentElement, brut=t.nodeValue.trim(), k=brut[0];
+  if(!e||!I[k]||e.closest(hors))continue;
+  if(e.tagName==='OPTION'){if(k!=='T')t.nodeValue=brut.slice(1).trim();continue}
+  const seul=brut===k&&(e.matches('span,div')&&e.childNodes.length===1||e.matches('button'));
+  const prefixe=brut[1]===' '&&k!=='T'&&e.closest('button,summary,[onclick^="selectFile"]');
+  if(!seul&&!prefixe)continue;
+  if(k==='T'&&!e.closest('[data-builder-type]'))continue;
+  const s=document.createElement('span');s.className='oi-w';s.innerHTML=svg(k);
+  t.replaceWith(s,document.createTextNode(seul?'':' '+brut.slice(1).trim()));
+ }
+ document.querySelectorAll('input[placeholder^="⌕"]').forEach(i=>i.placeholder=i.placeholder.slice(1).trim());
+}
+const st=document.createElement('style');st.textContent='.oi{display:inline-block;vertical-align:-.18em}';document.head.append(st);
+let prevu=false;new MutationObserver(()=>{if(!prevu){prevu=true;requestAnimationFrame(()=>{prevu=false;passer()})}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+passer();
+})();
+</script>
+<style>
+body.m #builderInspector{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px}
+body.m #builderInspector .field,body.m #builderInspector p{grid-column:1/-1;margin:0}
+body.m #builderInspector textarea{width:100%}
+body.m #builderInspector [data-a="ok"]{grid-column:1/-1}
+</style>
 </body>
 </html>
