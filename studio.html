@@ -3724,20 +3724,21 @@ const carte=document.createElement('div');carte.className='card';carte.style.css
 page.append(carte);
 const eur=v=>v.toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
 function dessiner(){
- const d=new Date(), mois=[];
- for(let i=5;i>=0;i--){const m=new Date(d.getFullYear(),d.getMonth()-i,1);mois.push({c:String(m.getMonth()+1).padStart(2,'0')+'/'+m.getFullYear(),n:m.toLocaleDateString('fr-FR',{month:'short'}),g:0,d:0})}
- (state.revenues||[]).forEach(t=>{const m=mois.find(m=>String(t.date).slice(3)===m.c);if(m)m[t.type==='gain'?'g':'d']+=Number(t.amount)||0});
- const max=Math.max(...mois.map(m=>Math.max(m.g,m.d)));
- const W=Math.max(300,Math.min(900,(carte.clientWidth||600)-36)),H=230,x0=58,pas=(W-x0)/6,l=Math.min(22,pas*.32),y=v=>190-v/(max||1)*170;
- let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gains et dépenses des six derniers mois" style="font:12px system-ui;fill:#b0aec6">`;
- for(const f of max?[0,.5,1]:[0])s+=`<line x1="${x0}" x2="${W}" y1="${y(max*f)}" y2="${y(max*f)}" stroke="#ffffff1f"/><text x="${x0-8}" y="${y(max*f)+4}" text-anchor="end">${eur(max*f)}</text>`;
- const cx=i=>x0+pas*(i+.5);
- [['g','#8755ff','Gains'],['d','#398bff','Dépenses']].forEach(([k,col,nom])=>{
-  s+=`<polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${mois.map((m,i)=>cx(i)+','+y(m[k])).join(' ')}"/>`;
-  mois.forEach((m,i)=>{s+=`<circle cx="${cx(i)}" cy="${y(m[k])}" r="4.5" fill="#11111f" stroke="${col}" stroke-width="2.5"><title>${nom} ${m.c} : ${eur(m[k])}</title></circle>`});
- });
- mois.forEach((m,i)=>{s+=`<text x="${cx(i)}" y="212" text-anchor="middle">${m.n}</text>`});
- carte.innerHTML='<h3 style="margin:0 0 4px">Gains et dépenses</h3><p class="small" style="margin:0 0 12px"><span style="color:#8755ff">■</span> Gains &nbsp; <span style="color:#398bff">■</span> Dépenses · 6 derniers mois</p>'+s+'</svg>'+(max?'':'<p class="small">Aucune transaction sur cette période. Ajoutez-en dans Revenus.</p>');
+ const cle=t=>String(t.date).split('/').reverse().join('');
+ const tr=[...(state.revenues||[])].reverse().sort((a,b)=>cle(a).localeCompare(cle(b)));
+ let solde=0;
+ const pts=[{v:0,t:'Départ'}].concat(tr.map(t=>{const m=(t.type==='gain'?1:-1)*(Number(t.amount)||0);solde+=m;return{v:solde,t:t.date+' : '+(m>0?'+':'')+eur(m)}}));
+ const min=Math.min(...pts.map(p=>p.v)),max=Math.max(...pts.map(p=>p.v),min+1);
+ const W=Math.max(300,Math.min(900,(carte.clientWidth||600)-36)),H=220,x0=64;
+ const x=i=>x0+(W-x0-8)*i/Math.max(1,pts.length-1),y=v=>200-(v-min)/(max-min)*185;
+ const ligne=pts.map((p,i)=>x(i)+','+y(p.v)).join(' ');
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Évolution de votre solde" style="font:12px system-ui;fill:#b0aec6">`;
+ for(const v of tr.length?[...new Set([min,0,max])]:[0])s+=`<line x1="${x0}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff1f"/><text x="${x0-8}" y="${y(v)+4}" text-anchor="end">${eur(v)}</text>`;
+ if(tr.length){
+  s+=`<polygon fill="#8755ff" opacity=".14" points="${x(0)},${y(min)} ${ligne} ${x(pts.length-1)},${y(min)}"/><polyline fill="none" stroke="#8755ff" stroke-width="3" stroke-linejoin="round" points="${ligne}"/>`;
+  pts.forEach((p,i)=>{s+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="6" fill="transparent"><title>${escapeHTML(p.t)} (solde ${eur(p.v)})</title></circle>`});
+ }
+ carte.innerHTML=`<p class="small" style="margin:0">Solde</p><h3 style="margin:2px 0 12px;font-size:28px">${eur(solde)}</h3>`+s+'</svg>'+(tr.length?'':'<p class="small">Aucune transaction. Ajoutez-en dans Revenus.</p>');
 }
 const avant=window.renderAll;window.renderAll=function(){avant.apply(this,arguments);dessiner()};
 new ResizeObserver(()=>{if(carte.clientWidth)dessiner()}).observe(carte);
