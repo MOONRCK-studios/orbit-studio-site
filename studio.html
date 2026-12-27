@@ -3676,5 +3676,45 @@ let prevu=false;new MutationObserver(()=>{if(!prevu){prevu=true;requestAnimation
 passer();
 })();
 </script>
+<script>
+/* Limites par formule. Désactivées tant que app_settings.limits_enabled vaut false dans Supabase.
+   Aperçu pour tester : ajoutez ?apercu=Free, Premium ou Ultimate à l'adresse. */
+(function(){
+const L={Free:{projects:3,revenues:30,records:50,flows:1,invoices:5},Premium:{projects:25,records:1000,flows:10},Ultimate:{records:10000}};
+const noms={projects:'projets',revenues:'lignes de revenus et dépenses',records:'lignes dans la base',flows:'automatisations',invoices:'factures ce mois-ci'};
+const apercu=new URLSearchParams(location.search).get('apercu');
+let actives=!!L[apercu], formule=L[apercu]?apercu:'Free', vus={};
+const photo=()=>{for(const k in noms)vus[k]=new Set((state[k]||[]).map(x=>x.id))};
+const mois=()=>new Date().toISOString().slice(0,7);
+const enregistrer=window.saveState, dessiner=window.renderAll;
+window.saveState=function(){
+ let refus=null;
+ if(actives)for(const k in L[formule]){
+  const l=state[k]||[], neufs=l.filter(x=>!vus[k]?.has(x.id));
+  const n=k==='invoices'?l.filter(x=>String(x.createdAt).startsWith(mois())).length:l.length;
+  /* on ne retire que l'élément qui vient d'être créé, jamais les données existantes */
+  if(neufs.length===1&&l.length===vus[k].size+1&&n>L[formule][k]){
+   l.splice(l.indexOf(neufs[0]),1);
+   if(k==='invoices')state.invoiceCounter--;
+   refus=`Formule ${formule} : limite de ${L[formule][k]} ${noms[k]} atteinte.`;
+  }
+ }
+ enregistrer(); photo();
+ if(refus)setTimeout(()=>{dessiner();toast(refus)},50);
+};
+window.renderAll=function(){dessiner.apply(this,arguments);photo()};
+photo();
+async function lire(){
+ if(apercu||!orbitSupabase)return;
+ const {data:r}=await orbitSupabase.from('app_settings').select('limits_enabled').maybeSingle();
+ actives=!!r?.limits_enabled; if(!actives)return;
+ const {data:u}=await orbitSupabase.from('user_plans').select('plan').maybeSingle();
+ formule=u?.plan||'Free';
+}
+orbitSupabase?.auth.onAuthStateChange(()=>setTimeout(lire,0));
+const page=document.getElementById('pricing');
+if(page){const n=document.createElement('p');n.className='small';n.textContent='Pendant la phase de test, toutes les fonctions disponibles sont gratuites. Certaines pourront devenir payantes.';page.prepend(n)}
+})();
+</script>
 </body>
 </html>
