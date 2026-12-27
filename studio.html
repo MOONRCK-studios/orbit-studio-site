@@ -3731,9 +3731,12 @@ function dessiner(){
  const W=Math.max(300,Math.min(900,(carte.clientWidth||600)-36)),H=230,x0=58,pas=(W-x0)/6,l=Math.min(22,pas*.32),y=v=>190-v/(max||1)*170;
  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gains et dépenses des six derniers mois" style="font:12px system-ui;fill:#b0aec6">`;
  for(const f of max?[0,.5,1]:[0])s+=`<line x1="${x0}" x2="${W}" y1="${y(max*f)}" y2="${y(max*f)}" stroke="#ffffff1f"/><text x="${x0-8}" y="${y(max*f)+4}" text-anchor="end">${eur(max*f)}</text>`;
- mois.forEach((m,i)=>{const c=x0+pas*(i+.5);
-  [['g','#8755ff',-l-1,'Gains'],['d','#398bff',1,'Dépenses']].forEach(([k,col,dx,nom])=>{if(m[k])s+=`<rect x="${c+dx}" y="${y(m[k])}" width="${l}" height="${190-y(m[k])}" rx="4" fill="${col}"><title>${nom} ${m.c} : ${eur(m[k])}</title></rect>`});
-  s+=`<text x="${c}" y="212" text-anchor="middle">${m.n}</text>`});
+ const cx=i=>x0+pas*(i+.5);
+ [['g','#8755ff','Gains'],['d','#398bff','Dépenses']].forEach(([k,col,nom])=>{
+  s+=`<polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${mois.map((m,i)=>cx(i)+','+y(m[k])).join(' ')}"/>`;
+  mois.forEach((m,i)=>{s+=`<circle cx="${cx(i)}" cy="${y(m[k])}" r="4.5" fill="#11111f" stroke="${col}" stroke-width="2.5"><title>${nom} ${m.c} : ${eur(m[k])}</title></circle>`});
+ });
+ mois.forEach((m,i)=>{s+=`<text x="${cx(i)}" y="212" text-anchor="middle">${m.n}</text>`});
  carte.innerHTML='<h3 style="margin:0 0 4px">Gains et dépenses</h3><p class="small" style="margin:0 0 12px"><span style="color:#8755ff">■</span> Gains &nbsp; <span style="color:#398bff">■</span> Dépenses · 6 derniers mois</p>'+s+'</svg>'+(max?'':'<p class="small">Aucune transaction sur cette période. Ajoutez-en dans Revenus.</p>');
 }
 const avant=window.renderAll;window.renderAll=function(){avant.apply(this,arguments);dessiner()};
