@@ -3716,5 +3716,30 @@ const page=document.getElementById('pricing');
 if(page){const n=document.createElement('p');n.className='small';n.textContent='Pendant la phase de test, toutes les fonctions disponibles sont gratuites. Certaines pourront devenir payantes.';page.prepend(n)}
 })();
 </script>
+<script>
+/* Analytics : gains et dépenses des 6 derniers mois, à partir des transactions saisies. */
+(function(){
+const page=document.getElementById('analytics'); if(!page)return;
+const carte=document.createElement('div');carte.className='card';carte.style.cssText='margin:16px 0;padding:18px';
+page.append(carte);
+const eur=v=>v.toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+function dessiner(){
+ const d=new Date(), mois=[];
+ for(let i=5;i>=0;i--){const m=new Date(d.getFullYear(),d.getMonth()-i,1);mois.push({c:String(m.getMonth()+1).padStart(2,'0')+'/'+m.getFullYear(),n:m.toLocaleDateString('fr-FR',{month:'short'}),g:0,d:0})}
+ (state.revenues||[]).forEach(t=>{const m=mois.find(m=>String(t.date).slice(3)===m.c);if(m)m[t.type==='gain'?'g':'d']+=Number(t.amount)||0});
+ const max=Math.max(...mois.map(m=>Math.max(m.g,m.d)));
+ const W=Math.max(300,Math.min(900,(carte.clientWidth||600)-36)),H=230,x0=58,pas=(W-x0)/6,l=Math.min(22,pas*.32),y=v=>190-v/(max||1)*170;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gains et dépenses des six derniers mois" style="font:12px system-ui;fill:#b0aec6">`;
+ for(const f of max?[0,.5,1]:[0])s+=`<line x1="${x0}" x2="${W}" y1="${y(max*f)}" y2="${y(max*f)}" stroke="#ffffff1f"/><text x="${x0-8}" y="${y(max*f)+4}" text-anchor="end">${eur(max*f)}</text>`;
+ mois.forEach((m,i)=>{const c=x0+pas*(i+.5);
+  [['g','#8755ff',-l-1,'Gains'],['d','#398bff',1,'Dépenses']].forEach(([k,col,dx,nom])=>{if(m[k])s+=`<rect x="${c+dx}" y="${y(m[k])}" width="${l}" height="${190-y(m[k])}" rx="4" fill="${col}"><title>${nom} ${m.c} : ${eur(m[k])}</title></rect>`});
+  s+=`<text x="${c}" y="212" text-anchor="middle">${m.n}</text>`});
+ carte.innerHTML='<h3 style="margin:0 0 4px">Gains et dépenses</h3><p class="small" style="margin:0 0 12px"><span style="color:#8755ff">■</span> Gains &nbsp; <span style="color:#398bff">■</span> Dépenses · 6 derniers mois</p>'+s+'</svg>'+(max?'':'<p class="small">Aucune transaction sur cette période. Ajoutez-en dans Revenus.</p>');
+}
+const avant=window.renderAll;window.renderAll=function(){avant.apply(this,arguments);dessiner()};
+new ResizeObserver(()=>{if(carte.clientWidth)dessiner()}).observe(carte);
+dessiner();
+})();
+</script>
 </body>
 </html>

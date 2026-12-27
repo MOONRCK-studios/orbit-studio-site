@@ -3,8 +3,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ORBIT Studio Mobile</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORBIT Studio — Workspace central</title>
 <style>
 :root{
  --bg:#080910;--panel:#10121e;--panel2:#151827;--line:#25283a;
@@ -1299,50 +1299,6 @@ body.no-ai .sp-ai,body.no-ai #spFix{display:none!important}
 .onb .bar{height:6px;border-radius:6px;background:#ffffff1a;overflow:hidden}.onb .bar i{display:block;height:100%;background:linear-gradient(90deg,#8755ff,#3a7bff)}
 
 </style>
-<style>
-/* Couche mobile : tout est limité à body.m, le Studio ordinateur n'est pas touché */
-body.m{overflow-x:hidden;-webkit-text-size-adjust:100%}
-body.m .app{display:block}
-body.m .sidebar{position:fixed;inset:0 auto 0 0;width:min(82vw,300px)!important;padding:calc(18px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom))!important;transform:translateX(-104%);transition:transform .25s ease;z-index:60;box-shadow:12px 0 40px #000a}
-body.m.menu-open .sidebar{transform:none}
-body.m .brand div:last-child{display:block!important}
-body.m .nav-label{display:block!important}
-body.m .nav button span:last-child{display:inline!important}
-body.m .sidebar-bottom{display:block!important}
-body.m .nav button{justify-content:flex-start!important;padding:13px 12px!important;min-height:46px}
-body.m .m-overlay{position:fixed;inset:0;background:#000a;z-index:55;display:none}
-body.m.menu-open .m-overlay{display:block}
-body.m .main{margin-left:0!important;width:100%!important;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-body.m .topbar{height:56px!important;padding:0 10px!important;gap:8px}
-body.m .breadcrumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
-body.m .orbit-command-trigger span:nth-child(2),body.m .orbit-command-trigger kbd,body.m .orbit-top-workspace{display:none!important}
-body.m .m-burger{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;color:#fff;font-size:20px;cursor:pointer}
-body.m .content{padding:14px!important}
-body.m .stats{grid-template-columns:1fr 1fr!important}
-body.m .project-grid,body.m .two-col,body.m .plans,body.m .products,body.m .orbit-module-grid,body.m .automation-grid,body.m .orbit-dash-hero{grid-template-columns:1fr!important}
-body.m .content table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap}
-body.m input,body.m select,body.m textarea{font-size:16px!important}
-body.m .btn{min-height:42px}
-body.m .modal-backdrop{align-items:flex-end!important;padding:0!important}
-body.m .modal{width:100%!important;max-height:92vh;border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
-/* Studio */
-body.m #studio .studio-body{grid-template-columns:1fr!important}
-body.m #studio .studio-advanced-grid{grid-template-columns:1fr!important}
-body.m .ed-wrap{min-height:340px}
-body.m .ed-gutter,body.m .ed-hl,body.m .ed-wrap #codeEditor{font-size:16px!important}
-body.m #previewFrame{min-height:420px}
-body.m .sp-bar{gap:8px}
-body.m .sp-ai{min-width:100%}
-/* barre d'onglets en bas */
-.m-tabs{display:none}
-body.m .m-tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:10;background:#0b0c14f2;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-body.m .m-tabs button{min-height:58px;background:none;border:0;color:var(--muted);font-size:11px;cursor:pointer;display:grid;place-items:center;align-content:center}
-body.m .m-tabs button span{font-size:19px;line-height:1.1}
-body.m .m-tabs button.on{color:#fff;background:#8755ff26}
-body.m .m-tabs[hidden]{display:none}
-@media(prefers-reduced-motion:reduce){body.m .sidebar{transition:none}}
-
-</style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#080910">
 <meta name="robots" content="noindex">
@@ -1353,7 +1309,7 @@ body.m .m-tabs[hidden]{display:none}
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ORBIT">
 </head>
-<body class="m">
+<body>
 <div class="app">
 <aside class="sidebar">
  <div class="brand"><div class="logo">◉</div><div><strong>ORBIT Studio</strong><small>𝗬𝗢𝗨𝗥 𝗩𝗜𝗦𝗜𝗢𝗡. 𝗬𝗢𝗨𝗥 𝗨𝗡𝗜𝗩𝗘𝗥𝗦𝗘.</small></div></div>
@@ -1617,11 +1573,13 @@ body.m .m-tabs[hidden]{display:none}
 
 <section class="page" id="extensions">
  <h1>Extensions</h1><p>𝗟𝗲𝘀 𝗶𝗻𝘁é𝗴𝗿𝗮𝘁𝗶𝗼𝗻𝘀 𝗾𝘂𝗶 𝗽𝗼𝘂𝗿𝗿𝗼𝗻𝘁 𝗲𝗻𝗿𝗶𝗰𝗵𝗶𝗿 𝗢𝗥𝗕𝗜𝗧 𝗦𝘁𝘂𝗱𝗶𝗼.</p>
- <div class="grid project-grid">
-  <div class="card"><span class="pill">À VENIR</span><h2 style="margin-top:15px">API & intégrations</h2><p>Connectez des services externes à vos applications.</p></div>
-  <div class="card"><span class="pill">À VENIR</span><h2 style="margin-top:15px">Bibliothèque UI</h2><p>Ajoutez des composants et des modèles à vos projets.</p></div>
-  <div class="card"><span class="pill">À VENIR</span><h2 style="margin-top:15px">Connecteurs</h2><p>Préparez des connexions avec vos outils favoris.</p></div>
- </div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px">
+  <div class="card"><h3>Formulaires</h3><p class="muted">Recevoir des messages depuis ton site.</p><button class="btn" disabled>Bientôt</button></div>
+  <div class="card"><h3>Réservations</h3><p class="muted">Laisser choisir un créneau.</p><button class="btn" disabled>Bientôt</button></div>
+  <div class="card"><h3>Blog</h3><p class="muted">Publier des articles.</p><button class="btn" disabled>Bientôt</button></div>
+  <div class="card"><h3>Newsletter</h3><p class="muted">Partager tes nouveautés.</p><button class="btn" disabled>Bientôt</button></div>
+  <div class="card"><h3>Statistiques</h3><p class="muted">Voir les visites de ton site.</p><button class="btn" disabled>Bientôt</button></div>
+</div>
 </section>
 
 <section class="page" id="pricing">
@@ -1953,9 +1911,10 @@ function showOrbitAuth(messageText = "") {
       }
 
       if (!document.getElementById("orbit-auth-age").checked) {
-        feedback("Cochez la case d'âge pour continuer.");
+        feedback("Cochez la case d'âge pour créer un compte.");
         return;
       }
+
       feedback("Création du compte…");
 
       const { data, error } = await orbitSupabase.auth.signUp({
@@ -1990,7 +1949,7 @@ function showOrbitAuth(messageText = "") {
 
     document.getElementById("orbit-auth-google").onclick = async () => {
       if (!document.getElementById("orbit-auth-age").checked) {
-        feedback("Cochez la case d'âge pour continuer.");
+        feedback("Cochez la case d'âge pour continuer avec Google.");
         return;
       }
       const { error } = await orbitSupabase.auth.signInWithOAuth({
@@ -3386,34 +3345,6 @@ if(set){
 })();
 
 </script>
-<script>
-/* Couche mobile : menu en tiroir, barre d'onglets en bas. Le reste de l'application est inchangé. */
-(function(){
-document.body.classList.add("m");
-const topbar=document.querySelector(".topbar");if(!topbar)return;
-const set=o=>{document.body.classList.toggle("menu-open",o);burger.setAttribute("aria-expanded",o)};
-const burger=document.createElement("button");burger.className="m-burger";burger.type="button";burger.textContent="☰";
-burger.setAttribute("aria-label","Ouvrir le menu");burger.setAttribute("aria-expanded","false");
-topbar.insertBefore(burger,topbar.firstChild);
-burger.onclick=()=>set(!document.body.classList.contains("menu-open"));
-const ov=document.createElement("div");ov.className="m-overlay";ov.onclick=()=>set(false);document.body.appendChild(ov);
-const bar=document.createElement("nav");bar.className="m-tabs";bar.setAttribute("aria-label","Navigation rapide");
-[["dashboard","⌂","Accueil"],["projects","▦","Projets"],["studio","✱","Studio"],["ai","✧","Assistant"]].forEach(([p,i,l])=>{
- const b=document.createElement("button");b.type="button";b.dataset.page=p;b.innerHTML="<span>"+i+"</span>"+l;b.onclick=()=>go(p);bar.appendChild(b);
-});
-const m=document.createElement("button");m.type="button";m.innerHTML="<span>☰</span>Menu";m.onclick=()=>set(true);bar.appendChild(m);
-document.body.appendChild(bar);
-const mark=p=>bar.querySelectorAll("button[data-page]").forEach(b=>b.classList.toggle("on",b.dataset.page===p));
-mark("dashboard");
-const og=window.go;
-window.go=function(p){const r=og.apply(this,arguments);set(false);mark(p);window.scrollTo(0,0);return r};
-document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false)});
-/* la barre se cache quand le clavier est ouvert */
-document.addEventListener("focusin",e=>{if(e.target.matches("input,textarea,select"))bar.hidden=true});
-document.addEventListener("focusout",()=>{setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))bar.hidden=false},150)});
-})();
-
-</script>
 <div class="orbit-modal-backdrop" id="invoiceModal" hidden onclick="if(event.target===this)closeInvoiceModal()">
  <div class="orbit-invoice-modal" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle">
   <div class="orbit-modal-header"><div><span class="orbit-modal-tag">ORBIT BUSINESS</span><h2 id="invoiceModalTitle">Créer une facture</h2><p>Renseignez l'émetteur, le client et les prestations.</p></div><button class="orbit-close" type="button" onclick="closeInvoiceModal()">×</button></div>
@@ -3607,6 +3538,33 @@ document.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&e
 
 
 </script>
+<style>
+  html[data-theme="light"]{filter:invert(1) hue-rotate(180deg);background:#000}
+  html[data-theme="light"] img,
+  html[data-theme="light"] video,
+  html[data-theme="light"] iframe{filter:invert(1) hue-rotate(180deg)}
+   #theme-btn{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+    z-index:999;width:34px;height:34px;padding:0;border-radius:50%;border:0;
+    background:#7b4dff;cursor:pointer;font-size:0;opacity:.85}
+  #theme-btn::after{content:"◐";font-size:18px;color:#fff}
+</style>
+<button id="theme-btn" type="button"></button>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById('theme-btn');
+  function apply(theme) {
+    root.setAttribute('data-theme', theme);
+    btn.textContent = theme === 'light' ? 'Mode sombre' : 'Mode clair';
+    try { localStorage.setItem('orbit-theme', theme); } catch (e) {}
+  }
+  var saved = 'dark';
+  try { saved = localStorage.getItem('orbit-theme') || 'dark'; } catch (e) {}
+  apply(saved);
+  btn.addEventListener('click', function () {
+    apply(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+  });
+})();
+</script>
 <script>
 /* Studio visuel : blocs séparés, textes un par un, couleurs respectées, style du projet, annuler, dupliquer. */
 (function(){
@@ -3695,7 +3653,7 @@ const I={'＋':plus,'+':plus,'⌕':c(11,11,7)+p('m20 20-4-4'),'▦':grille,'⊞'
 '✳':p('m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16'),'▶':p('M7 4l13 8-13 8z'),'▷':p('M7 4l13 8-13 8z'),'✦':r(3,4,18,9)+p('M5 17h14M8 21h8'),
 '≡':p('M4 6h16M4 12h16M4 18h10'),'▣':r(3,7,18,10)+p('M8 12h8'),'▧':r(3,3,18,18)+c(9,9,2)+p('m21 15-5-5L5 21'),'▱':r(3,3,18,6)+r(3,13,18,8),
 'T':p('M5 6V4h14v2M12 4v16M9 20h6'),'↶':p('M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3'),'↷':p('m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3'),
-'⬇':p('M12 3v12m-5-5 5 5 5-5M4 21h16'),'⋯':p('M5 12h.01M12 12h.01M19 12h.01'),'↑':p('M12 19V5m-6 6 6-6 6 6'),'↓':p('M12 5v14m-6-6 6 6 6-6'),'✓':p('m5 12 5 5 9-10'),'☰':p('M4 7h16M4 12h16M4 17h16'),'✱':p('m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16'),'⌘':p('m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16')};
+'⬇':p('M12 3v12m-5-5 5 5 5-5M4 21h16'),'⋯':p('M5 12h.01M12 12h.01M19 12h.01'),'↑':p('M12 19V5m-6 6 6-6 6 6'),'↓':p('M12 5v14m-6-6 6 6 6-6'),'✓':p('m5 12 5 5 9-10'),'⌘':p('m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16')};
 const svg=k=>`<svg class="oi" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const hors='#builderCanvas,textarea,script,style,pre,code,kbd,svg,iframe,.oi-w';
 function passer(){
@@ -3718,12 +3676,6 @@ let prevu=false;new MutationObserver(()=>{if(!prevu){prevu=true;requestAnimation
 passer();
 })();
 </script>
-<style>
-body.m #builderInspector{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px}
-body.m #builderInspector .field,body.m #builderInspector p{grid-column:1/-1;margin:0}
-body.m #builderInspector textarea{width:100%}
-body.m #builderInspector [data-a="ok"]{grid-column:1/-1}
-</style>
 <script>
 /* Limites par formule. Désactivées tant que app_settings.limits_enabled vaut false dans Supabase.
    Aperçu pour tester : ajoutez ?apercu=Free, Premium ou Ultimate à l'adresse. */
@@ -3762,6 +3714,31 @@ async function lire(){
 orbitSupabase?.auth.onAuthStateChange(()=>setTimeout(lire,0));
 const page=document.getElementById('pricing');
 if(page){const n=document.createElement('p');n.className='small';n.textContent='Pendant la phase de test, toutes les fonctions disponibles sont gratuites. Certaines pourront devenir payantes.';page.prepend(n)}
+})();
+</script>
+<script>
+/* Analytics : gains et dépenses des 6 derniers mois, à partir des transactions saisies. */
+(function(){
+const page=document.getElementById('analytics'); if(!page)return;
+const carte=document.createElement('div');carte.className='card';carte.style.cssText='margin:16px 0;padding:18px';
+page.append(carte);
+const eur=v=>v.toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+function dessiner(){
+ const d=new Date(), mois=[];
+ for(let i=5;i>=0;i--){const m=new Date(d.getFullYear(),d.getMonth()-i,1);mois.push({c:String(m.getMonth()+1).padStart(2,'0')+'/'+m.getFullYear(),n:m.toLocaleDateString('fr-FR',{month:'short'}),g:0,d:0})}
+ (state.revenues||[]).forEach(t=>{const m=mois.find(m=>String(t.date).slice(3)===m.c);if(m)m[t.type==='gain'?'g':'d']+=Number(t.amount)||0});
+ const max=Math.max(...mois.map(m=>Math.max(m.g,m.d)));
+ const W=Math.max(300,Math.min(900,(carte.clientWidth||600)-36)),H=230,x0=58,pas=(W-x0)/6,l=Math.min(22,pas*.32),y=v=>190-v/(max||1)*170;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gains et dépenses des six derniers mois" style="font:12px system-ui;fill:#b0aec6">`;
+ for(const f of max?[0,.5,1]:[0])s+=`<line x1="${x0}" x2="${W}" y1="${y(max*f)}" y2="${y(max*f)}" stroke="#ffffff1f"/><text x="${x0-8}" y="${y(max*f)+4}" text-anchor="end">${eur(max*f)}</text>`;
+ mois.forEach((m,i)=>{const c=x0+pas*(i+.5);
+  [['g','#8755ff',-l-1,'Gains'],['d','#398bff',1,'Dépenses']].forEach(([k,col,dx,nom])=>{if(m[k])s+=`<rect x="${c+dx}" y="${y(m[k])}" width="${l}" height="${190-y(m[k])}" rx="4" fill="${col}"><title>${nom} ${m.c} : ${eur(m[k])}</title></rect>`});
+  s+=`<text x="${c}" y="212" text-anchor="middle">${m.n}</text>`});
+ carte.innerHTML='<h3 style="margin:0 0 4px">Gains et dépenses</h3><p class="small" style="margin:0 0 12px"><span style="color:#8755ff">■</span> Gains &nbsp; <span style="color:#398bff">■</span> Dépenses · 6 derniers mois</p>'+s+'</svg>'+(max?'':'<p class="small">Aucune transaction sur cette période. Ajoutez-en dans Revenus.</p>');
+}
+const avant=window.renderAll;window.renderAll=function(){avant.apply(this,arguments);dessiner()};
+new ResizeObserver(()=>{if(carte.clientWidth)dessiner()}).observe(carte);
+dessiner();
 })();
 </script>
 </body>
