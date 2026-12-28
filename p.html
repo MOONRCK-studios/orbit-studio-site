@@ -16,7 +16,7 @@ iframe{flex:1;border:0;width:100%;background:#fff}form{display:flex;gap:8px;padd
 <header><span>Page créée par un utilisateur · <a href="index.html">ORBIT Studio</a></span><button id="s">Signaler</button></header>
 <form id="f" hidden><input id="r" minlength="3" maxlength="500" placeholder="Pourquoi signaler cette page ?" required><button>Envoyer</button></form>
 <p id="m" style="padding:0 14px" role="status">Chargement…</p>
-<iframe id="v" sandbox="allow-scripts" title="Page publiée" hidden></iframe>
+<iframe id="v" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" title="Page publiée" hidden></iframe>
 <script>
 const API="https://owipxobkwbplwoowppkf.supabase.co/rest/v1/", H={apikey:"sb_publishable_lwV5ASO34nbYtjY4JSK0IA_G1Iimypl","Content-Type":"application/json"};
 const slug=new URLSearchParams(location.search).get("s")||"", $=i=>document.getElementById(i);

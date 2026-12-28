@@ -3869,77 +3869,59 @@ annonce:['Bandeau d’annonce','Une annonce en haut de page, que l’on peut fer
 compte:['Compte à rebours','Jours restants avant un lancement (date modifiable).',()=>`<p data-ext="compte" data-date="${new Date(Date.now()+30*864e5).toISOString().slice(0,10)}" style="text-align:center;font-size:24px;padding:16px">Lancement bientôt</p>`+js('compte','var p=document.querySelector("p[data-ext=compte]"),n=Math.ceil((new Date(p.dataset.date)-new Date())/864e5);p.textContent=n>0?"Lancement dans "+n+" jour"+(n>1?"s":""):"C’est lancé !"')],
 faq:['Questions fréquentes','Deux questions dépliables à personnaliser.',()=>'<section data-ext="faq" style="padding:16px"><h2>Questions fréquentes</h2><details><summary>Votre première question ?</summary><p>Votre réponse.</p></details><details><summary>Votre deuxième question ?</summary><p>Votre réponse.</p></details></section>'],
 annee:['Pied de page daté','© avec l’année mise à jour toute seule.',()=>'<footer data-ext="annee" style="text-align:center;padding:16px;opacity:.7">© <span></span> Mon projet</footer>'+js('annee','document.querySelector("footer[data-ext=annee] span").textContent=new Date().getFullYear()')]};
-let choisi=null;
+let choisi=null,cat='Tout',rapport='';
+const g=(p)=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
+const sec=(id,h)=>`<section data-ext="${id}" style="padding:24px 16px;max-width:720px;margin:auto">${h}</section>`;
+const boite='border:1px solid #8755ff66;border-radius:14px;padding:14px';
+const grille=h=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">${h}</div>`;
+Object.assign(X,{
+menu:['Menu de navigation','Des liens vers les parties de votre page.',()=>'<nav data-ext="menu" style="order:-2;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;padding:14px"><a href="#accueil" style="color:inherit">Accueil</a><a href="#tarifs" style="color:inherit">Tarifs</a><a href="#contact" style="color:inherit">Contact</a></nav>'],
+contact:['Bloc contact','Un bouton e-mail et vos coordonnées.',()=>`<section data-ext="contact" id="contact" style="padding:24px 16px;text-align:center"><h2>Contact</h2><p>Une question ? Écrivez-nous.</p><a href="mailto:vous@exemple.com" target="_blank" rel="noopener" style="display:inline-block;${boite};color:inherit">Envoyer un e-mail</a></section>`],
+reseaux:['Réseaux sociaux','Vos liens Instagram, TikTok et YouTube.',()=>sec('reseaux','<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">'+[['Instagram','https://instagram.com/'],['TikTok','https://tiktok.com/'],['YouTube','https://youtube.com/']].map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener" style="${boite};color:inherit;text-decoration:none">${n}</a>`).join('')+'</div>')],
+horaires:['Horaires','Un tableau d’ouverture à personnaliser.',()=>sec('horaires','<h2>Horaires</h2>'+[['Lundi au vendredi','9 h – 18 h'],['Samedi','10 h – 16 h'],['Dimanche','Fermé']].map(([a,b])=>`<p style="display:flex;justify-content:space-between;border-bottom:1px solid #8755ff44;padding-bottom:8px"><span>${a}</span><span>${b}</span></p>`).join(''))],
+tarifs:['Grille de tarifs','Trois offres côte à côte.',()=>`<section data-ext="tarifs" id="tarifs" style="padding:24px 16px"><h2 style="text-align:center">Tarifs</h2>${grille([['Essentiel','10 €'],['Confort','25 €'],['Premium','50 €']].map(([n,p])=>`<div style="${boite};text-align:center"><h3>${n}</h3><p style="font-size:28px">${p}</p></div>`).join(''))}</section>`],
+galerie:['Galerie','Six cadres prêts pour vos photos.',()=>sec('galerie','<h2>Galerie</h2>'+grille([1,2,3,4,5,6].map(i=>`<div style="aspect-ratio:1;border-radius:14px;background:linear-gradient(${i*55}deg,#8755ff,#398bff);display:grid;place-items:center;color:#fff">Photo ${i}</div>`).join('')))],
+progression:['Barre de lecture','Montre la progression dans la page.',()=>'<div data-ext="progression" style="position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,#8755ff,#398bff);z-index:100"></div>'+js('progression','var b=document.querySelector("div[data-ext=progression]");addEventListener("scroll",function(){var h=document.documentElement.scrollHeight-innerHeight;b.style.width=(h>0?scrollY/h*100:0)+"%"})')],
+apparition:['Apparition douce','Les sections apparaissent au défilement.',()=>js('apparition','if(!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var o=new IntersectionObserver(function(l){l.forEach(function(e){if(e.isIntersecting){e.target.animate([{opacity:0,transform:"translateY(24px)"},{opacity:1,transform:"none"}],600);o.unobserve(e.target)}})});document.querySelectorAll("section").forEach(function(s){o.observe(s)})')]});
+const CATS={Contenu:[['contact','M3 5h18v14H3zM3 7l9 6 9-6'],['tarifs','M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01'],['galerie','M3 3h18v18H3zM21 15l-5-5L5 21M9 9h.01'],['horaires','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'],['faq','M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.01'],['reseaux','M18 5h.01M6 12h.01M18 19h.01M7 11l10-5M7 13l10 5'],['annee','M4 17h16M4 7h16v13H4z']],
+Navigation:[['menu','M4 7h16M4 12h16M4 17h16'],['haut','M12 19V5m-6 6 6-6 6 6']],
+Effets:[['annonce','M4 10v4h3l8 4V6l-8 4zM19 9a4 4 0 0 1 0 6'],['compte','M12 8v5l3 2M9 2h6M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z'],['theme','M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z'],['progression','M4 12h16M4 12h9M4 8h16v8H4z'],['apparition','M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z']]};
+const themes={violet:['Nuit violette','#0e0c1d','#f4f1ff','#8755ff'],ocean:['Océan','#07192b','#eaf6ff','#398bff'],clair:['Clair','#ffffff','#1c1b29','#6d3df5'],sable:['Sable','#faf3e7','#3a2f22','#b4622d']};
+const st2=document.createElement('style');st2.textContent='#mx .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:12px}#mx .x{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;padding:14px;margin:0;align-content:start}#mx .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#8755ff33,#398bff33);color:#c3acff;grid-row:span 2}#mx h3{margin:0;font-size:15px}#mx .x p{margin:0}#mx .x button{grid-column:1/-1;margin-top:8px;width:100%}#mx .f{display:flex;gap:8px;overflow-x:auto;margin:12px 0}#mx .f button{flex:none}#mx h4{margin:22px 0 10px}';document.head.append(st2);
 const projet=()=>state.projects.find(p=>String(p.id)===choisi)||state.projects[0];
 const present=(h,id)=>h.includes(`data-ext="${id}"`);
-function retirer(h,id){
- const d=new DOMParser().parseFromString(h,'text/html');
- d.querySelectorAll(`[data-ext="${id}"]`).forEach(e=>e.remove());
- return /<!doctype|<html[\s>]/i.test(h)?'<!DOCTYPE html>\n'+d.documentElement.outerHTML:d.head.innerHTML+d.body.innerHTML;
-}
+function retirer(h,id){const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll(`[data-ext="${id}"]`).forEach(e=>e.remove());return /<!doctype|<html[\s>]/i.test(h)?'<!DOCTYPE html>\n'+d.documentElement.outerHTML:d.head.innerHTML+d.body.innerHTML}
+function poser(h,id){const x=X[id][2]();
+ if(id==='menu'||id==='annonce'){const m=h.match(/<main[^>]*>|<body[^>]*>/i);return m?h.replace(m[0],()=>m[0]+x):x+h}
+ const fin=/<\/main>/i.test(h)?/<\/main>/i:/<\/body>/i;return fin.test(h)?h.replace(fin,m=>x+m):h+x}
+function ecrire(p,f,v){p.files[f]=v;p.updated=Date.now();saveState();if(String(currentProjectId)===String(p.id)){if(currentFile===f)$("codeEditor").value=v;runPreview()}}
+function verifier(p){const d=new DOMParser().parseFromString(p.files['index.html']||'','text/html'),pb=[],n=d.querySelectorAll('h1').length;
+ if(n!==1)pb.push(n?'Plusieurs grands titres : gardez-en un seul.':'Aucun grand titre.');
+ if(d.querySelector('img:not([alt])'))pb.push('Une image n’a pas de description.');
+ if([...d.querySelectorAll('a')].some(a=>['','#'].includes((a.getAttribute('href')||'').trim())))pb.push('Un lien ne mène nulle part.');
+ if(/vous@exemple\.com|Votre (première|deuxième) question|votre annonce/.test(d.body.innerHTML))pb.push('Du texte d’exemple reste à remplacer.');
+ return pb.length?pb.join(' '):'Aucun problème détecté par ces vérifications.'}
 function afficher(){
  const p=projet();
  if(!p){z.innerHTML='<div class="card" style="padding:16px">Créez d’abord un projet pour y installer des extensions.</div>';return}
  choisi=String(p.id);const h=p.files['index.html']||'';
- z.innerHTML=`<label class="small">Projet</label><select aria-label="Projet" style="width:100%;padding:10px;margin:6px 0 16px;border-radius:10px;background:#0b0c14;color:inherit">${state.projects.map(x=>`<option value="${E(String(x.id))}" ${String(x.id)===choisi?'selected':''}>${E(x.name)}</option>`).join('')}</select>`
- +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:14px">'
- +Object.entries(X).map(([id,[nom,desc]])=>`<div class="card" style="padding:16px;margin:0"><h3>${nom}</h3><p class="small">${desc}</p><button class="btn ${present(h,id)?'':'primary'}" data-id="${id}">${present(h,id)?'Retirer':'Installer'}</button></div>`).join('')+'</div>';
+ const carte=([id,ic])=>{const [nom,desc]=X[id],on=present(h,id);return `<div class="card x"><span class="ic">${g(ic)}</span><h3>${nom}${on?' ✓':''}</h3><p class="small">${desc}</p><button class="btn ${on?'':'primary'}" data-id="${id}">${on?'Retirer':'Installer'}</button></div>`};
+ const inst=Object.values(CATS).flat().filter(([id])=>present(h,id));
+ let c=`<select aria-label="Projet" style="width:100%;padding:12px;border-radius:12px;background:#0b0c14;color:inherit">${state.projects.map(x=>`<option value="${E(String(x.id))}" ${String(x.id)===choisi?'selected':''}>${E(x.name)}</option>`).join('')}</select><div class="f">${['Tout','Installées','Contenu','Navigation','Effets','Outils'].map(n=>`<button class="btn ${cat===n?'primary':''}" data-cat="${n}">${n}${n==='Installées'?' ('+inst.length+')':''}</button>`).join('')}</div>`;
+ if(cat==='Installées')c+=inst.length?`<div class="g">${inst.map(carte).join('')}</div>`:'<p class="small">Aucune extension installée sur ce projet.</p>';
+ else for(const [n,l] of Object.entries(CATS))if(cat==='Tout'||cat===n)c+=`<h4>${n}</h4><div class="g">${l.map(carte).join('')}</div>`;
+ if(cat==='Tout'||cat==='Outils')c+=`<h4>Outils</h4><div class="g"><div class="card x"><span class="ic">${g('M12 3a9 9 0 1 0 0 18c2 0 1-3 3-3h3a3 3 0 0 0 3-3c0-7-4-12-9-12zM7 11h.01M11 7h.01M16 9h.01')}</span><h3>Thèmes de couleurs</h3><p class="small">Habillez votre projet.</p><div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${Object.entries(themes).map(([id,t])=>`<button class="btn" data-th="${id}" style="width:auto;margin:0;background:${t[1]};color:${t[2]};border:2px solid ${t[3]}">${t[0]}</button>`).join('')}<button class="btn" data-th="" style="width:auto;margin:0">Retirer</button></div></div><div class="card x"><span class="ic">${g('m5 12 5 5 9-10')}</span><h3>Vérificateur</h3><p class="small">${E(rapport||'Repérez les oublis avant de publier.')}</p><button class="btn primary" data-verif="1">Vérifier</button></div></div>`;
+ z.innerHTML=c;
 }
-z.addEventListener('change',e=>{choisi=e.target.value;afficher()});
-z.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;
- const p=projet(), id=b.dataset.id, h=p.files['index.html']||'', la=present(h,id);
- let n;if(la)n=retirer(h,id);else{const bloc='\n'+X[id][2]();const i=h.lastIndexOf('</body>');n=i<0?h+bloc:h.slice(0,i)+bloc+h.slice(i)}
- n=la?n.trimEnd():n;p.files['index.html']=n;p.updated=Date.now();saveState();
- if(currentProject()?.id===p.id){if(currentFile==='index.html')$('codeEditor').value=n;runPreview()}
- afficher();toast(la?'Extension retirée.':'Extension installée dans '+p.name+'.');
-});
-new MutationObserver(()=>{if(page.classList.contains('active'))afficher()}).observe(page,{attributes:true,attributeFilter:['class']});
-const avant=window.renderAll;window.renderAll=function(){avant.apply(this,arguments);afficher()};
-afficher();
-})();
-</script>
-<script>
-/* Extensions : thèmes de couleurs et vérificateur de page. */
-(function(){
-const page=document.getElementById('extensions'); if(!page)return;
-const z=document.createElement('div');z.style.cssText='margin-top:16px';z.style.setProperty('display','block','important');page.append(z);
-const E=escapeHTML; let on={}, choisi=null, rapport='';
-try{on=JSON.parse(localStorage.getItem('orbitExtensions'))||{}}catch(e){}
-const themes={violet:['Nuit violette','#0e0c1d','#f4f1ff','#8755ff'],ocean:['Océan','#07192b','#eaf6ff','#398bff'],clair:['Clair','#ffffff','#1c1b29','#6d3df5'],sable:['Sable','#faf3e7','#3a2f22','#b4622d']};
-const ext=[['themes','Thèmes de couleurs','Habillez un projet en un clic.'],['verif','Vérificateur de page','Repérez les oublis avant de publier.']];
-function ecrire(p,f,v){p.files[f]=v;p.updated=Date.now();saveState();if(String(currentProjectId)===String(p.id)){if(currentFile===f)$("codeEditor").value=v;runPreview()}}
-const sansTheme=c=>c.replace(/\n?\/\* orbit-theme \*\/[\s\S]*?\/\* fin-theme \*\//g,'');
-function outil(k){
- if(k==='themes')return Object.entries(themes).map(([id,t])=>`<button class="btn" data-theme-id="${id}" style="margin:4px;background:${t[1]};color:${t[2]};border:2px solid ${t[3]}">${t[0]}</button>`).join('')+'<button class="btn" data-theme-id="" style="margin:4px">Retirer le thème</button>';
- return '<button class="btn primary" data-verif="1">Vérifier le projet</button>'+rapport;
-}
-function afficher(){
- const ps=state.projects;
- if(!ps.some(p=>String(p.id)===choisi))choisi=ps[0]?String(ps[0].id):null;
- const commun=document.querySelector('#mx select'); if(commun&&commun.value)choisi=commun.value;
- z.innerHTML=(ps.length?`<label class="small" ${commun?'hidden':''}>Projet à modifier<select style="display:block;width:100%;padding:10px;margin:6px 0 14px;border-radius:10px;background:#0b0c14;color:inherit">${ps.map(p=>`<option value="${E(String(p.id))}" ${String(p.id)===choisi?'selected':''}>${E(p.name)}</option>`).join('')}</select></label>`:'<p class="small">Créez un projet pour utiliser les extensions.</p>')
- +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px">'+ext.map(([k,n,d])=>`<div class="card" style="padding:16px;margin:0"><h3>${n}</h3><p class="small">${d}</p><button class="btn ${on[k]?'':'primary'}" data-ext="${k}">${on[k]?'Désactiver':'Activer'}</button>${on[k]&&ps.length?`<div style="margin-top:12px">${outil(k)}</div>`:''}</div>`).join('')+'</div>';
-}
-function verifier(p){
- const d=new DOMParser().parseFromString(p.files['index.html']||'','text/html'), pb=[];
- const h1=d.querySelectorAll('h1').length;
- if(h1!==1)pb.push(h1?'Plusieurs grands titres (h1) : gardez-en un seul.':'Aucun grand titre (h1).');
- if(d.querySelector('img:not([alt])'))pb.push('Une image n’a pas de description (attribut alt).');
- if([...d.querySelectorAll('a')].some(a=>['','#'].includes((a.getAttribute('href')||'').trim())))pb.push('Un lien ne mène nulle part.');
- if(/vous@exemple\.com|Votre question|Votre nom/.test(d.body.textContent+d.body.innerHTML))pb.push('Il reste du texte d’exemple à remplacer.');
- return pb.length?'<ul>'+pb.map(x=>`<li>${x}</li>`).join('')+'</ul>':'<p>Aucun problème détecté par ces vérifications.</p>';
-}
-page.addEventListener('change',e=>{if(e.target.matches('#mx select')){choisi=e.target.value;rapport='';afficher()}});
-z.addEventListener('change',e=>{if(e.target.matches('select')){choisi=e.target.value;rapport='';afficher()}});
-z.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset, p=state.projects.find(p=>String(p.id)===choisi);
- if(d.ext){on[d.ext]=!on[d.ext];try{localStorage.setItem('orbitExtensions',JSON.stringify(on))}catch(x){}}
- else if(!p)return;
- else if(d.themeId!==undefined){let css=sansTheme(p.files['style.css']||'');const t=themes[d.themeId];
-  if(t)css+=`\n/* orbit-theme */\nbody{background:${t[1]};color:${t[2]};font-family:system-ui,sans-serif}h1,h2,h3,a{color:${t[3]}}.card{background:${t[3]}22}.btn,button{background:${t[3]};color:#fff}\n/* fin-theme */`;
+z.addEventListener('change',e=>{choisi=e.target.value;rapport='';afficher()});
+z.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,p=projet();
+ if(d.cat)cat=d.cat;
+ else if(d.id){const h=p.files['index.html']||'',on=present(h,d.id);ecrire(p,'index.html',on?retirer(h,d.id):poser(h,d.id));toast(on?'Extension retirée.':'Extension installée. Personnalisez-la dans le Studio.')}
+ else if(d.th!==undefined){let css=(p.files['style.css']||'').replace(/\n?\/\* orbit-theme \*\/[\s\S]*?\/\* fin-theme \*\//g,'');const t=themes[d.th];
+  if(t)css+=`\n/* orbit-theme */\nbody{background:${t[1]};color:${t[2]};font-family:system-ui,sans-serif}h1,h2,h3{color:${t[3]}}.card{background:${t[3]}22}.btn{background:${t[3]};color:#fff}\n/* fin-theme */`;
   ecrire(p,'style.css',css);toast(t?'Thème appliqué.':'Thème retiré.')}
  else if(d.verif)rapport=verifier(p);
- afficher();
-});
+ afficher()});
 new MutationObserver(()=>{if(page.classList.contains('active')){rapport='';afficher()}}).observe(page,{attributes:true,attributeFilter:['class']});
 afficher();
 })();
