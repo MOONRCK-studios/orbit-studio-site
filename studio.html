@@ -1603,7 +1603,7 @@ body.no-ai .sp-ai,body.no-ai #spFix{display:none!important}
    <div class="card plan featured plan-premium">
     <span class="ribbon">LE PLUS POPULAIRE</span><span class="plan-kicker">POUR ALLER PLUS LOIN</span><h2>Premium</h2>
     <p class="muted">Plus de confort et de possibilités pour développer vos projets.</p>
-    <div class="plan-price" data-month="19,99" data-year="239,99">19,99 €<small>/mois</small></div>
+    <div class="plan-price" data-month="19,99" data-year="150,99">19,99 €<small>/mois</small></div>
     <span class="muted">Mensuel ou annuel</span>
     <ul><li>Tout ce qui est inclus dans Free</li><li>Accès aux futures fonctions Premium</li><li>Plus de possibilités pour votre espace</li><li>Une expérience de travail enrichie</li></ul>
     <button class="btn primary" onclick="choosePlan('Premium')">Découvrir Premium</button>
@@ -1611,7 +1611,7 @@ body.no-ai .sp-ai,body.no-ai #spFix{display:none!important}
    <div class="card plan plan-ultimate">
     <span class="plan-kicker">POUR LES AMBITIEUX</span><h2>Ultimate</h2>
     <p class="muted">L'expérience ORBIT la plus complète pour vos ambitions.</p>
-    <div class="plan-price" data-month="39,99" data-year="449,99">39,99 €<small>/mois</small></div>
+    <div class="plan-price" data-month="39,99" data-year="299,99">39,99 €<small>/mois</small></div>
     <span class="muted">Mensuel ou annuel</span>
     <ul><li>Tout ce qui est inclus dans Premium</li><li>Accès prioritaire aux futures nouveautés</li><li>Capacités avancées prévues pour Ultimate</li><li>Un espace conçu pour évoluer</li></ul>
     <button class="btn ultimate-btn" onclick="choosePlan('Ultimate')">Découvrir Ultimate</button>
@@ -3967,6 +3967,83 @@ z.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  renderAll();toast('Projet « '+p.n+' » ajouté à vos projets.');
 });
 afficher();
+})();
+</script>
+<script>
+/* Automatisations : « Quand » + « Alors ». Elles s'exécutent dans ce navigateur, pendant que l'application est ouverte. */
+(function(){
+const page=document.getElementById('automations'); if(!page)return;
+[...page.children].forEach(e=>e.hidden=true);
+const z=document.createElement('div');z.id='au';z.style.setProperty('display','block','important');page.append(z);
+const st=document.createElement('style');st.textContent='#automations>:not(#au){display:none!important}#au .card{padding:16px;margin:12px 0}#au label{display:block;margin:10px 0 4px;font-size:13px}#au input,#au select,#au textarea{width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #ffffff2a;background:#0b0c14;color:inherit;font:inherit}#au .b{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#au p{overflow-wrap:anywhere}';document.head.append(st);
+const E=escapeHTML, uid=()=>'f'+Date.now()+Math.random().toString(16).slice(2,6);
+const QUAND={manuel:'Quand je clique sur « Exécuter »',projet:'Quand je crée un projet',gain:'Quand j’ajoute un gain',depense:'Quand j’ajoute une dépense'};
+const ALORS={gain:'Ajouter un gain dans Revenus',depense:'Ajouter une dépense dans Revenus',discord:'Envoyer un message sur Discord',message:'Afficher un rappel à l’écran'};
+const hook=/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[\w-]+$/;
+let vus={};
+const photo=()=>{vus={projet:new Set((state.projects||[]).map(x=>x.id)),rev:new Set((state.revenues||[]).map(x=>x.id))}};
+const eur=v=>Number(v).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+async function executer(f,contexte){
+ const texte=(f.text||'').replaceAll('{nom}',contexte||'');
+ let resultat='Fait';
+ try{
+  if(f.do==='gain'||f.do==='depense'){
+   const id=uid();state.revenues=state.revenues||[];
+   state.revenues.unshift({id,auto:true,type:f.do,amount:Number(f.amount),date:new Date().toLocaleDateString('fr-FR'),label:texte||f.name});
+   saveState();if(!state.revenues.some(x=>x.id===id))throw Error('Limite de la formule atteinte');
+  }else if(f.do==='discord'){
+   if(!hook.test(f.webhook))throw Error('Adresse Discord invalide');
+   const r=await fetch(f.webhook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:texte.slice(0,1900),allowed_mentions:{parse:['users']}})});
+   if(!r.ok)throw Error('Discord a refusé le message');
+  }else toast('Rappel : '+texte);
+ }catch(e){resultat='Échec : '+(e.message||'envoi impossible')}
+ f.history=[{at:Date.now(),resultat},...(f.history||[])].slice(0,5);
+ saveState();renderAll();
+ if(resultat!=='Fait'||f.do!=='message')toast(f.name+' : '+resultat);
+}
+const declencher=(quand,nom)=>(state.flows||[]).filter(f=>f.v===2&&f.active&&f.when===quand).forEach((f,i)=>setTimeout(()=>executer(f,nom),300+i*400));
+const sauver=window.saveState, dessiner=window.renderAll;
+window.saveState=function(){
+ sauver.apply(this,arguments);
+ const np=(state.projects||[]).filter(x=>!vus.projet.has(x.id)), nr=(state.revenues||[]).filter(x=>!vus.rev.has(x.id));
+ const unP=np.length===1&&state.projects.length===vus.projet.size+1, unR=nr.length===1&&state.revenues.length===vus.rev.size+1;
+ photo();
+ if(unP)declencher('projet',np[0].name);
+ if(unR&&!nr[0].auto)declencher(nr[0].type==='gain'?'gain':'depense',nr[0].label);
+};
+window.renderAll=function(){dessiner.apply(this,arguments);photo();liste()};
+const options=o=>Object.entries(o).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+z.innerHTML=`<h1>Automatisations</h1><p class="small">Choisissez quand elle s’exécute et ce qu’elle fait. Elles fonctionnent pendant que l’application est ouverte.</p>
+<form class="card"><h3>Nouvelle automatisation</h3>
+<label>Nom</label><input name="nom" maxlength="60" required placeholder="Ex. : 5 € par nouveau projet">
+<label>Quand l’exécuter ?</label><select name="quand">${options(QUAND)}</select>
+<label>Que doit-elle faire ?</label><select name="alors">${options(ALORS)}</select>
+<div data-pour="gain depense"><label>Montant en euros</label><input name="montant" type="number" min="0.01" step="0.01" value="5"></div>
+<div data-pour="discord"><label>Adresse du webhook Discord</label><input name="webhook" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/…"><p class="small">Dans Discord : paramètres du salon → Intégrations → Webhooks. Gardez cette adresse secrète. Pour mentionner quelqu’un, écrivez &lt;@identifiant&gt; dans le message.</p></div>
+<label data-t></label><textarea name="texte" maxlength="500" rows="2"></textarea><p class="small">{nom} est remplacé par le nom du projet ou de la transaction.</p>
+<div class="b"><button class="btn primary">Créer</button></div></form><div data-liste></div>`;
+const f=z.querySelector('form'), L=z.querySelector('[data-liste]');
+function champs(){const a=f.alors.value;f.querySelectorAll('[data-pour]').forEach(d=>d.hidden=!d.dataset.pour.split(' ').includes(a));
+ f.querySelector('[data-t]').textContent=a==='discord'||a==='message'?'Message':'Libellé (facultatif)';
+ f.montant.required=a==='gain'||a==='depense';f.webhook.required=a==='discord';f.texte.required=a==='discord'||a==='message'}
+function liste(){
+ L.innerHTML=(state.flows||[]).map((x,i)=>x.v===2?`<div class="card"><h3>${E(x.name)}${x.active?'':' (en pause)'}</h3><p>${QUAND[x.when]} → ${ALORS[x.do]}${x.amount?' ('+eur(x.amount)+')':''}</p>${x.history?.[0]?`<p class="small">Dernière exécution : ${new Date(x.history[0].at).toLocaleString('fr-FR')} · ${E(x.history[0].resultat)}</p>`:''}<div class="b"><button class="btn primary" data-a="run" data-i="${i}">Exécuter</button><button class="btn" data-a="pause" data-i="${i}">${x.active?'Mettre en pause':'Activer'}</button><button class="btn" data-a="del" data-i="${i}">Supprimer</button></div></div>`
+ :`<div class="card"><h3>${E(x.name||'Ancienne automatisation')}</h3><p class="small">Ancien format, sans action réelle. Recréez-la avec le formulaire.</p><div class="b"><button class="btn" data-a="del" data-i="${i}">Supprimer</button></div></div>`).join('')||'<p class="small">Aucune automatisation pour le moment.</p>';
+}
+f.alors.onchange=champs;
+f.onsubmit=e=>{e.preventDefault();const a=f.alors.value, w=f.webhook.value.trim();
+ if(a==='discord'&&!hook.test(w)){toast('Collez une adresse de webhook Discord valide.');return}
+ const id=uid();state.flows=state.flows||[];
+ state.flows.push({id,v:2,name:f.nom.value.trim(),when:f.quand.value,do:a,trigger:QUAND[f.quand.value],amount:a==='gain'||a==='depense'?Number(f.montant.value):null,webhook:a==='discord'?w:'',text:f.texte.value.trim(),active:true,history:[]});
+ saveState();if(!state.flows.some(x=>x.id===id))return;
+ f.reset();champs();renderAll();toast('Automatisation créée.')};
+L.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i, x=state.flows[i];
+ if(b.dataset.a==='run'){executer(x,'test');return}
+ if(b.dataset.a==='pause')x.active=!x.active;
+ else{if(!b.dataset.sur){b.dataset.sur=1;b.textContent='Confirmer ?';return}state.flows.splice(i,1)}
+ saveState();renderAll()};
+window.addFlow=()=>{go('automations');setTimeout(()=>{f.scrollIntoView({behavior:'smooth'});f.nom.focus()},60)};
+photo();champs();liste();
 })();
 </script>
 </body>
