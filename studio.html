@@ -3926,5 +3926,48 @@ new MutationObserver(()=>{if(page.classList.contains('active')){rapport='';affic
 afficher();
 })();
 </script>
+<script>
+/* Boutique : modèles gratuits (créent un projet) et produits payants à venir.
+   Le contenu des produits payants ne doit pas être placé ici : il sera livré par le serveur après paiement. */
+(function(){
+const page=document.getElementById('store'); if(!page)return;
+[...page.children].forEach((e,i)=>{if(i>1)e.hidden=true});
+const z=document.createElement('div');z.id='bq';z.style.setProperty('display','block','important');page.append(z);
+const E=escapeHTML;
+const css='body{margin:0;font-family:system-ui,sans-serif;background:#0e0c1d;color:#f4f1ff;line-height:1.6}main{max-width:760px;margin:auto;padding:32px 18px}h1{font-size:2.2rem;line-height:1.2}.card{background:#8755ff22;border-radius:16px;padding:18px;margin:14px 0}.btn{display:inline-block;background:#8755ff;color:#fff;border-radius:24px;padding:10px 20px;text-decoration:none}';
+const page_=(t,s,blocs,b)=>`<main><h1>${t}</h1><p>${s}</p>${blocs.map(([h,p])=>`<div class="card"><h2>${h}</h2><p>${p}</p></div>`).join('')}<a class="btn" href="mailto:vous@exemple.com" target="_blank" rel="noopener">${b}</a></main>`;
+const P=[
+{id:'pack-templates',n:'Pack Templates',d:'Une page de lancement pour démarrer rapidement.',h:()=>page_('Votre projet','Présentez votre idée en une phrase.',[['Avantage 1','À personnaliser.'],['Avantage 2','À personnaliser.']],'Nous contacter')},
+{id:'coiffure',n:'Salon de coiffure',d:'Prestations, tarifs et prise de contact.',h:()=>page_('Votre salon','Coupe, couleur et soins.',[['Coupe','À partir de 25 €'],['Couleur','À partir de 45 €']],'Prendre rendez-vous')},
+{id:'artisan',n:'Artisan',d:'Services, zone d’intervention et devis.',h:()=>page_('Votre entreprise','Un travail soigné près de chez vous.',[['Nos services','Rénovation, dépannage, installation.'],['Zone','Votre ville et ses alentours.']],'Demander un devis')},
+{id:'evenement',n:'Événement',d:'Date, lieu, programme et inscription.',h:()=>page_('Votre événement','Samedi à 18 h, à votre adresse.',[['Programme','Accueil, animations, clôture.'],['Accès','Indiquez comment venir.']],'Je participe')},
+{id:'cafe',n:'Carte de café',d:'Une carte lisible sur téléphone.',h:()=>page_('Votre café','Ouvert tous les jours.',[['Boissons','Expresso 2 € · Cappuccino 4 €'],['Gourmandises','Cookie 3 € · Tarte 5 €']],'Réserver')},
+{id:'cv',n:'CV en ligne',d:'Parcours, compétences et contact.',h:()=>page_('Votre nom','Votre métier.',[['Expérience','Poste, entreprise, années.'],['Compétences','Vos points forts.']],'Me contacter')},
+{id:'kit-ui',n:'Kit UI Premium',d:'Composants et styles pour vos interfaces.',prix:'9 €'},
+{id:'icones',n:'Pack Icônes',d:'Une collection d’icônes pour vos projets.',prix:'4 €'},
+{id:'restaurant-pro',n:'Pack Restaurant Pro',d:'Carte, réservation et galerie.',prix:'7 €'},
+{id:'portfolio-pro',n:'Portfolio Pro',d:'Plusieurs mises en page pour vos réalisations.',prix:'6 €'},
+{id:'vitrine-pro',n:'Site vitrine complet',d:'Accueil, services, tarifs et contact.',prix:'12 €'},
+{id:'themes-plus',n:'Thèmes Signature',d:'Des palettes et styles supplémentaires.',prix:'3 €'}];
+let filtre='Tout';
+const icone='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 10V6a3 3 0 0 1 6 0v4"/></svg>';
+const cache=document.createElement("style");cache.textContent=".page>[hidden],#deployments>:first-child button{display:none!important}";document.head.append(cache);
+const st=document.createElement('style');st.textContent='#bq .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px}#bq .x{display:flex;flex-direction:column;gap:8px;padding:16px;margin:0}#bq .h{display:flex;justify-content:space-between;align-items:center;color:#c3acff}#bq .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#8755ff33,#398bff33)}#bq h3,#bq p{margin:0}#bq .x button{margin-top:auto;width:100%}#bq .f{display:flex;gap:8px;margin:12px 0}';document.head.append(st);
+function afficher(){
+ z.innerHTML=`<div class="f">${['Tout','Gratuit','Payant'].map(n=>`<button class="btn ${n===filtre?'primary':''}" data-f="${n}">${n}</button>`).join('')}</div><div class="g">`
+ +P.filter(p=>filtre==='Tout'||(filtre==='Payant')===!!p.prix).map(p=>`<div class="card x"><div class="h"><span class="ic">${icone}</span><b>${p.prix||'Gratuit'}</b></div><h3>${p.n}</h3><p class="small">${p.d}</p><button class="btn ${p.prix?'':'primary'}" data-id="${p.id}" ${p.prix?'disabled':''}>${p.prix?'Bientôt disponible':'Créer un projet'}</button></div>`).join('')+'</div>';
+}
+z.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.f){filtre=b.dataset.f;afficher();return}
+ const p=P.find(x=>x.id===b.dataset.id);if(!p||p.prix)return;
+ const id='bq'+Date.now();
+ state.projects.unshift({id,name:p.n,type:'Site web',updated:Date.now(),files:{'index.html':p.h(),'style.css':css,'script.js':''}});
+ saveState();
+ if(!state.projects.some(x=>x.id===id))return;
+ renderAll();toast('Projet « '+p.n+' » ajouté à vos projets.');
+});
+afficher();
+})();
+</script>
 </body>
 </html>
