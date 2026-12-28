@@ -50,6 +50,10 @@ button:disabled{opacity:.6}
     <label class="titre" for="m">Votre message</label>
     <textarea id="m" name="message" minlength="3" maxlength="2000" required></textarea>
     <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Ne pas remplir<input name="site" tabindex="-1" autocomplete="off"></label></div>
+    <label class="titre" for="b" style="margin-top:1.5rem">Qu’est-ce qui vous a bloqué ? <small>(facultatif)</small></label>
+    <textarea id="b" name="blocage" maxlength="1000" style="min-height:5rem"></textarea>
+    <label class="titre" for="a" style="margin-top:1.5rem">Sur quel appareil ? <small>(facultatif)</small></label>
+    <select id="a" name="appareil" style="width:100%;padding:.8rem;border-radius:.6rem;border:1px solid var(--trait);background:var(--panneau);color:var(--texte);font:inherit"><option value="">Choisir</option><option>Téléphone</option><option>Tablette</option><option>Ordinateur</option></select>
     <button>Envoyer mon avis</button>
     <p id="etat" role="status"></p>
   </form>
@@ -73,7 +77,7 @@ f.addEventListener("submit", async e => {
     const r = await fetch(URL_API, {
       method: "POST",
       headers: { apikey: CLE, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({ note: Number(f.note.value), message })
+      body: JSON.stringify({ note: Number(f.note.value), message, blocage: f.blocage.value.trim() || null, appareil: f.appareil.value || null })
     });
     if (!r.ok) throw new Error(r.status);
     try { localStorage.setItem("dernierAvis", Date.now()); } catch {}
