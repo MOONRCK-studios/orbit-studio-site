@@ -3868,7 +3868,7 @@ afficher();
 (function(){
 const page=document.getElementById('deployments'); if(!page)return;
 [...page.children].forEach((e,i)=>{if(i)e.hidden=true});
-const z=document.createElement('div');page.append(z);
+const z=document.createElement('div');z.style.setProperty('display','block','important');page.append(z);
 const db=orbitSupabase, E=escapeHTML; let moi=null, pages=[];
 const oui=r=>{if(r.error)throw r.error;return r.data};
 const lien=s=>new URL('p.html?s='+s,location.href).href;
@@ -3898,6 +3898,97 @@ z.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');
 });
 new MutationObserver(()=>{if(page.classList.contains('active'))afficher()}).observe(page,{attributes:true,attributeFilter:['class']});
 db?.auth.onAuthStateChange(()=>setTimeout(afficher,0));
+afficher();
+})();
+</script>
+<script>
+/* Extensions : blocs ajoutés à index.html d'un projet, repérés par data-ext pour pouvoir les retirer. */
+(function(){
+const page=document.getElementById('extensions'); if(!page)return;
+[...page.children].forEach((e,i)=>{if(i)e.hidden=true});
+const z=document.createElement('div');z.style.setProperty('display','block','important');page.append(z);
+z.id='mx';const st=document.createElement('style');st.textContent='#extensions>:not(#mx):not(:first-child){display:none!important}';document.head.append(st);
+const E=escapeHTML, js=(id,c)=>`<script data-ext="${id}">(function(){${c}})();<\/script>`;
+const bouton='position:fixed;right:16px;border:0;border-radius:24px;padding:10px 16px;background:#8755ff;color:#fff;cursor:pointer;z-index:99';
+const X={
+haut:['Retour en haut','Un bouton pour remonter en haut de la page.',()=>`<button data-ext="haut" style="${bouton};bottom:16px">↑ Haut</button>`+js('haut','document.querySelector("button[data-ext=haut]").onclick=function(){scrollTo({top:0,behavior:"smooth"})}')],
+theme:['Mode clair / sombre','Vos visiteurs inversent les couleurs d’un clic.',()=>`<button data-ext="theme" style="${bouton};bottom:68px">◐ Thème</button>`+js('theme','document.querySelector("button[data-ext=theme]").onclick=function(){var s=document.documentElement.style;s.filter=s.filter?"":"invert(1) hue-rotate(180deg)"}')],
+annonce:['Bandeau d’annonce','Une annonce en haut de page, que l’on peut fermer.',()=>'<aside data-ext="annonce" style="order:-1;background:#8755ff;color:#fff;padding:12px;text-align:center"><span>Nouveauté : votre annonce ici.</span> <button aria-label="Fermer" style="background:none;border:0;color:#fff;cursor:pointer">✕</button></aside>'+js('annonce','var a=document.querySelector("aside[data-ext=annonce]");a.querySelector("button").onclick=function(){a.remove()};document.body.prepend(a)')],
+compte:['Compte à rebours','Jours restants avant un lancement (date modifiable).',()=>`<p data-ext="compte" data-date="${new Date(Date.now()+30*864e5).toISOString().slice(0,10)}" style="text-align:center;font-size:24px;padding:16px">Lancement bientôt</p>`+js('compte','var p=document.querySelector("p[data-ext=compte]"),n=Math.ceil((new Date(p.dataset.date)-new Date())/864e5);p.textContent=n>0?"Lancement dans "+n+" jour"+(n>1?"s":""):"C’est lancé !"')],
+faq:['Questions fréquentes','Deux questions dépliables à personnaliser.',()=>'<section data-ext="faq" style="padding:16px"><h2>Questions fréquentes</h2><details><summary>Votre première question ?</summary><p>Votre réponse.</p></details><details><summary>Votre deuxième question ?</summary><p>Votre réponse.</p></details></section>'],
+annee:['Pied de page daté','© avec l’année mise à jour toute seule.',()=>'<footer data-ext="annee" style="text-align:center;padding:16px;opacity:.7">© <span></span> Mon projet</footer>'+js('annee','document.querySelector("footer[data-ext=annee] span").textContent=new Date().getFullYear()')]};
+let choisi=null;
+const projet=()=>state.projects.find(p=>String(p.id)===choisi)||state.projects[0];
+const present=(h,id)=>h.includes(`data-ext="${id}"`);
+function retirer(h,id){
+ const d=new DOMParser().parseFromString(h,'text/html');
+ d.querySelectorAll(`[data-ext="${id}"]`).forEach(e=>e.remove());
+ return /<!doctype|<html[\s>]/i.test(h)?'<!DOCTYPE html>\n'+d.documentElement.outerHTML:d.head.innerHTML+d.body.innerHTML;
+}
+function afficher(){
+ const p=projet();
+ if(!p){z.innerHTML='<div class="card" style="padding:16px">Créez d’abord un projet pour y installer des extensions.</div>';return}
+ choisi=String(p.id);const h=p.files['index.html']||'';
+ z.innerHTML=`<label class="small">Projet</label><select aria-label="Projet" style="width:100%;padding:10px;margin:6px 0 16px;border-radius:10px;background:#0b0c14;color:inherit">${state.projects.map(x=>`<option value="${E(String(x.id))}" ${String(x.id)===choisi?'selected':''}>${E(x.name)}</option>`).join('')}</select>`
+ +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:14px">'
+ +Object.entries(X).map(([id,[nom,desc]])=>`<div class="card" style="padding:16px;margin:0"><h3>${nom}</h3><p class="small">${desc}</p><button class="btn ${present(h,id)?'':'primary'}" data-id="${id}">${present(h,id)?'Retirer':'Installer'}</button></div>`).join('')+'</div>';
+}
+z.addEventListener('change',e=>{choisi=e.target.value;afficher()});
+z.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;
+ const p=projet(), id=b.dataset.id, h=p.files['index.html']||'', la=present(h,id);
+ let n;if(la)n=retirer(h,id);else{const bloc='\n'+X[id][2]();const i=h.lastIndexOf('</body>');n=i<0?h+bloc:h.slice(0,i)+bloc+h.slice(i)}
+ n=la?n.trimEnd():n;p.files['index.html']=n;p.updated=Date.now();saveState();
+ if(currentProject()?.id===p.id){if(currentFile==='index.html')$('codeEditor').value=n;runPreview()}
+ afficher();toast(la?'Extension retirée.':'Extension installée dans '+p.name+'.');
+});
+new MutationObserver(()=>{if(page.classList.contains('active'))afficher()}).observe(page,{attributes:true,attributeFilter:['class']});
+const avant=window.renderAll;window.renderAll=function(){avant.apply(this,arguments);afficher()};
+afficher();
+})();
+</script>
+<script>
+/* Extensions : thèmes de couleurs et vérificateur de page. */
+(function(){
+const page=document.getElementById('extensions'); if(!page)return;
+const z=document.createElement('div');z.style.cssText='margin-top:16px';z.style.setProperty('display','block','important');page.append(z);
+const E=escapeHTML; let on={}, choisi=null, rapport='';
+try{on=JSON.parse(localStorage.getItem('orbitExtensions'))||{}}catch(e){}
+const themes={violet:['Nuit violette','#0e0c1d','#f4f1ff','#8755ff'],ocean:['Océan','#07192b','#eaf6ff','#398bff'],clair:['Clair','#ffffff','#1c1b29','#6d3df5'],sable:['Sable','#faf3e7','#3a2f22','#b4622d']};
+const ext=[['themes','Thèmes de couleurs','Habillez un projet en un clic.'],['verif','Vérificateur de page','Repérez les oublis avant de publier.']];
+function ecrire(p,f,v){p.files[f]=v;p.updated=Date.now();saveState();if(String(currentProjectId)===String(p.id)){if(currentFile===f)$("codeEditor").value=v;runPreview()}}
+const sansTheme=c=>c.replace(/\n?\/\* orbit-theme \*\/[\s\S]*?\/\* fin-theme \*\//g,'');
+function outil(k){
+ if(k==='themes')return Object.entries(themes).map(([id,t])=>`<button class="btn" data-theme-id="${id}" style="margin:4px;background:${t[1]};color:${t[2]};border:2px solid ${t[3]}">${t[0]}</button>`).join('')+'<button class="btn" data-theme-id="" style="margin:4px">Retirer le thème</button>';
+ return '<button class="btn primary" data-verif="1">Vérifier le projet</button>'+rapport;
+}
+function afficher(){
+ const ps=state.projects;
+ if(!ps.some(p=>String(p.id)===choisi))choisi=ps[0]?String(ps[0].id):null;
+ const commun=document.querySelector('#mx select'); if(commun&&commun.value)choisi=commun.value;
+ z.innerHTML=(ps.length?`<label class="small" ${commun?'hidden':''}>Projet à modifier<select style="display:block;width:100%;padding:10px;margin:6px 0 14px;border-radius:10px;background:#0b0c14;color:inherit">${ps.map(p=>`<option value="${E(String(p.id))}" ${String(p.id)===choisi?'selected':''}>${E(p.name)}</option>`).join('')}</select></label>`:'<p class="small">Créez un projet pour utiliser les extensions.</p>')
+ +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px">'+ext.map(([k,n,d])=>`<div class="card" style="padding:16px;margin:0"><h3>${n}</h3><p class="small">${d}</p><button class="btn ${on[k]?'':'primary'}" data-ext="${k}">${on[k]?'Désactiver':'Activer'}</button>${on[k]&&ps.length?`<div style="margin-top:12px">${outil(k)}</div>`:''}</div>`).join('')+'</div>';
+}
+function verifier(p){
+ const d=new DOMParser().parseFromString(p.files['index.html']||'','text/html'), pb=[];
+ const h1=d.querySelectorAll('h1').length;
+ if(h1!==1)pb.push(h1?'Plusieurs grands titres (h1) : gardez-en un seul.':'Aucun grand titre (h1).');
+ if(d.querySelector('img:not([alt])'))pb.push('Une image n’a pas de description (attribut alt).');
+ if([...d.querySelectorAll('a')].some(a=>['','#'].includes((a.getAttribute('href')||'').trim())))pb.push('Un lien ne mène nulle part.');
+ if(/vous@exemple\.com|Votre question|Votre nom/.test(d.body.textContent+d.body.innerHTML))pb.push('Il reste du texte d’exemple à remplacer.');
+ return pb.length?'<ul>'+pb.map(x=>`<li>${x}</li>`).join('')+'</ul>':'<p>Aucun problème détecté par ces vérifications.</p>';
+}
+page.addEventListener('change',e=>{if(e.target.matches('#mx select')){choisi=e.target.value;rapport='';afficher()}});
+z.addEventListener('change',e=>{if(e.target.matches('select')){choisi=e.target.value;rapport='';afficher()}});
+z.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset, p=state.projects.find(p=>String(p.id)===choisi);
+ if(d.ext){on[d.ext]=!on[d.ext];try{localStorage.setItem('orbitExtensions',JSON.stringify(on))}catch(x){}}
+ else if(!p)return;
+ else if(d.themeId!==undefined){let css=sansTheme(p.files['style.css']||'');const t=themes[d.themeId];
+  if(t)css+=`\n/* orbit-theme */\nbody{background:${t[1]};color:${t[2]};font-family:system-ui,sans-serif}h1,h2,h3,a{color:${t[3]}}.card{background:${t[3]}22}.btn,button{background:${t[3]};color:#fff}\n/* fin-theme */`;
+  ecrire(p,'style.css',css);toast(t?'Thème appliqué.':'Thème retiré.')}
+ else if(d.verif)rapport=verifier(p);
+ afficher();
+});
+new MutationObserver(()=>{if(page.classList.contains('active')){rapport='';afficher()}}).observe(page,{attributes:true,attributeFilter:['class']});
 afficher();
 })();
 </script>
