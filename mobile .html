@@ -4169,5 +4169,74 @@ const au=document.getElementById('au'), form=au?.querySelector('form'), liste=au
 if(form&&liste){const c=document.createElement('div');c.className='cols';form.before(c);c.append(form,liste)}
 })();
 </script>
+<style>
+.tu-carte{padding:16px;margin:14px 0;border:1px solid #8755ff66!important}.tu-carte .b,#tu-bulle .b,.tu-ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#tu-bulle{position:fixed;z-index:100000;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100vw - 24px));box-sizing:border-box;padding:16px;border-radius:16px;background:#1c1840;color:#f8f7ff;border:1px solid #8755ff;box-shadow:0 12px 40px #000a}
+#tu-bulle.haut{bottom:auto;top:76px}#tu-bulle p{margin:6px 0 0}.tu-cible{outline:3px solid #b896ff!important;outline-offset:4px;border-radius:10px}
+#database table :is(th,td):first-child{display:none}
+</style>
+<script>
+/* Tutoriels guidés : base de données, déploiements, automatisations. */
+(function(){
+const q=s=>document.querySelector(s);
+const mettre=(sel,v,ev='input')=>{const e=q(sel);if(!e)return;e.value=v;e.dispatchEvent(new Event(ev,{bubbles:true}))};
+const auto=(nom,quand,type,champs)=>[
+ {s:'#au [name=nom]',t:'Une automatisation a un nom. J’ai rempli un exemple, vous pouvez le changer.',av:()=>{q('#au [data-annuler]')?.click();mettre('#au [name=nom]',nom)}},
+ {s:'#au [name=quand]',t:'Ici, vous choisissez quand elle s’exécute.',av:()=>mettre('#au [name=quand]',quand,'change')},
+ {s:'#au [data-type="0"]',t:'Puis ce qu’elle fait. Complétez les champs en dessous si besoin.',av:()=>{mettre('#au [data-type="0"]',type,'change');for(const k in champs)mettre(`#au [data-k=${k}]`,champs[k])}},
+ {s:'#au [data-ok]',t:'Appuyez sur « Créer » pour l’activer. Vous pourrez la modifier ou la supprimer.'}];
+const T={
+database:{'Ajouter ma première donnée':[
+ {s:'#database .row .btn.primary',t:'La base sert à garder des listes : clients, produits, idées. Ce bouton ajoute une ligne.'},
+ {s:'#recordName',t:'Donnez un nom, par exemple « Marie Dupont ».',av:()=>addData()},
+ {s:'#recordValue',t:'Ajoutez l’information à retenir, par exemple un e-mail ou une quantité.'},
+ {s:'#recordSubmit',t:'Validez pour l’ajouter à votre liste.'}],
+ 'Partir d’un exemple':[{s:'.tu-ex',t:'Choisissez un exemple : trois lignes fictives sont ajoutées.'},{s:'#database .table-wrap',t:'Elles apparaissent ici. Vous pouvez les modifier ou les supprimer.'}]},
+deployments:{'Mettre une page en ligne':[
+ {s:'#deployments select',t:'Choisissez le projet à publier. Si la liste n’apparaît pas, connectez-vous et créez un projet.'},
+ {s:'#deployments [data-a=pub]',t:'Ce bouton met la page en ligne. Elle sera visible par toute personne ayant le lien : aucune information privée.'},
+ {s:'#deployments',t:'Après publication, le lien s’affiche sur cette page. Copiez-le pour le partager.'}],
+ 'Mettre à jour ou retirer':[
+ {s:'#deployments [data-a=pub]',t:'Après une modification, publiez à nouveau le même projet : le lien ne change pas.'},
+ {s:'#deployments [data-a=retirer]',t:'« Retirer de la ligne » coupe le lien. Ce bouton apparaît une fois une page publiée.'}]},
+automations:{'5 € à chaque nouveau projet':auto('5 € par projet','projet','gain',{amount:'5',text:'Projet {nom}'}),
+ 'Un rappel chaque jour':auto('Rappel du jour','jour','message',{text:'Vérifier mes projets'}),
+ 'Remplir ma base toute seule':auto('Suivre mes projets','projet','donnee',{text:'{nom}',value:'À faire'})}};
+let bulle=null,cible=null;
+function fin(){bulle?.remove();bulle=null;cible?.classList.remove('tu-cible');cible=null}
+function jouer(pas,i=0){
+ fin();if(i>=pas.length)return;const p=pas[i];p.av?.();
+ setTimeout(()=>{fin();cible=q(p.s);const vu=cible&&cible.offsetParent!==null;
+  if(vu){cible.classList.add('tu-cible');cible.scrollIntoView({block:'center',behavior:'smooth'})}
+  bulle=document.createElement('div');bulle.id='tu-bulle';bulle.setAttribute('role','dialog');
+  if(vu&&p.s.startsWith('#record'))bulle.className='haut';
+  bulle.innerHTML=`<small>Étape ${i+1} sur ${pas.length}</small><p>${p.t}</p><div class="b"><button class="btn primary" data-s>${i+1<pas.length?'Suivant':'Terminer'}</button><button class="btn" data-x>Quitter</button></div>`;
+  document.body.append(bulle);
+  bulle.querySelector('[data-s]').onclick=()=>jouer(pas,i+1);bulle.querySelector('[data-x]').onclick=fin},120)
+}
+for(const [id,liste] of Object.entries(T)){
+ const page=document.getElementById(id);if(!page)continue;
+ const c=document.createElement('div');c.className='card tu-carte';c.style.setProperty('display','block','important');
+ const cle='orbitTuto-'+id;let ferme=false;try{ferme=localStorage.getItem(cle)==='1'}catch(e){}
+ const rendre=()=>{c.innerHTML=ferme?'<button class="btn" data-o>Voir les tutoriels</button>':`<h3>Première fois ici ? Choisissez un tutoriel</h3><div class="b">${Object.keys(liste).map((n,i)=>`<button class="btn ${i?'':'primary'}" data-t="${i}">${n}</button>`).join('')}<button class="btn" data-f>Non merci</button></div>`};
+ c.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t!==undefined){jouer(Object.values(liste)[b.dataset.t]);return}
+  ferme=b.dataset.f!==undefined;try{localStorage.setItem(cle,ferme?'1':'0')}catch(x){}rendre()};
+ rendre();page.firstElementChild.after(c);
+ new MutationObserver(()=>{if(!page.classList.contains('active'))fin()}).observe(page,{attributes:true,attributeFilter:['class']});
+}
+/* base de données : textes plus simples et exemples */
+const db=document.getElementById('database');
+if(db){const p=db.querySelector('.row p');if(p)p.textContent='Gardez vos listes au même endroit : clients, produits, idées.';
+ const h=db.querySelector('.section-head h2');if(h)h.textContent='Mes données';const pill=db.querySelector('.section-head .pill');if(pill)pill.style.setProperty('display','none','important');
+ const EX={'Contacts clients':[['Marie (exemple)','marie@exemple.com'],['Lucas (exemple)','lucas@exemple.com'],['Inès (exemple)','ines@exemple.com']],'Stock':[['Bougies (exemple)','12'],['Savons (exemple)','30'],['Affiches (exemple)','5']],'Idées':[['Idée (exemple)','Page de réservation'],['Idée (exemple)','Carte cadeau'],['Idée (exemple)','Blog']]};
+ const d=document.createElement('div');d.className='tu-ex';d.style.marginBottom='14px';
+ d.innerHTML='<span class="small" style="flex-basis:100%">Démarrer avec un exemple :</span>'+Object.keys(EX).map(k=>`<button class="btn" data-ex="${k}">${k}</button>`).join('');
+ d.onclick=e=>{const k=e.target.closest('button')?.dataset.ex;if(!k)return;const now=new Date().toISOString();state.records=state.records||[];
+  EX[k].forEach(([name,value],i)=>state.records.push({id:Date.now()+i,name,value,project:'',createdAt:now,updatedAt:now}));saveState();renderAll();toast('Exemple ajouté.')};
+ db.querySelector('.section-head')?.before(d)}
+const dp=document.querySelector('#deployments .row p');if(dp)dp.textContent='Mettez vos pages en ligne et partagez leur lien.';
+})();
+</script>
 </body>
 </html>
