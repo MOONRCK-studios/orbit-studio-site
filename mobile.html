@@ -4170,7 +4170,7 @@ if(form&&liste){const c=document.createElement('div');c.className='cols';form.be
 })();
 </script>
 <style>
-#tu-aide{position:fixed;z-index:9999;right:76px;bottom:20px;border-radius:24px;padding:10px 18px}#tu-menu{position:fixed;z-index:9999;right:16px;bottom:76px;width:min(320px,calc(100vw - 32px));box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:#1c1840;color:#f8f7ff;border:1px solid #8755ff;box-shadow:0 12px 40px #000a}#tu-aide[hidden],#tu-menu[hidden]{display:none}body.m #tu-aide{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body.m #tu-menu{bottom:calc(136px + env(safe-area-inset-bottom,0px))}
+#tu-aide{position:fixed;z-index:9999;right:76px;bottom:24px;border-radius:16px;padding:6px 12px;font:500 12px system-ui,sans-serif;background:#11111fd9;color:#b0aec6;border:1px solid #ffffff1f;cursor:pointer}#tu-aide:hover,#tu-aide:focus-visible{color:#f8f7ff;border-color:#8755ff}#tu-menu{position:fixed;z-index:9999;right:16px;bottom:76px;width:min(320px,calc(100vw - 32px));box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:#1c1840;color:#f8f7ff;border:1px solid #8755ff;box-shadow:0 12px 40px #000a}#tu-aide[hidden],#tu-menu[hidden]{display:none}body.m #tu-aide{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body.m #tu-menu{bottom:calc(136px + env(safe-area-inset-bottom,0px))}
 .tu-carte{padding:16px;margin:14px 0;border:1px solid #8755ff66!important}.tu-carte .b,#tu-bulle .b,.tu-ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #tu-bulle{position:fixed;z-index:100000;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100vw - 24px));box-sizing:border-box;padding:16px;border-radius:16px;background:#1c1840;color:#f8f7ff;border:1px solid #8755ff;box-shadow:0 12px 40px #000a}
 #tu-bulle.haut{bottom:auto;top:76px}#tu-bulle p{margin:6px 0 0}.tu-cible{outline:3px solid #b896ff!important;outline-offset:4px;border-radius:10px}
@@ -4217,7 +4217,7 @@ function jouer(pas,i=0){
 }
 /* bouton « Besoin d'aide ? » en bas de l'écran, seulement sur les onglets qui ont un tutoriel */
 const aide=document.createElement('button'),menu=document.createElement('div');
-aide.id='tu-aide';aide.className='btn primary';aide.textContent='Besoin d’aide ?';aide.hidden=true;
+aide.id='tu-aide';aide.textContent='Besoin d’aide ?';aide.hidden=true;
 menu.id='tu-menu';menu.hidden=true;document.body.append(menu,aide);
 let onglet=null;
 function suivre(){
