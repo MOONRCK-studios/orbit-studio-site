@@ -3891,7 +3891,7 @@ z.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');
    const v={title:p.name.slice(0,120),html:p.files['index.html']||'',css:p.files['style.css']||'',js:p.files['script.js']||''};
    const deja=pages.find(x=>x.project_id===String(p.id));
    oui(deja?await db.from('published_pages').update({...v,updated_at:new Date().toISOString()}).eq('slug',deja.slug):await db.from('published_pages').insert({...v,project_id:String(p.id)}));
-   toast(deja?'Page mise à jour.':'Page en ligne.');
+   toast(deja?'Page mise à jour.':'Page en ligne.');window.dispatchEvent(new CustomEvent('orbit-publie',{detail:p.name}));
   }
   await afficher();
  }catch(err){toast(err.message||'Publication impossible.')}
@@ -4025,9 +4025,39 @@ const page=document.getElementById('automations'); if(!page)return;
 const z=document.createElement('div');z.id='au';z.style.setProperty('display','block','important');page.append(z);
 const st=document.createElement('style');st.textContent='#automations>:not(#au){display:none!important}#au .card{padding:16px;margin:12px 0}#au label{display:block;margin:10px 0 4px;font-size:13px}#au input,#au select,#au textarea{width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #ffffff2a;background:#0b0c14;color:inherit;font:inherit}#au .b{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#au p{overflow-wrap:anywhere}';document.head.append(st);
 const E=escapeHTML, uid=()=>'f'+Date.now()+Math.random().toString(16).slice(2,6);
-const QUAND={manuel:'Quand je clique sur « Exécuter »',ouverture:'À l’ouverture de l’application',jour:'Une fois par jour, à l’ouverture',projet:'Quand je crée un projet',gain:'Quand j’ajoute un gain',depense:'Quand j’ajoute une dépense',donnee:'Quand j’ajoute une ligne dans la base',facture:'Quand je crée une facture'};
+const QUAND={manuel:'Quand je clique sur « Exécuter »',ouverture:'À l’ouverture de l’application',enligne:'Quand la connexion revient',
+jour:'Une fois par jour, à l’ouverture',heure:'Chaque jour à partir d’une heure précise',semaine:'Un jour précis de la semaine',mois:'Une fois par mois',intervalle:'Toutes les X minutes',
+projet:'Quand je crée un projet',projet_suppr:'Quand je supprime un projet',publie:'Quand je publie une page',
+gain:'Quand j’ajoute un gain',depense:'Quand j’ajoute une dépense',transaction:'Quand j’ajoute un gain ou une dépense',solde:'Quand mon solde passe sous un seuil',
+donnee:'Quand j’ajoute une ligne dans la base',donnee_modif:'Quand je modifie une ligne',donnee_suppr:'Quand je supprime une ligne',valeur:'Quand une valeur de la base passe sous un seuil',
+facture:'Quand je crée une facture'};
+const PARAM={heure:['Heure','time','09:00'],semaine:['Jour','jour','1'],intervalle:['Minutes','number','30'],solde:['Seuil en euros','number','100'],valeur:['Seuil','number','5']};
+const JOURS={1:'Lundi',2:'Mardi',3:'Mercredi',4:'Jeudi',5:'Vendredi',6:'Samedi',0:'Dimanche'};
+const GROUPES={Messages:['message','notification','son','discord','web'],Projets:['projet','modele','dupliquer','renommer','theme','extension','publier','depublier'],'Base de données':['donnee','modifier','calculer','retirer','csv_base'],Argent:['gain','depense','pourcent','csv_argent'],Équipe:['tache','partager'],Application:['page','export','imprimer','attendre','lancer']};
+const THEMES={'#0e0c1d,#f4f1ff,#8755ff':'Nuit violette','#07192b,#eaf6ff,#398bff':'Océan','#ffffff,#1c1b29,#6d3df5':'Clair','#faf3e7,#3a2f22,#b4622d':'Sable'};
+const MODELES={accueil:'Page d’accueil',contact:'Page de contact',boutique:'Boutique',evenement:'Événement'};
+const BLOCS={contact:'<section><h2>Contact</h2><p><a href="mailto:vous@exemple.com">Écrivez-nous</a></p></section>',faq:'<section><h2>Questions fréquentes</h2><details><summary>Votre question ?</summary><p>Votre réponse.</p></details></section>',horaires:'<section><h2>Horaires</h2><p>Lundi au vendredi : 9 h – 18 h</p></section>',pied:'<footer><p>© Votre nom</p></footer>'};
+const NOMS_BLOCS={contact:'Contact',faq:'Questions fréquentes',horaires:'Horaires',pied:'Pied de page'};
 /* chaque action : libellé, puis champs [clé, libellé, type, obligatoire] */
-const A={message:['Afficher un rappel',[['text','Message','textarea',1]]],
+const A={notification:['Envoyer une notification sur cet appareil',[['text','Message','textarea',1]]],
+son:['Jouer un son',[]],
+modele:['Créer un projet à partir d’un modèle',[['modele','Modèle','liste',1,MODELES],['text','Nom du projet','text',1]]],
+dupliquer:['Dupliquer un projet',[['project','Projet','projet',1]]],
+renommer:['Renommer un projet',[['project','Projet','projet',1],['text','Nouveau nom','text',1]]],
+theme:['Appliquer un thème à un projet',[['project','Projet','projet',1],['theme','Thème','liste',1,THEMES]]],
+extension:['Ajouter un bloc à un projet',[['project','Projet','projet',1],['bloc','Bloc','liste',1,NOMS_BLOCS]]],
+publier:['Mettre un projet en ligne',[['project','Projet','projet',1]]],
+depublier:['Retirer un projet de la ligne',[['project','Projet','projet',1]]],
+modifier:['Modifier la valeur d’une ligne',[['text','Nom de la ligne','text',1],['value','Nouvelle valeur','text',1]]],
+calculer:['Ajouter ou retirer à une valeur (stock, compteur…)',[['text','Nom de la ligne','text',1],['value','Nombre (ex. 1 ou -1)','text',1]]],
+retirer:['Supprimer une ligne de la base',[['text','Nom exact de la ligne','text',1]]],
+csv_base:['Télécharger la base en CSV',[]],
+pourcent:['Mettre de côté un pourcentage du montant',[['amount','Pourcentage','number',1],['text','Libellé','text']]],
+csv_argent:['Télécharger les revenus en CSV',[]],
+partager:['Partager un projet avec une équipe',[['team','Équipe','team',1],['project','Projet','projet',1]]],
+imprimer:['Imprimer la page actuelle',[]],
+lancer:['Lancer une autre automatisation',[['autre','Automatisation','auto',1]]],
+message:['Afficher un rappel',[['text','Message','textarea',1]]],
 projet:['Créer un projet',[['text','Nom du projet','text',1]]],
 donnee:['Ajouter une ligne dans la base',[['text','Nom','text',1],['value','Valeur','text',1]]],
 tache:['Ajouter une tâche d’équipe',[['team','Équipe','team',1],['text','Tâche','text',1]]],
@@ -4043,12 +4073,41 @@ const hook=/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[\w-]
 const etapes=f=>f.steps||[{do:f.do,amount:f.amount,webhook:f.webhook,text:f.text}];
 let vus={};
 const CLES={projet:'projects',rev:'revenues',rec:'records',fac:'invoices'};
-const photo=()=>{for(const k in CLES)vus[k]=new Set((state[CLES[k]]||[]).map(x=>x.id))};
+const photo=()=>{for(const k in CLES)vus[k]=new Set((state[CLES[k]]||[]).map(x=>x.id));vus.val=new Map((state.records||[]).map(r=>[r.id,[r.name+'|'+r.value,r.value]]));vus.solde=(state.revenues||[]).reduce((s,r)=>s+(r.type==='gain'?1:-1)*(Number(r.amount)||0),0)};
 const eur=v=>Number(v).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const ajouter=(cle,item,debut=true)=>{state[cle]=state[cle]||[];state[cle][debut?'unshift':'push'](item);saveState();if(!state[cle].some(x=>x.id===item.id))throw Error('limite de la formule atteinte')};
+let dernierMontant=0,profondeur=0;
+const nombre=v=>Number(String(v).replace(/\s/g,'').replace(',','.')||NaN);
+function csv(n,l){const q=v=>{let s=String(v??'');if(/^[=+@\t\r]/.test(s)||/^-\D/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+l.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv'}));a.download=n+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const soldeActuel=()=>(state.revenues||[]).reduce((s,r)=>s+(r.type==='gain'?1:-1)*(Number(r.amount)||0),0);
+const passeSous=(avant,apres,s)=>avant>=s&&apres<s;
 async function etape(a,nom,f){
- const t=(a.text||'').replaceAll('{nom}',nom||''), id=uid(), now=new Date().toISOString();
+ const t=(a.text||'').replaceAll('{nom}',nom||'').replaceAll('{date}',new Date().toLocaleDateString('fr-FR')).replaceAll('{heure}',new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})).replaceAll('{solde}',eur(soldeActuel())).replaceAll('{montant}',eur(dernierMontant)), id=uid(), now=new Date().toISOString();
  if(a.do==='message')toast('Rappel : '+t);
+ else if(a.do==='notification'){if(!('Notification' in window))throw Error('notifications non prises en charge ici');if(Notification.permission!=='granted')await Notification.requestPermission();if(Notification.permission!=='granted')throw Error('notifications refusées');new Notification(f.name,{body:t})}
+ else if(a.do==='son'){const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);g.gain.value=.1;o.frequency.value=880;o.start();o.stop(c.currentTime+.25)}
+ else if(a.do==='modele'){ajouter('projects',{id,auto:true,name:t,type:'Site web',updated:Date.now(),files:{'index.html':'<main><h1>'+escapeHTML(t)+'</h1><p>'+MODELES[a.modele]+' : à personnaliser.</p></main>'+(a.modele==='contact'?BLOCS.contact:''),'style.css':'body{font-family:system-ui,sans-serif;padding:24px;line-height:1.6}','script.js':''}})}
+ else if(['dupliquer','renommer','theme','extension','publier','depublier','partager'].includes(a.do)){
+  const p=(state.projects||[]).find(x=>String(x.id)===a.project);if(!p)throw Error('projet introuvable');
+  if(a.do==='dupliquer')ajouter('projects',{...JSON.parse(JSON.stringify(p)),id,auto:true,name:p.name+' (copie)',updated:Date.now()});
+  else if(a.do==='renommer'){p.name=t;p.updated=Date.now();saveState()}
+  else if(a.do==='theme'){const c=a.theme.split(',');p.files['style.css']=(p.files['style.css']||'').replace(/\n?\/\* orbit-theme \*\/[\s\S]*?\/\* fin-theme \*\//g,'')+`\n/* orbit-theme */\nbody{background:${c[0]};color:${c[1]}}h1,h2,h3{color:${c[2]}}\n/* fin-theme */`;p.updated=Date.now();saveState()}
+  else if(a.do==='extension'){const h=p.files['index.html']||'';p.files['index.html']=/<\/main>/i.test(h)?h.replace(/<\/main>/i,m=>BLOCS[a.bloc]+m):h+BLOCS[a.bloc];p.updated=Date.now();saveState()}
+  else if(a.do==='partager'){const r=await orbitSupabase?.from('team_items').insert({team_id:a.team,kind:'project',title:p.name.slice(0,120),data:p});if(!r||r.error)throw Error('partage impossible (êtes-vous connecté ?)')}
+  else{const db=orbitSupabase;if(!db)throw Error('connexion requise');const r=await db.from('published_pages').select('slug').eq('project_id',String(p.id)).maybeSingle();if(r.error)throw Error('connexion requise');
+   let s;if(a.do==='depublier'){if(!r.data)return;s=await db.from('published_pages').delete().eq('slug',r.data.slug)}
+   else{const v={title:p.name.slice(0,120),html:p.files['index.html']||'',css:p.files['style.css']||'',js:p.files['script.js']||''};s=r.data?await db.from('published_pages').update(v).eq('slug',r.data.slug):await db.from('published_pages').insert({...v,project_id:String(p.id)})}
+   if(s.error)throw Error('publication impossible')}}
+ else if(['modifier','calculer','retirer'].includes(a.do)){const i=(state.records||[]).findIndex(x=>x.name===t);if(i<0)throw Error('ligne « '+t+' » introuvable');const r=state.records[i],v=(a.value||'').replaceAll('{nom}',nom||'');
+  if(a.do==='retirer')state.records.splice(i,1);
+  else if(a.do==='modifier')r.value=v;
+  else{const x=nombre(r.value),y=nombre(v);if(isNaN(x)||isNaN(y))throw Error('valeur non numérique');r.value=String(Math.round((x+y)*100)/100)}
+  if(a.do!=='retirer')r.updatedAt=now;saveState()}
+ else if(a.do==='pourcent'){const m=Math.round(dernierMontant*Number(a.amount))/100;if(!(m>0))throw Error('aucun montant déclencheur');ajouter('revenues',{id,auto:true,type:'depense',amount:m,date:new Date().toLocaleDateString('fr-FR'),label:t||f.name})}
+ else if(a.do==='csv_base')csv('base',[['Nom','Valeur','Projet'],...(state.records||[]).map(r=>[r.name,r.value,r.project])]);
+ else if(a.do==='csv_argent')csv('revenus',[['Date','Type','Montant','Libellé'],...(state.revenues||[]).map(r=>[r.date,r.type,r.amount,r.label])]);
+ else if(a.do==='imprimer')window.print();
+ else if(a.do==='lancer'){const x=(state.flows||[]).find(y=>y.id===a.autre);if(!x||x.id===f.id||profondeur>2)throw Error('automatisation introuvable ou en boucle');profondeur++;try{await executer(x,nom)}finally{profondeur--}}
  else if(a.do==='projet')ajouter('projects',{id,auto:true,name:t,type:'Site web',updated:Date.now(),files:{'index.html':'<main><h1>'+escapeHTML(t)+'</h1></main>','style.css':'','script.js':''}});
  else if(a.do==='donnee')ajouter('records',{id,auto:true,name:t,value:(a.value||'').replaceAll('{nom}',nom||''),project:'',createdAt:now,updatedAt:now},false);
  else if(a.do==='gain'||a.do==='depense')ajouter('revenues',{id,auto:true,type:a.do,amount:Number(a.amount),date:new Date().toLocaleDateString('fr-FR'),label:t||f.name});
@@ -4070,40 +4129,52 @@ async function executer(f,contexte){
  saveState();renderAll();
  if(resultat.startsWith('Échec'))toast(f.name+' : '+resultat);
 }
-const declencher=(quand,nom)=>(state.flows||[]).filter(f=>f.v===2&&f.active&&f.when===quand).forEach((f,i)=>setTimeout(()=>executer(f,nom),300+i*400));
+const declencher=(quand,nom,si)=>(state.flows||[]).filter(f=>f.v===2&&f.active&&f.when===quand&&(!si||si(f))).forEach((f,i)=>setTimeout(()=>executer(f,nom),300+i*400));
 const sauver=window.saveState, dessiner=window.renderAll;
 window.saveState=function(){
  sauver.apply(this,arguments);
- const neuf={};for(const k in CLES){const l=state[CLES[k]]||[],n=l.filter(x=>!vus[k].has(x.id));neuf[k]=n.length===1&&l.length===vus[k].size+1&&!n[0].auto?n[0]:null}
+ const neuf={},parti={};for(const k in CLES){const l=state[CLES[k]]||[],n=l.filter(x=>!vus[k].has(x.id)),ids=new Set(l.map(x=>x.id)),d=[...vus[k]].filter(i=>!ids.has(i));
+  neuf[k]=n.length===1&&l.length===vus[k].size+1&&!n[0].auto?n[0]:null;parti[k]=d.length===1&&l.length===vus[k].size-1}
+ const modif=(state.records||[]).filter(r=>vus.val.has(r.id)&&vus.val.get(r.id)[0]!==r.name+'|'+r.value), ancienSolde=vus.solde, anciennes=vus.val;
  photo();
  if(neuf.projet)declencher('projet',neuf.projet.name);
- if(neuf.rev)declencher(neuf.rev.type==='gain'?'gain':'depense',neuf.rev.label);
+ if(parti.projet)declencher('projet_suppr','');
+ if(neuf.rev){dernierMontant=Number(neuf.rev.amount)||0;declencher(neuf.rev.type==='gain'?'gain':'depense',neuf.rev.label);declencher('transaction',neuf.rev.label)}
  if(neuf.rec)declencher('donnee',neuf.rec.name);
+ if(parti.rec)declencher('donnee_suppr','');
+ if(modif.length===1){const r=modif[0];declencher('donnee_modif',r.name);declencher('valeur',r.name,f=>passeSous(nombre(anciennes.get(r.id)[1]),nombre(r.value),Number(f.param)))}
  if(neuf.fac)declencher('facture',neuf.fac.number);
+ const solde=soldeActuel();if(solde<ancienSolde)declencher('solde','',f=>passeSous(ancienSolde,solde,Number(f.param)));
 };
 window.renderAll=function(){dessiner.apply(this,arguments);photo();liste()};
 const options=(o,v)=>Object.entries(o).map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${n}</option>`).join('');
 z.innerHTML=`<h1>Automatisations</h1><p class="small">Choisissez un déclencheur, puis enchaînez les actions de votre choix. Elles fonctionnent pendant que l’application est ouverte.</p>
 <form class="card"><h3 data-titre></h3><label>Nom</label><input name="nom" maxlength="60" required placeholder="Ex. : Préparer un nouveau client">
-<label>Quand l’exécuter ?</label><select name="quand">${options(QUAND)}</select>
+<label>Quand l’exécuter ?</label><select name="quand">${options(QUAND)}</select><div data-param></div>
 <div data-etapes></div><div class="b"><button type="button" class="btn" data-plus>＋ Ajouter une étape</button></div>
-<p class="small">{nom} est remplacé par le nom de l’élément qui déclenche l’automatisation.</p>
+<p class="small">Dans vos textes : {nom}, {montant}, {solde}, {date} et {heure} sont remplacés automatiquement.</p>
 <div class="b"><button class="btn primary" data-ok></button><button type="button" class="btn" data-annuler>Annuler</button></div></form><div data-liste></div>`;
 const f=z.querySelector('form'), L=z.querySelector('[data-liste]'), P=z.querySelector('[data-etapes]');
 let brouillon=[{do:'message'}], edition=null, equipes=[];
-function champ(c,a,i){const [k,nom,type,requis]=c, v=E(String(a[k]??'')).replace(/"/g,'&quot;'), at=`data-k="${k}" data-i="${i}" ${requis?'required':''}`;
- const c2=type==='textarea'?`<textarea ${at} rows="2" maxlength="500">${v}</textarea>`
+function parametre(v){const c=PARAM[f.quand.value],d=f.querySelector('[data-param]');d.innerHTML=!c?'':`<label>${c[0]}</label>`+(c[1]==='jour'?`<select name="param">${options(JOURS,String(v??c[2]))}</select>`:`<input name="param" type="${c[1]}" value="${v??c[2]}" required ${c[1]==='number'?'min="1" step="any"':''}>`)}
+function champ(c,a,i){const [k,nom,type,requis,liste_]=c, v=E(String(a[k]??'')).replace(/"/g,'&quot;'), at=`data-k="${k}" data-i="${i}" ${requis?'required':''}`;
+ const choisir_=o=>`<select ${at}>${options(o,a[k])}</select>`;
+ const c2=type==='liste'?choisir_(liste_)
+ :type==='projet'?choisir_(Object.fromEntries((state.projects||[]).map(p=>[String(p.id),E(p.name)])))
+ :type==='auto'?choisir_(Object.fromEntries((state.flows||[]).filter(x=>x.v===2&&x.id!==edition).map(x=>[x.id,E(x.name)])))
+ :type==='textarea'?`<textarea ${at} rows="2" maxlength="500">${v}</textarea>`
  :type==='page'?`<select ${at}>${options(PAGES,a[k])}</select>`
  :type==='team'?`<select ${at}>${equipes.length?options(Object.fromEntries(equipes.map(t=>[t.id,E(t.name)])),a[k]):'<option value="">Créez d’abord une équipe</option>'}</select>`
  :`<input ${at} type="${type}" value="${v}" autocomplete="off" ${type==='number'?'min="0.01" step="0.01"':''}>`;
  return `<label>${nom}</label>${c2}`}
 function dessin(){
- P.innerHTML=brouillon.map((a,i)=>`<div class="card"><label>Étape ${i+1}</label><select data-type="${i}">${options(Object.fromEntries(Object.entries(A).map(([k,x])=>[k,x[0]])),a.do)}</select>${A[a.do][1].map(c=>champ(c,a,i)).join('')}${brouillon.length>1?`<div class="b"><button type="button" class="btn" data-moins="${i}">Retirer l’étape</button></div>`:''}</div>`).join('');
+ P.innerHTML=brouillon.map((a,i)=>`<div class="card"><label>Étape ${i+1}</label><select data-type="${i}">${Object.entries(GROUPES).map(([g,l])=>`<optgroup label="${g}">${options(Object.fromEntries(l.map(k=>[k,A[k][0]])),a.do)}</optgroup>`).join('')}</select>${A[a.do][1].map(c=>champ(c,a,i)).join('')}${brouillon.length>1?`<div class="b"><button type="button" class="btn" data-moins="${i}">Retirer l’étape</button></div>`:''}</div>`).join('');
  P.querySelectorAll('select[data-k]').forEach(s=>brouillon[s.dataset.i][s.dataset.k]=s.value);
  f.querySelector('[data-titre]').textContent=edition?'Modifier l’automatisation':'Nouvelle automatisation';
  f.querySelector('[data-ok]').textContent=edition?'Enregistrer':'Créer';f.querySelector('[data-annuler]').hidden=!edition;
 }
-function vider(){edition=null;brouillon=[{do:'message'}];f.reset();dessin()}
+function vider(){edition=null;brouillon=[{do:'message'}];f.reset();parametre();dessin()}
+f.quand.addEventListener('change',()=>parametre());
 async function chargerEquipes(){try{const r=await orbitSupabase?.from('teams').select('id,name');equipes=r?.data||[];dessin()}catch(e){}}
 P.addEventListener('input',e=>{const d=e.target.dataset;if(d.k)brouillon[d.i][d.k]=e.target.value});
 P.addEventListener('change',e=>{const d=e.target.dataset;if(d.type!==undefined){brouillon[d.type]={do:e.target.value};dessin()}else if(d.k)brouillon[d.i][d.k]=e.target.value});
@@ -4112,24 +4183,34 @@ f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.moins!==undefined){brouillon.splice(+b.dataset.moins,1);dessin()}
  if(b.dataset.annuler!==undefined)vider()});
 function liste(){
- L.innerHTML=(state.flows||[]).map((x,i)=>x.v===2?`<div class="card"><h3>${E(x.name)}${x.active?'':' (en pause)'}</h3><p>${QUAND[x.when]}</p><p class="small">${etapes(x).map((a,n)=>(n+1)+'. '+A[a.do][0]).join(' → ')}</p>${x.history?.[0]?`<p class="small">Dernière exécution : ${new Date(x.history[0].at).toLocaleString('fr-FR')} · ${E(x.history[0].resultat)}</p>`:''}<div class="b"><button class="btn primary" data-a="run" data-i="${i}">Exécuter</button><button class="btn" data-a="edit" data-i="${i}">Modifier</button><button class="btn" data-a="pause" data-i="${i}">${x.active?'Mettre en pause':'Activer'}</button><button class="btn" data-a="del" data-i="${i}">Supprimer</button></div></div>`
+ L.innerHTML=(state.flows||[]).map((x,i)=>x.v===2?`<div class="card"><h3>${E(x.name)}${x.active?'':' (en pause)'}</h3><p>${QUAND[x.when]}${x.param?' : '+E(x.when==='semaine'?JOURS[x.param]:x.param):''}</p><p class="small">${etapes(x).map((a,n)=>(n+1)+'. '+A[a.do][0]).join(' → ')}</p>${x.history?.[0]?`<p class="small">Dernière exécution : ${new Date(x.history[0].at).toLocaleString('fr-FR')} · ${E(x.history[0].resultat)}</p>`:''}<div class="b"><button class="btn primary" data-a="run" data-i="${i}">Exécuter</button><button class="btn" data-a="edit" data-i="${i}">Modifier</button><button class="btn" data-a="pause" data-i="${i}">${x.active?'Mettre en pause':'Activer'}</button><button class="btn" data-a="del" data-i="${i}">Supprimer</button></div></div>`
  :`<div class="card"><h3>${E(x.name||'Ancienne automatisation')}</h3><p class="small">Ancien format, sans action réelle. Recréez-la avec le formulaire.</p><div class="b"><button class="btn" data-a="del" data-i="${i}">Supprimer</button></div></div>`).join('')||'<p class="small">Aucune automatisation pour le moment.</p>';
 }
 f.onsubmit=e=>{e.preventDefault();
  if(brouillon.some(a=>a.do==='discord'&&!hook.test((a.webhook||'').trim()))){toast('Collez une adresse de webhook Discord valide.');return}
  if(brouillon.some(a=>a.do==='web'&&!/^https:\/\//.test((a.webhook||'').trim()))){toast('L’adresse doit commencer par https://');return}
- const id=edition||uid(), v={id,v:2,name:f.nom.value.trim(),when:f.quand.value,trigger:QUAND[f.quand.value],steps:brouillon.map(a=>({...a})),active:true,history:[]};
+ const id=edition||uid(), v={id,v:2,name:f.nom.value.trim(),when:f.quand.value,trigger:QUAND[f.quand.value],param:f.param?.value||'',steps:brouillon.map(a=>({...a})),active:true,history:[]};
  state.flows=state.flows||[];const i=state.flows.findIndex(x=>x.id===id);
  if(i<0)state.flows.push(v);else state.flows[i]={...v,history:state.flows[i].history};
  saveState();if(!state.flows.some(x=>x.id===id))return;
  const m=edition?'Automatisation modifiée.':'Automatisation créée.';vider();renderAll();toast(m)};
 L.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i, x=state.flows[i];
  if(b.dataset.a==='run'){executer(x,'test');return}
- if(b.dataset.a==='edit'){edition=x.id;brouillon=etapes(x).map(a=>({...a}));f.nom.value=x.name;f.quand.value=x.when;dessin();f.scrollIntoView({behavior:'smooth'});return}
+ if(b.dataset.a==='edit'){edition=x.id;brouillon=etapes(x).map(a=>({...a}));f.nom.value=x.name;f.quand.value=x.when;parametre(x.param);dessin();f.scrollIntoView({behavior:'smooth'});return}
  if(b.dataset.a==='pause')x.active=!x.active;
  else{if(!b.dataset.sur){b.dataset.sur=1;b.textContent='Confirmer ?';return}state.flows.splice(i,1)}
  saveState();renderAll()};
 new MutationObserver(()=>{if(page.classList.contains('active'))chargerEquipes()}).observe(page,{attributes:true,attributeFilter:['class']});
+window.addEventListener('online',()=>declencher('enligne',''));
+window.addEventListener('orbit-publie',e=>declencher('publie',e.detail));
+function horloge(){const d=new Date(),jour=d.toLocaleDateString('fr-FR'),h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ (state.flows||[]).filter(x=>x.v===2&&x.active).forEach(x=>{let du=false,cle=jour;
+  if(x.when==='heure')du=h>=x.param;
+  else if(x.when==='semaine')du=d.getDay()===Number(x.param);
+  else if(x.when==='mois'){du=true;cle=jour.slice(3)}
+  else if(x.when==='intervalle'){const m=Math.max(1,Number(x.param)||30);du=true;cle=String(Math.floor(Date.now()/(m*60000)))}
+  if(du&&x.lastRun!==cle){x.lastRun=cle;executer(x,jour)}})}
+setInterval(horloge,30000);setTimeout(horloge,4500);
 setTimeout(()=>{declencher('ouverture','');const jour=new Date().toLocaleDateString('fr-FR');
  (state.flows||[]).filter(x=>x.v===2&&x.active&&x.when==='jour'&&x.lastDay!==jour).forEach(x=>{x.lastDay=jour;executer(x,jour)})},4000);
 window.addFlow=()=>{go('automations');setTimeout(()=>{f.scrollIntoView({behavior:'smooth'});f.nom.focus()},60)};
@@ -4203,6 +4284,17 @@ deployments:{'Mettre une page en ligne':[
 automations:{'5 € à chaque nouveau projet':auto('5 € par projet','projet','gain',{amount:'5',text:'Projet {nom}'}),
  'Un rappel chaque jour':auto('Rappel du jour','jour','message',{text:'Vérifier mes projets'}),
  'Remplir ma base toute seule':auto('Suivre mes projets','projet','donnee',{text:'{nom}',value:'À faire'})}};
+const un=(nom,pas)=>({[nom]:pas.map(([s,t])=>({s,t}))});
+Object.assign(T,{dashboard:un('Découvrir le tableau de bord',[['#dashboard','Ici, vous voyez vos projets et votre activité d’un coup d’œil.'],['#dashboard .btn.primary','Ce bouton vous emmène créer dans le Studio.']]),
+projects:un('Créer un projet',[['#projects .btn.primary','Commencez par créer un projet.'],['#projects','Vos projets apparaissent ici. Ouvrez-en un pour le modifier.']]),
+studio:un('Modifier ma page',[['#studio','Ouvrez un projet, puis choisissez « Code » ou « Visuel » en haut.'],['#vx iframe','En mode Visuel, touchez un élément de la page.'],['#vx .p','Modifiez son texte, sa taille ou ses couleurs ici.'],['#vx [data-ajout]','Ajoutez un titre, un bouton ou une image.']]),
+ai:un('Parler à l’assistant',[['#ai','Écrivez votre idée ou votre question, puis envoyez.']]),
+revenues:un('Noter un gain ou une dépense',[['#revenues .btn.primary','Ajoutez une transaction.'],['#revenues','Votre historique s’affiche ici.']]),
+analytics:un('Lire ma courbe',[['#analytics .card:last-child','La courbe monte avec un gain et descend avec une dépense.']]),
+team:un('Travailler à plusieurs',[['#tm [data-f=creer]','Créez votre équipe.'],['#tm [data-f=joindre]','Ou rejoignez-en une avec un code.']]),
+extensions:un('Installer une extension',[['#mx select','Choisissez un projet.'],['#mx [data-id]','Installez une extension. Vous pourrez la retirer.']]),
+store:un('Utiliser la boutique',[['#bq .f','Filtrez les produits gratuits ou payants.'],['#bq [data-id]','Un modèle gratuit crée un nouveau projet.']]),
+billing:un('Faire une facture',[['#billing .btn.primary','Créez une facture, puis vérifiez les informations.']])});
 let bulle=null,cible=null;
 function fin(){bulle?.remove();bulle=null;cible?.classList.remove('tu-cible');cible=null}
 function jouer(pas,i=0){
@@ -4345,5 +4437,6 @@ window.builderRefresh=charger;
 window.builderSave=()=>{if(fr?.contentDocument?.body)valider();toast('Page enregistrée.')};
 })();
 </script>
+<style>#studio.studio-mode-visual :is(#spUndo,#spRedo){display:none!important}</style>
 </body>
 </html>
