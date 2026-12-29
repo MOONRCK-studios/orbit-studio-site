@@ -4198,7 +4198,7 @@ const dp=document.querySelector('#deployments .row p');if(dp)dp.textContent='Met
 #orbitBuilder>:not(#vx){display:none!important}
 #vx{padding:12px;display:block}#vx .t{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#vx .g{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:1200px){#vx .g{grid-template-columns:minmax(0,1fr) 320px}}
 #vx iframe{width:100%;height:60vh;min-height:360px;border:1px solid #8755ff66;border-radius:12px;background:#fff;display:block;margin:auto}
-#vx .p{max-height:70vh;overflow:auto;min-width:0}#vx details{border-top:1px solid #ffffff1f;padding:8px 0}#vx summary{cursor:pointer;font-weight:600}
+#vx .c{display:flex;flex-wrap:wrap;gap:6px}#vx .c .btn{flex:1;min-height:36px;padding:4px 8px}#vx .d{display:flex;gap:10px}#vx .d>label{flex:1}#vx .d>input{flex:1}#vx .d{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:1fr}#vx details{margin-top:12px}#vx .p{max-height:70vh;overflow:auto;min-width:0}#vx details{border-top:1px solid #ffffff1f;padding:8px 0}#vx summary{cursor:pointer;font-weight:600}
 #vx label{display:block;font-size:12px;color:#b0aec6;margin-top:8px}#vx input:not([type=file]),#vx select,#vx textarea{width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #ffffff2a;background:#0b0c14;color:#f1eeff;font:inherit;font-size:14px}#vx input[type=color]{height:40px;padding:3px}#vx .t select{width:auto}
 </style>
 <script>
@@ -4213,7 +4213,7 @@ const G={'Texte':[['fontFamily','Police',['','system-ui, sans-serif','Georgia, s
 'Taille et espaces':[['width','Largeur'],['maxWidth','Largeur maximale'],['height','Hauteur'],['padding','Marge intérieure (ex. 16px 24px)'],['margin','Marge extérieure (ex. 0 auto)']],
 'Disposition':[['display','Affichage',['','block','inline-block','flex','grid','none']],['flexDirection','Sens (flex)',['','row','column']],['gridTemplateColumns','Colonnes (grid, ex. 1fr 1fr)'],['gap','Écart'],['justifyContent','Répartition',['','flex-start','center','flex-end','space-between']],['alignItems','Alignement',['','stretch','flex-start','center','flex-end']]],
 'Bordure et effets':[['border','Bordure (ex. 2px solid #8755ff)'],['borderRadius','Arrondi'],['boxShadow','Ombre (ex. 0 8px 24px #0004)'],['opacity','Opacité (0 à 1)']]};
-let fr=null,sel=null,pid=null,hist=[],futur=[],etroit=false,ouverts=new Set(['Contenu']);
+let fr=null,sel=null,pid=null,hist=[],futur=[],etroit=false,ouverts=new Set();
 const doc=()=>fr.contentDocument, projet=()=>currentProject();
 const instantane=()=>({h:projet().files['index.html']||'',c:projet().files['style.css']||''});
 function serialiser(){
@@ -4228,7 +4228,7 @@ function choisir(e){doc().querySelectorAll('[data-orbit-sel]').forEach(x=>x.remo
 function charger(){
  const p=projet();if(!p){vx.innerHTML='<p>Créez ou ouvrez un projet.</p>';return}
  if(pid!==p.id){pid=p.id;hist=[];futur=[]}
- vx.innerHTML=`<div class="t"><button class="btn" data-a="undo">↶ Annuler</button><button class="btn" data-a="redo">↷ Rétablir</button><button class="btn" data-a="largeur">${etroit?'Vue ordinateur':'Vue téléphone'}</button><select data-ajout aria-label="Ajouter un élément"><option value="">＋ Ajouter…</option>${Object.keys(AJ).map(k=>`<option>${k}</option>`).join('')}</select><button class="btn" data-a="page">Réglages de la page</button></div><p class="small">Cliquez sur un élément pour le régler. Double-cliquez sur un texte pour l’écrire directement.</p><div class="g"><iframe title="Éditeur visuel" sandbox="allow-same-origin allow-scripts"></iframe><div class="p card"></div></div>`;
+ vx.innerHTML=`<div class="t"><button class="btn" data-a="undo" aria-label="Annuler">↶ Annuler</button><button class="btn" data-a="redo" aria-label="Rétablir">↷</button><select data-ajout aria-label="Ajouter un élément"><option value="">＋ Ajouter</option>${['Titre','Paragraphe','Bouton','Image','Section','Deux colonnes'].map(k=>`<option>${k}</option>`).join('')}</select><button class="btn" data-a="page">Fond de page</button></div><div class="g"><iframe title="Éditeur visuel" sandbox="allow-same-origin allow-scripts"></iframe><div class="p card"></div></div>`;
  fr=vx.querySelector('iframe');fr.style.maxWidth=etroit?'390px':'';sel=null;
  const d=new DOMParser().parseFromString(p.files['index.html']||'','text/html');
  const meta=d.createElement('meta');meta.dataset.orbit=1;meta.httpEquiv='Content-Security-Policy';meta.content="script-src 'none'; form-action 'none'";d.head.prepend(meta);
@@ -4245,23 +4245,25 @@ const hex=c=>{const m=(c||'').match(/\d+(\.\d+)?/g);return m?'#'+m.slice(0,3).ma
 const textes=n=>{const w=doc().createTreeWalker(n,4),l=[];let t;while((t=w.nextNode())&&l.length<30)if(t.textContent.trim()&&!t.parentElement.closest('script,style'))l.push(t);return l};
 function panneau(){
  const P=vx.querySelector('.p');if(!P||!fr.contentDocument?.body)return;
- if(!sel){P.innerHTML='<p>Sélectionnez un élément sur la page.</p>';return}
- const cs=fr.contentWindow.getComputedStyle(sel), chemin=[];for(let e=sel;e&&e!==doc().documentElement;e=e.parentElement)chemin.unshift(e);
+ if(!sel){P.innerHTML='<p>Touchez un élément de la page pour le modifier.</p>';return}
+ const cs=fr.contentWindow.getComputedStyle(sel), page=sel===doc().body;
  const bloc=(n,c)=>`<details data-d="${n}" ${ouverts.has(n)?'open':''}><summary>${n}</summary>${c}</details>`;
  const champ=([k,nom,t])=>{const v=sel.style[k];
   if(Array.isArray(t))return `<label>${nom}</label><select data-c="${k}">${[...new Set([...t,v])].map(o=>`<option value="${E(o)}" ${o===v?'selected':''}>${E(o||'Par défaut')}</option>`).join('')}</select>`;
   if(t==='color')return `<label>${nom}</label><input type="color" data-c="${k}" value="${hex(cs[k])}">`;
   return `<label>${nom}</label><input data-c="${k}" value="${E(v)}" placeholder="${E(String(cs[k]).slice(0,40))}">`};
- let contenu=textes(sel).map((t,i)=>`<label>Texte ${i+1}</label><textarea rows="2" data-tx="${i}">${E(t.textContent.trim())}</textarea>`).join('');
  const at=(a,n)=>`<label>${n}</label><input data-at="${a}" value="${E(sel.getAttribute(a))}">`;
- if(sel.matches('a'))contenu+=at('href','Adresse du lien');
- if(sel.matches('img'))contenu+=at('src','Adresse de l’image')+at('alt','Description de l’image')+'<label>Ou choisir une photo</label><input type="file" accept="image/*" data-img="src">';
- if(sel.matches('input,textarea'))contenu+=at('placeholder','Texte indicatif');
- P.innerHTML=`<p class="small">${chemin.map((e,i)=>`<button class="btn" data-n="${i}" style="min-height:28px;padding:2px 8px">${e.tagName.toLowerCase()}</button>`).join(' › ')}</p>`
- +(sel!==doc().body?'<div class="t"><button class="btn" data-a="up">↑ Monter</button><button class="btn" data-a="down">↓ Descendre</button><button class="btn" data-a="dup">Dupliquer</button><button class="btn" data-a="del">Supprimer</button></div>':'')
- +bloc('Contenu',contenu||'<p class="small">Aucun texte ici.</p>')+Object.entries(G).map(([n,l])=>bloc(n,l.map(champ).join('')+(n==='Fond'?'<label>Photo de fond</label><input type="file" accept="image/*" data-img="fond">':''))).join('')
- +bloc('Avancé',`<label>Styles CSS de l’élément</label><textarea rows="3" data-at="style">${E(sel.getAttribute('style'))}</textarea><label>Identifiant</label><input data-at="id" value="${E(sel.id)}"><label>Classes</label><input data-at="class" value="${E(sel.getAttribute('class'))}">${sel!==doc().body?`<label>Code HTML de l’élément</label><textarea rows="6" data-html>${E(sel.outerHTML.replace(' data-orbit-sel=""',''))}</textarea>`:''}<label>Feuille de style de la page (style.css)</label><textarea rows="6" data-css>${E(projet().files['style.css'])}</textarea>`);
- P.chemin=chemin;
+ const choix=(nom,k,l)=>`<label>${nom}</label><div class="c">${l.map(([t,v])=>`<button class="btn ${sel.style[k]===v?'primary':''}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+ const txt=page?[]:textes(sel);
+ let h=txt.map((t,i)=>`<label>${txt.length>1?'Texte '+(i+1):'Texte'}</label><textarea rows="2" data-tx="${i}">${E(t.textContent.trim())}</textarea>`).join('');
+ if(sel.matches('a'))h+=at('href','Lien');
+ if(sel.matches('img'))h+='<label>Changer la photo</label><input type="file" accept="image/*" data-img="src">';
+ if(txt.length)h+=choix('Taille','fontSize',[['Petit','14px'],['Normal',''],['Grand','26px'],['Très grand','44px']])+choix('Alignement','textAlign',[['Gauche','left'],['Centre','center'],['Droite','right']]);
+ h+='<div class="d">'+(sel.matches('img')?'':champ(['color','Couleur du texte','color'])+'')+champ(['backgroundColor','Couleur du fond','color'])+'</div>';
+ if(!page&&!sel.matches('img')&&sel.matches('div,section,header,footer'))h+='<label>Photo de fond</label><input type="file" accept="image/*" data-img="fond">';
+ if(!page)h+='<div class="c" style="margin-top:12px"><button class="btn" data-a="up">↑ Monter</button><button class="btn" data-a="down">↓ Descendre</button><button class="btn" data-a="dup">Dupliquer</button><button class="btn" data-a="del">Supprimer</button></div>';
+ h+=bloc('Plus d’options',(page?'':'<div class="c" style="margin-top:8px"><button class="btn" data-a="parent">Sélectionner le bloc autour</button></div>')+Object.values(G).flat().filter(c=>!['color','backgroundColor','textAlign','fontSize'].includes(c[0])).map(champ).join('')+champ(['fontSize','Taille exacte (ex. 30px)'])+(sel.matches('img')?at('alt','Description de l’image')+at('src','Adresse de l’image'):'')+`<label>Styles CSS</label><textarea rows="2" data-at="style">${E(sel.getAttribute('style'))}</textarea>${page?'':`<label>Code HTML</label><textarea rows="4" data-html>${E(sel.outerHTML.replace(' data-orbit-sel=""',''))}</textarea>`}<label>style.css</label><textarea rows="4" data-css>${E(projet().files['style.css'])}</textarea>`);
+ P.innerHTML=h;
 }
 function photo(file,fini){const i=new Image();i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);const u=c.toDataURL('image/jpeg',.72);if(u.length>150000)toast('Photo lourde : la publication de la page pourrait être refusée.');fini(u)};i.onerror=()=>toast('Image illisible.');i.src=URL.createObjectURL(file)}
 vx.addEventListener('toggle',e=>{const n=e.target.dataset?.d;if(n)e.target.open?ouverts.add(n):ouverts.delete(n)},true);
@@ -4278,10 +4280,12 @@ vx.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else return;
  panneau()});
 vx.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
- if(b.dataset.n!==undefined){choisir(vx.querySelector('.p').chemin[b.dataset.n]);return}
+ 
  if(a==='undo'||a==='redo'){const de=a==='undo'?hist:futur, vers=a==='undo'?futur:hist;if(!de.length){toast(a==='undo'?'Rien à annuler.':'Rien à rétablir.');return}vers.push(instantane());ecrire(de.pop());charger();return}
  if(a==='largeur'){etroit=!etroit;fr.style.maxWidth=etroit?'390px':'';b.textContent=etroit?'Vue ordinateur':'Vue téléphone';return}
  if(a==='page'){choisir(doc().body);return}
+ if(b.dataset.k){sel.style[b.dataset.k]=b.dataset.v;valider();panneau();return}
+ if(a==='parent'){choisir(sel.parentElement);return}
  if(!sel||sel===doc().body)return;
  if(a==='up'&&sel.previousElementSibling)sel.previousElementSibling.before(sel);
  else if(a==='down'&&sel.nextElementSibling)sel.nextElementSibling.after(sel);
