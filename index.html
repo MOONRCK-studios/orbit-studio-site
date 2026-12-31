@@ -33,6 +33,7 @@ nav{height:76px;display:flex;align-items:center;justify-content:space-between;ma
 .nav-links a{font-size:14px;color:var(--muted);transition:color .2s}
 .nav-links a:hover{color:#fff}
 .nav-actions{display:flex;align-items:center;gap:12px}
+.nav-mobile-actions{display:none}
 .menu-toggle{display:none;background:#ffffff10;color:#fff;border:1px solid var(--line);border-radius:10px;width:44px;height:44px;font-size:20px;cursor:pointer}
 .btn{display:inline-block;padding:13px 20px;border-radius:10px;font-size:14px;font-weight:700;transition:transform .25s,box-shadow .25s,background .25s;cursor:pointer;border:0;text-align:center}
 .btn-primary{color:#fff;background:linear-gradient(110deg,#7c45f5,#2563eb);box-shadow:0 5px 25px #744bff44}
@@ -49,7 +50,9 @@ nav{height:76px;display:flex;align-items:center;justify-content:space-between;ma
 h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(44px,5.4vw,72px);line-height:1.04;letter-spacing:-.05em;max-width:580px}
 .gradient-text{background:linear-gradient(100deg,#b58dff 5%,#7a9eff 65%,#6fcaff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-copy p{color:var(--muted);font-size:17px;line-height:1.75;max-width:480px;margin:24px 0 30px}
-.hero-buttons{display:flex;gap:12px;flex-wrap:wrap}
+.hero-buttons{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero-phone{display:inline-flex;align-items:center;padding:12px 6px;font-size:13px;font-weight:500;color:var(--dim);transition:color .2s}
+.hero-phone:hover{color:#fff}
 .hero-note{font-size:13px;color:var(--dim);margin-top:22px}
 .visual{position:relative;animation:float 7s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
@@ -99,12 +102,11 @@ h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(44px,5.4vw,72px);line-
 .section-label{font-size:12px;color:#b497ff;text-transform:uppercase;letter-spacing:2px;font-weight:700}
 .section-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,4vw,44px);letter-spacing:-.04em;line-height:1.1;margin-top:12px}
 .section-description{color:var(--muted);font-size:16px;line-height:1.75;max-width:580px;margin-top:14px}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:42px}
-.feature{padding:26px;border:1px solid #ffffff16;border-radius:15px;background:linear-gradient(145deg,#ffffff08,#ffffff02);transition:transform .3s,border-color .3s,background .3s}
-.feature:hover{transform:translateY(-5px);border-color:#8755ff77;background:#8755ff0d}
-.feature-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:#8755ff26;margin-bottom:20px}
-.feature h3{font-size:18px;margin-bottom:8px}
-.feature p{font-size:14.5px;line-height:1.7;color:var(--muted)}
+.features{display:grid;grid-template-columns:1fr 1fr;column-gap:64px;row-gap:48px;margin-top:52px}
+.feature h3{display:flex;align-items:baseline;gap:10px;font-family:'Space Grotesk',sans-serif;font-size:19px;letter-spacing:-.02em;margin-bottom:10px}
+.feature-icon{color:#b896ff;font-size:16px;flex:none;transition:color .3s}
+.feature:hover .feature-icon{color:#fff}
+.feature p{font-size:14.5px;line-height:1.75;color:var(--muted);padding-left:26px;max-width:430px}
 
 /* Démo interactive */
 .demo-box{margin-top:38px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at 85% 0,#7345ff26,transparent 50%),#ffffff05;padding:34px;display:grid;grid-template-columns:1fr 1fr;gap:30px}
@@ -157,12 +159,16 @@ footer a:hover{color:#fff}
   .nav-links{display:none;position:absolute;top:76px;left:0;right:0;flex-direction:column;gap:0;background:#0d0d19;border-bottom:1px solid var(--line);padding:8px 30px 18px}
   .nav-links.open{display:flex}
   .nav-links a{padding:13px 0;font-size:16px;border-bottom:1px solid #ffffff0d}
+  .nav-mobile-actions{display:flex;flex-direction:column;gap:10px;padding-top:14px}
+  .nav-mobile-actions .btn{width:100%;padding:13px 20px;font-size:14px;border-bottom:0}
+  .float-ai,.float-code{display:none}
   .hero{grid-template-columns:1fr;padding-top:50px;gap:60px}
   .hero-copy{text-align:center}
   .hero-copy p{margin-left:auto;margin-right:auto}
   .hero-buttons{justify-content:center}
   .visual{max-width:620px;width:100%;margin:auto}
-  .features,.pricing{grid-template-columns:1fr 1fr}
+  .features{grid-template-columns:1fr}
+  .pricing{grid-template-columns:1fr 1fr}
   .studio-section,.demo-box{grid-template-columns:1fr;padding:28px}
 }
 @media(max-width:550px){
@@ -176,7 +182,8 @@ footer a:hover{color:#fff}
   .mini-stats{gap:5px}
   .stat{padding:8px 6px}.stat strong{font-size:16px}
   .float-ai{right:-4px}.float-code{left:-4px}
-  .features,.pricing{grid-template-columns:1fr}
+  .features{row-gap:36px;margin-top:40px}
+  .pricing{grid-template-columns:1fr}
   .content-section{padding:72px 20px}
   .trust-items{gap:18px}
   footer{flex-direction:column;text-align:center}
@@ -187,24 +194,27 @@ footer a:hover{color:#fff}
   *,*:before,*:after{animation:none!important;transition:none!important}
 }
 .mbanner{display:none;justify-content:center;gap:8px;padding:12px 16px;background:linear-gradient(90deg,#6d28d9,#2563eb);color:#fff;text-decoration:none;font-weight:700;font-size:14px;text-align:center}
-@media (max-width:760px){.mbanner{display:flex}}
+@media(max-width:760px){
+  .mbanner{display:flex}
+  .hero-phone{display:none}
+}
 </style>
 <link rel="canonical" href="https://orbit-studio-site-ten.vercel.app/">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="ORBIT Studio – Imaginez, créez et lancez">
-<meta property="og:description" content="Créez votre site depuis l'ordinateur ou le téléphone, avec un Studio complet : éditeur, constructeur visuel, aperçu et export.">
+<meta property="og:title" content="ORBIT Studio – Imaginez, créez et lancez vos applications">
+<meta property="og:description" content="ORBIT Studio réunit assistant d'idées, éditeur visuel et automatisations pour transformer une idée en application.">
 <meta property="og:url" content="https://orbit-studio-site-ten.vercel.app/"><meta property="og:image" content="https://orbit-studio-site-ten.vercel.app/og-image.png">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://orbit-studio-site-ten.vercel.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="ORBIT Studio réunit assistant d'idées, éditeur visuel et automatisations pour transformer une idée en application."><meta name="twitter:image" content="https://orbit-studio-site-ten.vercel.app/og-image.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
-<a class="mbanner" href="mobile.html">📱 Sur téléphone ? Ouvrez ORBIT Studio Mobile <b>→</b></a>
+<a class="mbanner" href="mobile.html">📱 Ouvrez ORBIT Studio Mobile <b>→</b></a>
 
 <header>
 <nav aria-label="Navigation principale">
-  <a class="logo" href="#top" aria-label="ORBIT, accueil"><span class="logo-icon" aria-hidden="true">✦</span>ORBIT<span style="color:#b896ff">.</span></a>
+  <a class="logo" href="#top" aria-label="ORBIT, accueil"><span class="logo-icon" aria-hidden="true">✦</span><span>ORBIT<span style="color:#b896ff">.</span></span></a>
   <div class="nav-links" id="menu">
     <a href="#features">Fonctionnalités</a>
     <a href="#demo">Essai rapide</a>
@@ -212,6 +222,10 @@ footer a:hover{color:#fff}
     <a href="#tarifs">Tarifs</a>
     <a href="#faq">FAQ</a>
     <a href="mobile.html">Version mobile</a>
+    <div class="nav-mobile-actions">
+      <a class="btn btn-primary" href="studio.html">Ouvrir le Studio</a>
+      <a class="btn btn-outline" href="demo.html">Tester la démo</a>
+    </div>
   </div>
   <div class="nav-actions">
     <a class="btn btn-outline" href="demo.html">Tester la démo</a>
@@ -230,8 +244,8 @@ footer a:hover{color:#fff}
     <div class="hero-buttons">
       <a class="btn btn-primary" href="studio.html">Ouvrir le Studio</a>
       <a class="btn btn-outline" href="demo.html">Tester la démo</a>
+      <a class="hero-phone" href="mobile.html">📱 Version téléphone</a>
     </div>
-    <div style="margin-top:14px"><a class="btn btn-outline" href="mobile.html">📱 Version téléphone</a></div>
     <div class="hero-note">✦ Imaginez. Créez. Lancez.</div>
   </div>
 
@@ -288,14 +302,14 @@ footer a:hover{color:#fff}
   <h2 class="section-title">Tout commence par une idée.</h2>
   <p class="section-description">ORBIT Studio rassemble les outils dont vous avez besoin pour transformer une simple idée en un véritable projet numérique.</p>
   <div class="features">
-    <article class="feature"><div class="feature-icon">✧</div><h3>Assistant d'idées</h3><p>Décrivez votre vision et obtenez de l'aide pour imaginer, concevoir et améliorer vos projets.</p></article>
-    <article class="feature"><div class="feature-icon">⌘</div><h3>Studio de création</h3><p>Travaillez visuellement ou directement dans le code, avec un aperçu de votre application.</p></article>
-    <article class="feature"><div class="feature-icon">◇</div><h3>Automatisations</h3><p>Connectez vos outils pour simplifier les tâches répétitives de vos projets.</p></article>
-    <article class="feature"><div class="feature-icon">▤</div><h3>Vos données</h3><p>Centralisez et organisez les données nécessaires au fonctionnement de vos applications.</p></article>
-    <article class="feature"><div class="feature-icon">◈</div><h3>Travail en équipe</h3><p>Créez une équipe, partagez des tâches et des copies de vos projets.</p></article>
-    <article class="feature"><div class="feature-icon">↗</div><h3>Publication</h3><p>Mettez votre page en ligne et partagez-la avec un simple lien.</p></article>
-    <article class="feature"><div class="feature-icon">⊞</div><h3>Extensions</h3><p>Ajoutez un menu, un contact, des horaires ou une galerie en un clic.</p></article>
-    <article class="feature"><div class="feature-icon">⌑</div><h3>Boutique</h3><p>Partez d’un modèle gratuit : artisan, coiffure, café, événement ou CV.</p></article>
+    <article class="feature"><h3><span class="feature-icon" aria-hidden="true">✧</span>Assistant d'idées</h3><p>Décrivez votre vision et obtenez de l'aide pour imaginer, concevoir et améliorer vos projets.</p></article>
+    <article class="feature"><h3><span class="feature-icon" aria-hidden="true">⌘</span>Studio de création</h3><p>Travaillez visuellement ou directement dans le code, avec un aperçu de votre application.</p></article>
+    <article class="feature"><h3><span class="feature-icon" aria-hidden="true">◇</span>Automatisations</h3><p>Connectez vos outils pour simplifier les tâches répétitives de vos projets.</p></article>
+    <article class="feature"><h3><span class="feature-icon" aria-hidden="true">▤</span>Vos données</h3><p>Centralisez et organisez les données nécessaires au fonctionnement de vos applications.</p></article>
+    <article class="feature"><h3><span class="feature-icon" aria-hidden="true">◈</span>Travail en équipe</h3><p>Créez une équipe, partagez des tâches et des copies de vos projets.</p></article>
+    <article class="feature"><h3><span class="feature-icon" aria-hidden="true">↗</span>Publication</h3><p>Mettez votre page en ligne et partagez-la avec un simple lien.</p></article>
+    <article class="feature"><h3><span class="feature-icon" aria-hidden="true">⊞</span>Extensions</h3><p>Ajoutez un menu, un contact, des horaires ou une galerie en un clic.</p></article>
+    <article class="feature"><h3><span class="feature-icon" aria-hidden="true">⌑</span>Boutique</h3><p>Partez d’un modèle gratuit : artisan, coiffure, café, événement ou CV.</p></article>
   </div>
 </section>
 
@@ -349,14 +363,14 @@ footer a:hover{color:#fff}
     <div class="price">19,99 € <span>/ mois</span></div>
     <p>ou 239,99 € par an</p>
     <ul><li>Tout ce qui est inclus dans Free</li><li>Les futures fonctions Premium</li><li>Plus de possibilités pour votre espace</li></ul>
-    <a class="btn btn-outline" href="studio.html">Bientot Disponible</a>
+    <p><strong>Bientôt disponible</strong></p>
   </div>
   <div class="price-card">
     <h3>Ultimate</h3>
     <div class="price">39,99 € <span>/ mois</span></div>
     <p>ou 449,99 € par an</p>
     <ul><li>Tout ce qui est inclus dans Premium</li><li>Accès prioritaire aux nouveautés</li><li>Capacités avancées prévues</li></ul>
-    <a class="btn btn-outline" href="studio.html">Bientot Disponible</a>
+    <p><strong>Bientôt disponible</strong></p>
   </div>
 </div>
 </section>
